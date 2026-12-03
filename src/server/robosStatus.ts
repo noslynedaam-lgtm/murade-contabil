@@ -166,7 +166,7 @@ export function limparRobosParaTeste(): void {
   rotinasManuais.clear();
 }
 
-/** Espera o robô terminar a rodada em andamento (o Agente 007 encadeia os robôs um depois do outro). true = terminou; false = passou do prazo. */
+/** Espera o robô terminar a rodada em andamento (o Agente Auditor encadeia os robôs um depois do outro). true = terminou; false = passou do prazo. */
 export async function esperarRoboLivre(id: string, prazoMs = 20 * 60_000, passoMs = 500): Promise<boolean> {
   const fim = Date.now() + prazoMs;
   while (robos.get(id)?.executando) {
@@ -175,5 +175,5 @@ export async function esperarRoboLivre(id: string, prazoMs = 20 * 60_000, passoM
   }
   return true;
 }
-/** Resumo da última rodada de um robô (para o 007 contar no relatório dele). */
+/** Resumo da última rodada de um robô (para o Auditor contar no relatório dele). */
 export const ultimoResultadoRobo = (id: string): string | null => robos.get(id)?.ultimoResultado ?? null;

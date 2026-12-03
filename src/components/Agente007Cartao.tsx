@@ -1,4 +1,4 @@
-// Quadro discreto do "Agente 007 — conferidor do backup" na tela de Robôs (sem banner nem faixa fixa: no celular ocupa só o que precisa).
+// Quadro discreto do "Agente Auditor — conferidor do backup" na tela de Robôs (sem banner nem faixa fixa: no celular ocupa só o que precisa).
 // Mostra a última rodada e o resumo curto de cada empresa do escritório que veio do backup; "Rodar agora" pede o OK antes.
 // Para o DONO do sistema (só ele: o servidor devolve 403 para os escritórios clientes), mostra também "Campos do backup sem lugar no Murad".
 import React, { useCallback, useEffect, useState } from 'react';
@@ -22,7 +22,7 @@ export const Agente007Cartao: React.FC = () => {
   }, []);
   useEffect(() => { void carregar(); }, [carregar]);
   const rodar = async () => {
-    setConfirmar(false); setMsg('Pedindo ao 007…');
+    setConfirmar(false); setMsg('Pedindo ao Auditor…');
     try {
       const r = await fetch('/api/agente007/rodar-agora', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ok: true }) });
       const d = await r.json(); setMsg(String(d?.mensagem || d?.motivo || 'Pedido enviado.'));
@@ -30,11 +30,11 @@ export const Agente007Cartao: React.FC = () => {
     } catch { setMsg('Sem conexão agora. Tente de novo.'); }
   };
   return (
-    <section className="bg-white border border-slate-200 rounded-lg p-3 text-sm" aria-label="Agente 007 — conferidor do backup">
+    <section className="bg-white border border-slate-200 rounded-lg p-3 text-sm" aria-label="Agente Auditor — conferidor do backup">
       <div className="flex flex-wrap items-center gap-2 justify-between">
         <div className="flex items-center gap-2 min-w-0">
           <ShieldCheck size={16} className="text-blue-700 shrink-0" />
-          <h2 className="font-semibold text-slate-800 truncate">Agente 007 — conferidor do backup</h2>
+          <h2 className="font-semibold text-slate-800 truncate">Agente Auditor — conferidor do backup</h2>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-[11px] text-slate-500">Última rodada: {dataHora(st?.ultima ?? null)}</span>
@@ -51,7 +51,7 @@ export const Agente007Cartao: React.FC = () => {
           )}
         </div>
       </div>
-      <p className="mt-1 text-slate-700">{st?.texto || 'O 007 começa sozinho quando a migração pelo backup grava a primeira empresa.'}</p>
+      <p className="mt-1 text-slate-700">{st?.texto || 'O Auditor começa sozinho quando a migração pelo backup grava a primeira empresa.'}</p>
       {msg && <p className="mt-1 text-xs text-blue-800">{msg}</p>}
       {Boolean(st?.empresas?.length) && (
         <button type="button" onClick={() => setAberto(!aberto)} className="mt-1 flex items-center gap-1 text-xs text-slate-600">

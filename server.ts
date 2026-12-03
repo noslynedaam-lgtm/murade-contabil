@@ -2380,7 +2380,7 @@ const reconciliacaoRascunhosStatus: {
   setTimeout(() => void rodarDadosBackupFiscal(), 340_000).unref();
   setInterval(() => void rodarDadosBackupFiscal(), 6 * 60 * 60_000).unref();
   registrarRotinaManual("dados_backup_fiscal", rodarDadosBackupFiscal);
-  // ===== Agente 007 — conferidor do backup (pedido do dono, 27/11/2026): núcleo em src/server/agente007.ts (igual nos três sistemas) e etapas
+  // ===== Agente Auditor — conferidor do backup (pedido do dono, 27/11/2026): núcleo em src/server/agente007.ts (igual nos três sistemas) e etapas
   // do Contábil em src/server/agente007Contabil.ts. Cada empresa que termina de gravar na migração (também na retomada e na parte que vem do DP)
   // entra na fila dele (~90 s depois); os robôs que varrem o sistema rodam uma vez por lote, com a fila vazia e sem migração gravando.
   const consultar007Contabil = (sql: string, params?: unknown[]) => consultaBancoContabil(sql, params as any[]) as any;
@@ -2409,7 +2409,7 @@ const reconciliacaoRascunhosStatus: {
     if (!fila007Contabil || !r?.cnpj) return;
     void escritorioDaEmpresa(consultar007Contabil, r.cnpj).then((tenantId) => { if (tenantId && tenantId !== "sem-escritorio") fila007Contabil.enfileirar({ tenantId, cnpj: r.cnpj, motivo: "empresa gravada pela migração do backup" }); }).catch(() => undefined);
   });
-  registrarRobo({ id: "agente_007", nome: "Agente 007 — conferidor do backup", posto: "conferidor", missao: "Fica sabendo sozinho de cada empresa gravada pela migração do backup (e da retomada depois de uma publicação) e, ~90 s depois, organiza por trás dos panos, só o que mudou: completa os campos vazios pelo registro guardado do sistema anterior (sem sobrescrever e fora de competência fechada), confere o balancete com o backup e o campo a campo. Com a fila vazia e sem migração gravando, encadeia na ordem o Aproveitamento do Backup pelo Fiscal, o Reconciliador e o Conferidor da Migração. Uma vez por dia confere de novo onde algo mudou. Nunca transmite, não aprova lançamento e não exclui.", ...(bancoContabilConfigurado() ? { intervaloMs: 24 * 60 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
+  registrarRobo({ id: "agente_007", nome: "Agente Auditor — conferidor do backup", posto: "conferidor", missao: "Fica sabendo sozinho de cada empresa gravada pela migração do backup (e da retomada depois de uma publicação) e, ~90 s depois, organiza por trás dos panos, só o que mudou: completa os campos vazios pelo registro guardado do sistema anterior (sem sobrescrever e fora de competência fechada), confere o balancete com o backup e o campo a campo. Com a fila vazia e sem migração gravando, encadeia na ordem o Aproveitamento do Backup pelo Fiscal, o Reconciliador e o Conferidor da Migração. Uma vez por dia confere de novo onde algo mudou. Nunca transmite, não aprova lançamento e não exclui.", ...(bancoContabilConfigurado() ? { intervaloMs: 24 * 60 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
   const rodar007Diario = () => fila007Contabil ? executarRobo("agente_007", async () => {
     const r = await fila007Contabil.rodadaDiaria();
     await implantarDoCofre007(base007Contabil, implantadores007DoContabil()).catch(() => undefined);
@@ -2427,19 +2427,19 @@ const reconciliacaoRascunhosStatus: {
       const rodadas = bancoContabilConfigurado() ? (await repo007Contabil.rodadasDoTenant(tenant007(s), "contabil", 500)).filter((r) => visiveis.has(r.cnpj)) : [];
       return res.json({ sucesso: true, nome: NOME_ROBO_007, texto: respostaMurad007(rodadas), ultima: rodadas[0]?.quando || null, aguardando: fila007Contabil?.aguardando() || 0,
         empresas: rodadas.slice(0, 100).map((r) => ({ cnpj: r.cnpj, quando: r.quando, texto: r.resumo.texto, achados: r.resumo.achados.length, pontos: r.resumo.achados.slice(0, 5).map((x) => x.texto.slice(0, 200)) })) });
-    } catch { return res.status(503).json({ sucesso: false, motivo: "Não foi possível ler o relatório do 007 agora." }); }
+    } catch { return res.status(503).json({ sucesso: false, motivo: "Não foi possível ler o relatório do Auditor agora." }); }
   });
   app.post("/api/agente007/rodar-agora", exigirOrigemNavegador, exigirSessaoContabil, async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     const s = sessaoDaRequisicaoContabil(req); if (!s) return res.status(401).json({ sucesso: false });
-    if (!s.administrador && !s.escritorioDe) return res.status(403).json({ sucesso: false, motivo: "Somente o responsável ou a equipe do escritório roda o Agente 007." });
-    if (req.body?.ok !== true) return res.status(400).json({ sucesso: false, motivo: "Confirme no cartão (OK) para rodar o Agente 007 agora." });
+    if (!s.administrador && !s.escritorioDe) return res.status(403).json({ sucesso: false, motivo: "Somente o responsável ou a equipe do escritório roda o Agente Auditor." });
+    if (req.body?.ok !== true) return res.status(400).json({ sucesso: false, motivo: "Confirme no cartão (OK) para rodar o Agente Auditor agora." });
     if (!fila007Contabil) return res.status(503).json({ sucesso: false, motivo: "Configure o PostgreSQL do Contábil." });
     const visiveis = new Set((s.cnpjs || []).map((c: string) => String(c)));
     const migradas = (await consultaBancoContabil("SELECT DISTINCT cnpj FROM contabil_sistema_anterior", []).catch(() => ({ rows: [] as any[] }))).rows.map((x: any) => String(x.cnpj)).filter((c: string) => visiveis.has(c));
-    if (!migradas.length) return res.json({ sucesso: true, mensagem: "Nenhuma empresa deste escritório veio da migração pelo backup: o 007 não tem o que conferir." });
+    if (!migradas.length) return res.json({ sucesso: true, mensagem: "Nenhuma empresa deste escritório veio da migração pelo backup: o Auditor não tem o que conferir." });
     void fila007Contabil.rodarTenant(tenant007(s), migradas).catch((e) => console.error("[007:contabil] rodar agora:", e?.message || e));
-    return res.json({ sucesso: true, mensagem: `O 007 começou a conferir ${migradas.length} empresa(s) do backup. O resumo aparece em Robôs em instantes.` });
+    return res.json({ sucesso: true, mensagem: `O Auditor começou a conferir ${migradas.length} empresa(s) do backup. O resumo aparece em Robôs em instantes.` });
   });
   app.get("/api/agente007/cofre", exigirSessaoContabil, async (req, res) => {
     res.setHeader("Cache-Control", "private, no-store");

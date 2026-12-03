@@ -361,7 +361,7 @@ const FERRAMENTAS: Ferramenta[] = [
   },
   {
     tipo: 'leitura',
-    declaracao: { name: 'agente_007_resumo', description: 'Responde "o que o 007 fez?", "o 007 conferiu meu backup?": o último resumo do Agente 007 (conferidor do backup) nas empresas do escritório que vieram da migração pelo backup — campos completados pelo registro do sistema anterior, balancete que não bateu e campo a campo. Responda curto e diga que o quadro fica em Robôs (tela agente).', parameters: { type: 'OBJECT', properties: {} } },
+    declaracao: { name: 'agente_007_resumo', description: 'Responde "o que o Auditor fez?", "o Auditor conferiu meu backup?": o último resumo do Agente Auditor (conferidor do backup) nas empresas do escritório que vieram da migração pelo backup — campos completados pelo registro do sistema anterior, balancete que não bateu e campo a campo. Responda curto e diga que o quadro fica em Robôs (tela agente).', parameters: { type: 'OBJECT', properties: {} } },
     async executar(ctx) {
       const r = await ctx.chamarApi('GET', '/api/agente007/status');
       return ok(r) ? { texto: r.corpo?.texto, ultima: r.corpo?.ultima, empresas: (r.corpo?.empresas || []).length, tela: 'agente' } : erroApi(r);
@@ -369,16 +369,16 @@ const FERRAMENTAS: Ferramenta[] = [
   },
   {
     tipo: 'acao',
-    declaracao: { name: 'agente_007_rodar_agora', description: 'Propõe rodar AGORA o Agente 007 (conferidor do backup) nas empresas do escritório que vieram da migração pelo backup: completa só o vazio e confere de novo, sem transmitir nada e sem aprovar lançamento. Precisa do OK no cartão.', parameters: { type: 'OBJECT', properties: {} } },
+    declaracao: { name: 'agente_007_rodar_agora', description: 'Propõe rodar AGORA o Agente Auditor (conferidor do backup) nas empresas do escritório que vieram da migração pelo backup: completa só o vazio e confere de novo, sem transmitir nada e sem aprovar lançamento. Precisa do OK no cartão.', parameters: { type: 'OBJECT', properties: {} } },
     async preparar(ctx) {
       const r = await ctx.chamarApi('GET', '/api/agente007/status');
       if (!ok(r)) return erroApi(r);
-      return { cnpj: '', params: {}, titulo: 'Rodar agora o Agente 007 (conferidor do backup)', descricao: ['Completa só o que está vazio pelo registro do sistema anterior e confere de novo o balancete e o campo a campo das empresas do seu escritório que vieram do backup.', 'Não transmite nada e não aprova lançamento.'], resumo: 'Rodar agora o Agente 007' };
+      return { cnpj: '', params: {}, titulo: 'Rodar agora o Agente Auditor (conferidor do backup)', descricao: ['Completa só o que está vazio pelo registro do sistema anterior e confere de novo o balancete e o campo a campo das empresas do seu escritório que vieram do backup.', 'Não transmite nada e não aprova lançamento.'], resumo: 'Rodar agora o Agente Auditor' };
     },
     async executar(ctx) {
       const r = await ctx.chamarApi('POST', '/api/agente007/rodar-agora', { ok: true });
       if (!ok(r)) return { sucesso: false, mensagem: erroApi(r).erro };
-      return { sucesso: true, mensagem: r.corpo?.mensagem || 'O 007 começou a conferir.' };
+      return { sucesso: true, mensagem: r.corpo?.mensagem || 'O Auditor começou a conferir.' };
     },
   },
   {

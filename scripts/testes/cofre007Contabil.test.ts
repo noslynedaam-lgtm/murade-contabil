@@ -1,4 +1,4 @@
-// Cofre cifrado do Agente 007 no Contábil (27/11/2026), com dados FICTÍCIOS:
+// Cofre cifrado do Agente Auditor no Contábil (27/11/2026), com dados FICTÍCIOS:
 //  • cifra do registro do sistema anterior: ida e volta, bloco não troca por outro (AAD), chave derivada de MURADE_BACKUP_MASTER_KEY;
 //  • leitura compatível (aberta ou cifrada) e gravação pela migração já cifrada, com a conferência do balancete batendo;
 //  • robô que cifra o que já estava aberto: um bloco por transação, pula empresa em uso e com migração gravando, não muda dado;
@@ -87,7 +87,7 @@ async function bancoDeTeste() {
   await consultar(`CREATE TABLE contabil_company_workspaces (cnpj text PRIMARY KEY, payload jsonb NOT NULL, version bigint NOT NULL DEFAULT 1, updated_at timestamptz NOT NULL DEFAULT now())`);
   await consultar(`CREATE TABLE contabil_period_closures (cnpj text NOT NULL, competencia text NOT NULL, user_id uuid, PRIMARY KEY (cnpj, competencia))`);
   await consultar(`INSERT INTO contabil_auth_users (id, tenant_id) VALUES ($1, $1), ($2, $2)`, [U1, U2]);
-  // O núcleo do 007 confere a tabela em public.murad_007_rodadas (produção): aqui o esquema é o do teste.
+  // O núcleo do Auditor confere a tabela em public.murad_007_rodadas (produção): aqui o esquema é o do teste.
   const consultar007 = (sql: string, p: unknown[] = []) => consultar(sql.replace(/'public\.murad_007_/g, `'${schema}.murad_007_`), p);
   const fim = async () => { await pool.end(); const a = new Pool({ connectionString: url, max: 1 }); await a.query(`DROP SCHEMA ${schema} CASCADE`); await a.end(); };
   return { consultar, consultar007, transacao, pool, banco: { consultar: consultar as any, transacao }, fim };

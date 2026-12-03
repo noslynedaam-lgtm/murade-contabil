@@ -1,4 +1,4 @@
-// Agente 007 no Contábil: etapas, mapa do backup e regras (dados FICTÍCIOS). O núcleo tem o teste agente007Nucleo.test.ts.
+// Agente Auditor no Contábil: etapas, mapa do backup e regras (dados FICTÍCIOS). O núcleo tem o teste agente007Nucleo.test.ts.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { achadosBalancete007, achadosCampos007, etapas007Contabil } from '../../src/server/agente007Contabil';

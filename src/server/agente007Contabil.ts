@@ -1,4 +1,4 @@
-// Agente 007 no Murad Contábil (núcleo em agente007.ts, igual nos três sistemas). O Contábil é o último do fluxo (Fiscal → DP → Contábil e
+// Agente Auditor no Murad Contábil (núcleo em agente007.ts, igual nos três sistemas). O Contábil é o último do fluxo (Fiscal → DP → Contábil e
 // Fiscal → Contábil): primeiro organiza a empresa migrada; depois encadeia o Aproveitamento do Backup pelo Fiscal, o Reconciliador (o que
 // veio do Fiscal e do DP vira pré-lançamento para conferir) e o Conferidor da Migração.
 //
@@ -9,7 +9,7 @@
 //  3. campo_a_campo — o que estava preenchido no backup e faltou/veio diferente (conferirCamposEmpresaMigrada).
 //  4. cofre — o dado do registro do sistema anterior (contabil_sistema_anterior, cifrado em repouso) que não tem campo no Contábil (destino
 //     "consulta" no catálogo, ou coluna fora do catálogo) vai, coluna por coluna, para o cofre do backup (murad_007_cofre, cifrado, isolado
-//     por escritório, com tabela/coluna e registro de origem). O painel do dono lê dele, e o 007 implanta quando a coluna entra em
+//     por escritório, com tabela/coluna e registro de origem). O painel do dono lê dele, e o Auditor implanta quando a coluna entra em
 //     IMPLANTAVEIS_CONTABIL (só no cadastro da empresa, só onde está vazio, nunca em competência).
 // Nunca: transmissão (ECD/ECF), exclusão, aprovação de lançamento, Serpro. Log só com contagens.
 import type { Achado007, Etapa007, Implantador007, ItemCofre007, LinhaCofre007, LinhaPainelCofre } from './agente007';
@@ -147,7 +147,7 @@ export function sugestaoCampoContabil(tabela: string, coluna: string): string {
   const d = tabelaDoBloco(tabela).destino; const x = d ? (d.colunas[coluna.toLowerCase()] || d.padrao) : null;
   if (x?.tipo === 'campo') return `Já tem campo no Contábil (${x.para}): falta o implantador em IMPLANTAVEIS_CONTABIL.`;
   const motivo = x && x.tipo === 'consulta' ? ` (${x.motivo})` : ' (coluna fora do catálogo)';
-  return `Criar no Contábil o campo para "${coluna}"${motivo} e pôr a coluna em IMPLANTAVEIS_CONTABIL (src/data/mapaBackupContabil.ts): o 007 implanta sozinho onde estiver vazio.`.slice(0, 300);
+  return `Criar no Contábil o campo para "${coluna}"${motivo} e pôr a coluna em IMPLANTAVEIS_CONTABIL (src/data/mapaBackupContabil.ts): o Auditor implanta sozinho onde estiver vazio.`.slice(0, 300);
 }
 /** Painel do DONO ("Campos do backup sem lugar no Murad"), lido do cofre por coluna — agregado, sem CNPJ, sem nome, sem valor (só o formato). */
 export function painelCofre007ContabilDoCofre(linhas: LinhaCofre007[]): LinhaPainelCofre[] {

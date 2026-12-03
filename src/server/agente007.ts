@@ -1,7 +1,7 @@
-// "Agente 007 — conferidor do backup" (pedido do dono, 27/11/2026). MESMO ARQUIVO no Murad DP, no Murad Fiscal e no Murad Contábil:
+// "Agente Auditor — conferidor do backup" (pedido do dono, 27/11/2026). MESMO ARQUIVO no Murad DP, no Murad Fiscal e no Murad Contábil:
 // cada sistema só entrega as etapas dele (o que conferir/organizar em UMA empresa), a assinatura do que foi gravado e o cofre.
 //
-// O que o 007 é: um ORQUESTRADOR que trabalha por trás dos panos depois de cada migração pelo backup do sistema anterior.
+// O que o Auditor é: um ORQUESTRADOR que trabalha por trás dos panos depois de cada migração pelo backup do sistema anterior.
 //  • Fica "esperto" desde o INÍCIO da importação: cada empresa que termina de gravar entra na fila dele (enfileirar), e ele confere
 //    aquela empresa ~90 s depois, sem esperar a migração inteira acabar. Várias gravações seguidas da mesma empresa viram uma rodada só.
 //  • Não disputa com a gravação: um alvo por vez; as etapas PESADAS (robôs que varrem o sistema) só rodam quando a fila esvazia E não
@@ -11,8 +11,8 @@
 //    Mesma assinatura = não roda de novo (não gasta recurso). "Rodar agora" força.
 //  • Cofre do backup: dado que veio no backup e ainda não tem campo no Murad não se perde — fica cifrado em murad_007_cofre (tabela,
 //    coluna e registro de origem), isolado por escritório. O dono vê o painel agregado (sem dado pessoal). Quando o campo entra no MAPA
-//    DO BACKUP (a versão do mapa muda) e o sistema tem o "implantador" daquela coluna, o 007 implanta sozinho, só onde está vazio,
-//    com a fonte "007: do backup (tabela.coluna)", e marca como implantado.
+//    DO BACKUP (a versão do mapa muda) e o sistema tem o "implantador" daquela coluna, o Auditor implanta sozinho, só onde está vazio,
+//    com a fonte "Auditor: do backup (tabela.coluna)", e marca como implantado.
 //
 // NUNCA: envia nada a órgão (eSocial, SEFAZ, Receita), consulta SERPRO pago, fecha folha, exclui, transmite, ou grava em escritório que
 // não é o dele (toda leitura/gravação aqui leva o tenant). Log só com contagens (sem nome, CPF, salário). O nome do sistema anterior não
@@ -21,20 +21,20 @@ import crypto from 'node:crypto';
 
 export type Sistema007 = 'dp' | 'fiscal' | 'contabil';
 export const ID_ROBO_007 = 'agente_007';
-export const NOME_ROBO_007 = 'Agente 007 — conferidor do backup';
+export const NOME_ROBO_007 = 'Agente Auditor — conferidor do backup';
 export const ATRASO_APOS_GRAVAR_MS = 90_000;
 export const UM_DIA_MS = 24 * 60 * 60_000;
 
 export type Consultar007 = (sql: string, params?: unknown[]) => Promise<{ rows: any[]; rowCount?: number | null }>;
 
 export interface Alvo007 { tenantId: string; cnpj: string; motivo: string }
-/** Um achado que o 007 não corrige sozinho: vira pendência em "Corrigir pendências" (ou já virou Pergunta da Murad). */
+/** Um achado que o Auditor não corrige sozinho: vira pendência em "Corrigir pendências" (ou já virou Pergunta da Murad). */
 export interface Achado007 {
   chave: string; cnpj: string; tipo: 'pendencia' | 'pergunta';
   texto: string; comoCorrigir?: string;
   /** Tela de destino do botão "Corrigir" (id de rota do sistema) e, quando existe, o campo/funcionário. */
   tela: string; campo?: string | null; funcionarioId?: string | null;
-  /** Rastro: de onde o 007 tirou a informação (nunca dado pessoal). */
+  /** Rastro: de onde o Auditor tirou a informação (nunca dado pessoal). */
   fonte?: string;
 }
 export interface ResultadoEtapa007 {
@@ -78,7 +78,7 @@ export function textoResumo007(c: Contagem007, porRotulo: Record<string, number>
   if (c.cofre) partes.push(`guardou ${c.cofre} dado(s) sem campo no cofre do backup`);
   if (c.perguntas) partes.push(`${c.perguntas} pergunta(s) para você`);
   if (c.pendencias) partes.push(`${c.pendencias} pendência(s) para conferir`);
-  return partes.length ? `007 ${partes.join(', ')}.` : '007 conferiu o backup: tudo no lugar.';
+  return partes.length ? `Auditor ${partes.join(', ')}.` : 'Auditor conferiu o backup: tudo no lugar.';
 }
 
 export function precisaRodar(anterior: Rodada007 | null, assinatura: string, versaoMapa: string, forcar = false): boolean {
@@ -94,7 +94,7 @@ export interface Repo007 {
   gravarRodada(r: Rodada007): Promise<void>;
   /** Últimas rodadas do escritório (só dele). */
   rodadasDoTenant(tenantId: string, sistema: Sistema007, limite?: number): Promise<Rodada007[]>;
-  /** Empresas com migração já conferida pelo 007 (para a rodada diária). */
+  /** Empresas com migração já conferida pelo Auditor (para a rodada diária). */
   alvosConhecidos(sistema: Sistema007): Promise<Array<{ tenantId: string; cnpj: string }>>;
   guardarCofre(itens: ItemCofre007[]): Promise<number>;
   linhasCofre(sistema: Sistema007): Promise<LinhaCofre007[]>;
@@ -274,7 +274,7 @@ export interface Fila007 {
   enfileirar(alvo: Alvo007, atrasoMs?: number): void;
   /** Roda agora (Rodar agora do escritório): todas as empresas dele, forçando; não espera a migração. */
   rodarTenant(tenantId: string, cnpjs: string[]): Promise<Rodada007[]>;
-  /** Rodada diária: todas as empresas que o 007 já conhece (só roda onde a assinatura mudou). */
+  /** Rodada diária: todas as empresas que o Auditor já conhece (só roda onde a assinatura mudou). */
   rodadaDiaria(): Promise<{ empresas: number; rodadas: number }>;
   aguardando(): number;
   /** Para os testes: espera a fila esvaziar. */
@@ -345,7 +345,7 @@ export interface Implantador007 {
   tabela: string; coluna: string; campo: string;
   aplicar: (tenantId: string, cnpj: string, itens: Array<{ registro: string; valor: string }>, fonte: string) => Promise<{ implantados: string[] }>;
 }
-export const fonteDoCofre = (tabela: string, coluna: string) => `007: do backup (${tabela}.${coluna})`;
+export const fonteDoCofre = (tabela: string, coluna: string) => `Auditor: do backup (${tabela}.${coluna})`;
 
 /** Quando o mapa do backup mudou (ou a cada rodada diária), implanta do cofre o que agora tem campo. Só vazio; marca o que foi. */
 export async function implantarDoCofre007(d: Pick<Deps007, 'sistema' | 'repo' | 'versaoMapa' | 'log'>, implantadores: Implantador007[], o: { forcar?: boolean } = {}): Promise<{ implantados: number; colunas: number; mapaMudou: boolean }> {
@@ -393,17 +393,17 @@ export function painelCofre007(linhas: LinhaCofre007[], o: { temImplantador: (ta
   }).sort((a, b) => (a.situacao === 'implantado' ? 1 : 0) - (b.situacao === 'implantado' ? 1 : 0) || b.escritorios - a.escritorios || b.registros - a.registros || `${a.tabela}.${a.coluna}`.localeCompare(`${b.tabela}.${b.coluna}`));
 }
 
-/** Pergunta curta para a voz: "Murad, o que o 007 fez?" / "o 007 conferiu meu backup?". */
-export const PERGUNTA_007 = /\b(007|zero\s*zero\s*sete)\b.*\b(fez|feito|faz|confer|organiz|backup|resum|relat)|\b(confer|organiz)\w*\b.*\b(007|zero\s*zero\s*sete)\b/i;
+/** Pergunta curta para a voz: "Murad, o que o Auditor fez?" / "o Auditor conferiu meu backup?". */
+export const PERGUNTA_007 = /\b(007|zero\s*zero\s*sete|auditor)\b.*\b(fez|feito|faz|confer|organiz|backup|resum|relat)|\b(confer|organiz)\w*\b.*\b(007|zero\s*zero\s*sete|auditor)\b/i;
 export function ehPerguntaSobre007(texto: string): boolean { return PERGUNTA_007.test(String(texto || '').normalize('NFD').replace(/[̀-ͯ]/g, '')); }
 
 /** Resposta curta da Murad a partir das últimas rodadas do escritório. */
 export function respostaMurad007(rodadas: Rodada007[]): string {
-  if (!rodadas.length) return 'O Agente 007 ainda não conferiu nenhum backup deste escritório. Ele começa sozinho quando uma migração pelo backup grava a primeira empresa.';
+  if (!rodadas.length) return 'O Agente Auditor ainda não conferiu nenhum backup deste escritório. Ele começa sozinho quando uma migração pelo backup grava a primeira empresa.';
   const c = rodadas.reduce((s, x) => ({ organizados: s.organizados + x.resumo.contagem.organizados, perguntas: s.perguntas + x.resumo.contagem.perguntas, pendencias: s.pendencias + x.resumo.contagem.pendencias, cofre: s.cofre + x.resumo.contagem.cofre, implantados: s.implantados + x.resumo.contagem.implantados }), { organizados: 0, perguntas: 0, pendencias: 0, cofre: 0, implantados: 0 });
   const porRotulo: Record<string, number> = {};
   for (const r of rodadas) for (const [k, v] of Object.entries(r.resumo.porRotulo || {})) porRotulo[k] = (porRotulo[k] || 0) + v;
   const ultima = rodadas.map((r) => r.quando).sort().pop()!;
   const dt = new Date(ultima); const quando = `${String(dt.getUTCDate()).padStart(2, '0')}/${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
-  return `Sim. Na última conferência (${quando}), em ${rodadas.length} empresa(s): ${textoResumo007(c, porRotulo).replace(/^007 /, 'o 007 ')} Abro o relatório na tela de Robôs.`;
+  return `Sim. Na última conferência (${quando}), em ${rodadas.length} empresa(s): ${textoResumo007(c, porRotulo).replace(/^Auditor /, 'o Auditor ')} Abro o relatório na tela de Robôs.`;
 }

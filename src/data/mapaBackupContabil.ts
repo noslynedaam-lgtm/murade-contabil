@@ -1,11 +1,11 @@
 // Mapa do backup do sistema anterior → Murad Contábil (versionado no código; sem dado de cliente). A fonte é o MESMO catálogo que a
 // importação e o conferidor campo a campo usam (DESTINO_COLUNAS em camposSistemaAnterior.ts): coluna → campo do Contábil, "consulta"
 // (fica no registro do sistema anterior, por empresa, como veio: o cofre do backup do Contábil) ou "não vem" (com o motivo).
-//  • REGRAS_007_CONTABIL: o que o Agente 007 confere depois de cada migração e onde a mesma regra já roda na importação.
-//  • O registro do sistema anterior fica CIFRADO em repouso; coluna por coluna, o que não tem campo vai para o cofre do backup do Agente 007
+//  • REGRAS_007_CONTABIL: o que o Agente Auditor confere depois de cada migração e onde a mesma regra já roda na importação.
+//  • O registro do sistema anterior fica CIFRADO em repouso; coluna por coluna, o que não tem campo vai para o cofre do backup do Agente Auditor
 //    (murad_007_cofre, cifrado, isolado por escritório, com tabela/coluna e registro de origem).
 //  • IMPLANTAVEIS_CONTABIL: coluna que era "consulta" e ganhou campo (no cadastro da empresa, fora de competência). Ao pôr a linha aqui, a
-//    versão do mapa muda e o 007 implanta do cofre, só onde está vazio, com a fonte "007: do backup (tabela.coluna)" (vazio por enquanto).
+//    versão do mapa muda e o Auditor implanta do cofre, só onde está vazio, com a fonte "Auditor: do backup (tabela.coluna)" (vazio por enquanto).
 import { DESTINO_COLUNAS, TABELAS_FORA } from '../server/migracaoSistemaAnterior/camposSistemaAnterior';
 
 export interface Regra007 { id: string; tabelas: string; regra: string; fonte: string; naImportacao: string; o007: string }

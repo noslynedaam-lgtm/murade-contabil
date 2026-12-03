@@ -1,4 +1,4 @@
-// Agente 007 — conferidor do backup: NÚCLEO (mesmo arquivo e mesmo teste no DP, no Fiscal e no Contábil). Dados FICTÍCIOS que reproduzem os casos achados no
+// Agente Auditor — conferidor do backup: NÚCLEO (mesmo arquivo e mesmo teste no DP, no Fiscal e no Contábil). Dados FICTÍCIOS que reproduzem os casos achados no
 // backup de um escritório de teste: empresa gravada no meio da importação, ficha com campo vazio que a migração guardou, empresa sem
 // regime/RAT, funcionário que faltou na contagem e coluna do backup sem campo no Murad (cofre + implantação quando o mapa ganha o campo).
 import assert from 'node:assert/strict';
@@ -69,9 +69,9 @@ test('isolado por escritório: o relatório de um escritório não aparece no ou
 });
 
 test('resumo curto e voz da Murad', () => {
-  assert.equal(textoResumo007({ organizados: 62, perguntas: 3, pendencias: 0, cofre: 0, implantados: 0 }, { fichas: 62 }), '007 organizou 62 fichas, 3 pergunta(s) para você.');
-  assert.equal(textoResumo007({ organizados: 0, perguntas: 0, pendencias: 0, cofre: 0, implantados: 0 }), '007 conferiu o backup: tudo no lugar.');
-  for (const f of ['Murad, o que o 007 fez?', 'o 007 conferiu meu backup?', 'zero zero sete fez o quê', 'conferiu tudo, 007?']) assert.ok(ehPerguntaSobre007(f), f);
+  assert.equal(textoResumo007({ organizados: 62, perguntas: 3, pendencias: 0, cofre: 0, implantados: 0 }, { fichas: 62 }), 'Auditor organizou 62 fichas, 3 pergunta(s) para você.');
+  assert.equal(textoResumo007({ organizados: 0, perguntas: 0, pendencias: 0, cofre: 0, implantados: 0 }), 'Auditor conferiu o backup: tudo no lugar.');
+  for (const f of ['Murad, o que o Auditor fez?', 'o Auditor conferiu meu backup?', 'zero zero sete fez o quê', 'conferiu tudo, 007?']) assert.ok(ehPerguntaSobre007(f), f);
   for (const f of ['confere as 7 empresas', 'o que o robô fez', 'folha de 2007']) assert.ok(!ehPerguntaSobre007(f), f);
   assert.match(respostaMurad007([]), /ainda não conferiu/);
   const r = respostaMurad007([{ tenantId: T1, cnpj: C1, sistema: 'dp', assinatura: 'a', versaoMapa: 'v', quando: '2026-11-27T15:00:00.000Z', resumo: { contagem: { organizados: 62, perguntas: 3, pendencias: 1, cofre: 0, implantados: 0 }, porRotulo: { fichas: 62 }, etapas: [], achados: [], motivo: '', texto: '' } }]);
@@ -94,7 +94,7 @@ test('cofre do backup: guarda cifrável por escritório, painel do dono sem dado
   const pix = painel.find((l) => l.coluna === 'chave_pix')!;
   assert.equal(pix.formato, 'AAAAAA@AAAAAAA.AAA');
   assert.ok(!JSON.stringify(painel).includes('fulano') && !JSON.stringify(painel).includes(C1), 'painel sem dado pessoal nem CNPJ');
-  // O mapa ganhou o campo da SUFRAMA (versão nova): o 007 implanta sozinho nos dois escritórios, só onde está vazio.
+  // O mapa ganhou o campo da SUFRAMA (versão nova): o Auditor implanta sozinho nos dois escritórios, só onde está vazio.
   const cadastro = new Map<string, Record<string, any>>([[C1, {}], [C2, { suframa: 'digitado pelo escritório' }]]);
   const implantador = { tabela: 'wphd.empresa', coluna: 'nrsuframa', campo: 'suframa', aplicar: async (_t: string, cnpj: string, itens: Array<{ registro: string; valor: string }>, fonte: string) => {
     const e = cadastro.get(cnpj)!; if (!e.suframa) { e.suframa = itens[0].valor; e.fontes007 = { suframa: fonte }; } return { implantados: itens.map((i) => i.registro) };
@@ -104,7 +104,7 @@ test('cofre do backup: guarda cifrável por escritório, painel do dono sem dado
   assert.equal((await implantarDoCofre007(d, [implantador])).implantados, 0, 'mapa igual: não implanta');
   const r = await implantarDoCofre007({ ...d, versaoMapa: 'mapa-v2' }, [implantador]);
   assert.equal(r.mapaMudou, true); assert.equal(r.implantados, 2);
-  assert.equal(cadastro.get(C1)!.suframa, '200123456'); assert.equal(cadastro.get(C1)!.fontes007.suframa, '007: do backup (wphd.empresa.nrsuframa)');
+  assert.equal(cadastro.get(C1)!.suframa, '200123456'); assert.equal(cadastro.get(C1)!.fontes007.suframa, 'Auditor: do backup (wphd.empresa.nrsuframa)');
   assert.equal(cadastro.get(C2)!.suframa, 'digitado pelo escritório', 'nunca sobrescreve o que o escritório digitou');
   const depois = painelCofre007(await repo.linhasCofre('dp'), { temImplantador: (t, c) => c === 'nrsuframa', noMapaComCampo: () => true, sugestao: () => '' });
   assert.equal(depois.find((l) => l.coluna === 'nrsuframa')!.situacao, 'implantado');
