@@ -254,30 +254,11 @@ export function frasesDoTexto(texto: string): string[] {
 export const MAX_FALA_RESUMO = 250;
 export const AVISO_RESTO_NA_TELA = 'O resto está na tela.';
 /**
- * O que a voz fala da resposta da Agente: só as primeiras 1 a 2 frases (até ~250 caracteres). O texto inteiro continua na tela.
- * Quando sobra texto, termina com "O resto está na tela." (frase fixa, fica guardada no cache de áudio).
+ * O que a voz fala da resposta da Agente: a resposta COMPLETA, na ordem, sem links nem marcações (a pessoa nem sempre tem tempo de ler a tela).
+ * Nunca corta e nunca manda "ler o resto na tela". A divisão em pedaços (o primeiro curto, para o áudio começar logo) é feita por pedacosParaVoz.
  */
-export function resumoParaFala(texto: string, max = MAX_FALA_RESUMO): string {
-  const frases = frasesDoTexto(texto);
-  if (!frases.length) return '';
-  let fala = '';
-  let usadas = 0;
-  for (const f of frases) {
-    if (usadas >= 2) break;
-    const junto = fala ? `${fala} ${f}` : f;
-    if (junto.length > max) break;
-    fala = junto; usadas += 1;
-  }
-  if (!fala) {
-    // A primeira frase sozinha passa do limite: corta numa vírgula ou espaço, sem quebrar palavra.
-    const f = frases[0];
-    let corte = Math.max(f.lastIndexOf(', ', max - 1), f.lastIndexOf('; ', max - 1));
-    if (corte < max * 0.5) corte = f.lastIndexOf(' ', max - 1);
-    fala = `${f.slice(0, corte > 0 ? corte : max).replace(/[,;:]\s*$/, '').trim()}.`;
-    usadas = 1;
-  }
-  const sobrou = usadas < frases.length || fala.length < limparParaFala(texto).length - 5;
-  return sobrou ? `${fala} ${AVISO_RESTO_NA_TELA}` : fala;
+export function resumoParaFala(texto: string): string {
+  return limparParaFala(texto);
 }
 
 /**

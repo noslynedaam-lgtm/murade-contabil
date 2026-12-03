@@ -23,21 +23,15 @@ test('estilo: instrução firme de responder direto, curto, sem saudação nem "
   assert.match(ESTILO_AGIL, /faça já na primeira resposta/);
 });
 
-test('voz: fala só o resumo (1 a 2 frases, até ~250 caracteres); o resto fica na tela', () => {
+test('voz: fala a resposta inteira, sem cortar e sem mandar ler o resto na tela', () => {
   const longo = 'A folha de outubro da Morais está pronta para conferir. São 12 funcionários e o líquido total é R$ 23.456,78. O FGTS vence dia 20. O INSS vence dia 20 também. Quer que eu prepare as guias?';
   const r = resumoParaFala(longo);
-  assert.ok(r.startsWith('A folha de outubro da Morais está pronta para conferir. São 12 funcionários e o líquido total é R$ 23.456,78.'), r);
-  assert.ok(r.endsWith(AVISO_RESTO_NA_TELA));
-  assert.ok(r.length <= MAX_FALA_RESUMO + AVISO_RESTO_NA_TELA.length + 1);
-  // Curto: fala tudo, sem aviso.
+  assert.equal(r, longo);
+  assert.ok(!r.includes(AVISO_RESTO_NA_TELA));
   assert.equal(resumoParaFala('Feito.'), 'Feito.');
-  assert.equal(resumoParaFala('Fica em Férias. Quer que eu te leve?'), 'Fica em Férias. Quer que eu te leve?');
-  // Uma frase enorme é cortada numa vírgula/espaço, sem quebrar palavra.
   const enorme = `Você tem ${'empresa com pendência, '.repeat(30)}fim.`;
   const c = resumoParaFala(enorme);
-  assert.ok(c.length <= MAX_FALA_RESUMO + AVISO_RESTO_NA_TELA.length + 2, String(c.length));
-  assert.ok(!/\bempre$/.test(c.replace(` ${AVISO_RESTO_NA_TELA}`, '').replace(/\.$/, '')));
-  // Links, marcadores e markdown não são falados.
+  assert.ok(c.endsWith('fim.') && !c.includes(AVISO_RESTO_NA_TELA), c.slice(-40));
   assert.doesNotMatch(resumoParaFala('**Pronto.** Veja em https://exemplo.gov.br/x'), /https|\*\*/);
   assert.equal(resumoParaFala(''), '');
 });
