@@ -137,6 +137,7 @@ export const aceitaTemperatura = (modelo: string): boolean => !/^gemini-[3-9]/.t
 
 // ------------------------------------------------------------------------------------------------ estilo e permissão (prompt)
 export const ESTILO_AGIL = `
+- Se você NÃO entendeu o pedido (palavra estranha, frase cortada, mais de um sentido), não adivinhe e NÃO leve a tela nenhuma: diga só "Não entendi, pode repetir?" ou pergunte qual das duas opções ela quer. Levar a pessoa ao lugar errado é pior do que perguntar de novo.
 
 JEITO DE RESPONDER (regra do dono, vale mais que qualquer outra sobre tamanho)
 - Comece pela resposta ou pela ação. Sem saudação, sem repetir a pergunta, sem "claro", sem "posso ajudar em mais alguma coisa".
