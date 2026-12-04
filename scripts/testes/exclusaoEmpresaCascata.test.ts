@@ -49,6 +49,7 @@ function bancoFalso() {
     if (/to_regclass\('contabil_(titulos|cartoes|extrato_movimentos|alertas_nota_sem_valor|conferencia_origens|regras_integracao_fiscal)'\)/.test(sql)) return { rows: [{ t: (t as any).extras ? 'sim' : null }] };
     if (/^DELETE FROM contabil_(titulos|cartoes|extrato_movimentos|alertas_nota_sem_valor|conferencia_origens|regras_integracao_fiscal)/.test(sql)) return { rows: [], rowCount: 1 };
     // Agente Auditor: relatório da empresa (sai junto; só existe depois da primeira migração conferida).
+    if (/to_regclass\('contabil_empresa_atendimento(_hist|_barradas)?'\)/.test(sql)) return { rows: [{ t: null }] };
     if (/to_regclass\('murad_007_(rodadas|cofre)'\)/.test(sql)) return { rows: [{ t: (t as any).agente007 ? 'sim' : null }] };
     if (/^DELETE FROM murad_007_(rodadas|cofre) WHERE cnpj=\$1/.test(sql)) return { rows: [], rowCount: (t as any).agente007 ? 1 : 0 };
     const lr = /to_regclass\('(contabil_lucro_real_\w+|contabil_lalur_\w+)'\)/.exec(sql); if (lr) return { rows: [{ t: (t as any).lucroReal ? lr[1] : null }] };
@@ -210,3 +211,8 @@ test('Agente por voz: nome ambíguo ou inexistente não escolhe sozinho; não ex
   assert.ok(!kitContabil.ferramentas.some((f: any) => /todas|lote/i.test(f.declaracao.name)));
 });
 
+
+test('exclusão também apaga a marca de atendimento da empresa (disponível/ativa, histórico e barradas)', async () => {
+  const src = (await import('node:fs')).readFileSync('src/server/exclusaoEmpresaCascata.ts', 'utf8');
+  assert.match(src, /'contabil_empresa_atendimento', 'contabil_empresa_atendimento_hist', 'contabil_empresa_atendimento_barradas'/);
+});

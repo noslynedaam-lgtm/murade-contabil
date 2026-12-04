@@ -61,6 +61,8 @@ export async function removerEmpresaCompleta(banco: BancoTransacional, cnpjBruto
     const regrasIntegracao = await seExiste('contabil_regras_integracao_fiscal');
     // Agente Auditor (conferidor do backup): relatório da empresa; sai junto (nunca bloqueia o CNPJ).
     await seExiste('murad_007_rodadas'); await seExiste('murad_007_cofre');
+    // Marca de atendimento da empresa (disponível/ativa, histórico e robôs barrados): sem a empresa não serve para nada; sai junto (04/12/2026).
+    for (const t of ['contabil_empresa_atendimento', 'contabil_empresa_atendimento_hist', 'contabil_empresa_atendimento_barradas']) await seExiste(t);
     return { acessosDeUsuarios: acessos, empresaCompartilhada: comp, workspace: work, atividadeEquipe: ativ, sistemaAnterior: anterior, titulos, cartoes, extrato, guardadosNoArquivoMorto: guarda.guardados, operacionais: guarda.operacionais + conferenciaOrigens + regrasIntegracao } as Apagados;
   });
   const total = apagados.acessosDeUsuarios + apagados.empresaCompartilhada + apagados.workspace + apagados.atividadeEquipe + apagados.sistemaAnterior + apagados.titulos + apagados.cartoes + apagados.extrato + apagados.guardadosNoArquivoMorto + apagados.operacionais;
