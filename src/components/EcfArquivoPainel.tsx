@@ -3,6 +3,7 @@ import { Download, FileText } from "lucide-react";
 import type { EmpresaDados } from "../types";
 import { CAMPOS_0020, DESCRICAO_0020, comPeriodoAnual, gerarArquivoEcf, type Campo0020, type SN } from "../services/ecfArquivoService";
 import { ecdParaLatin1 } from "../services/ecdService";
+import { useCompartilhadoNoServidor } from "../utils/compartilhadoNoServidor";
 import { aplicarComplementosEcf } from "../services/ecfComplementosService";
 
 interface Props {
@@ -33,6 +34,8 @@ export const EcfArquivoPainel: React.FC<Props> = ({ empresa, ano, presumido, rea
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave]);
   useEffect(() => { try { localStorage.setItem(chave, JSON.stringify(f)); } catch { /* opcional */ } }, [chave, f]);
+  // Igual para todos do escritório (servidor), 04/12/2026.
+  useCompartilhadoNoServidor(String(empresa.cnpj || ""), chave, f, (v) => setF({ ...vazio(), ...((v || {}) as any) }));
 
   const resultado = useMemo(() => {
     if (!ehReal && !ehPresumido) return null;

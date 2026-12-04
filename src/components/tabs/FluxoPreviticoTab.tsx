@@ -1,5 +1,6 @@
 import { useExclusaoDuasEtapas } from "../ConfirmaExclusaoDuasEtapas";
 import React, { useState, useEffect, useRef } from "react";
+import { useCompartilhadoNoServidor } from "../../utils/compartilhadoNoServidor";
 import {
   Zap,
   TrendingUp,
@@ -20,13 +21,18 @@ import {
 } from "lucide-react";
 interface FluxoPreviticoTabProps {
   empresaNome?: string;
+  empresaCnpj?: string;
   onVoltar?: () => void;
 }
 
 export const FluxoPreviticoTab: React.FC<FluxoPreviticoTabProps> = ({
   empresaNome = "Empresa sem cadastro",
+  empresaCnpj = "",
   onVoltar,
 }) => {
+  // Valores por EMPRESA (antes eram os mesmos para todas) e iguais para todos do escritório (servidor), 04/12/2026.
+  const cnpjFluxo = String(empresaCnpj || "").replace(/\W/g, "");
+  const chaveFluxo = (campo: string) => `murade_fluxo_manual_${cnpjFluxo ? `${cnpjFluxo}_` : ""}${campo}`;
   // Valores editáveis direto na tela com persistência em localStorage
   const [saldoAtual, setSaldoAtual] = useState<string>("");
   const [entradasPrevistas, setEntradasPrevistas] = useState<string>("");
@@ -102,8 +108,8 @@ export const FluxoPreviticoTab: React.FC<FluxoPreviticoTabProps> = ({
   // Salvar valor editado no localStorage
   const salvarValor = (campo: "saldoAtual" | "entradasPrevistas" | "saidasPrevistas", valor: string) => {
     try {
-      localStorage.setItem(`murade_fluxo_manual_${campo}`, valor);
-      mostrarMensagem(`Valor local salvo neste navegador: ${valor}`);
+      localStorage.setItem(chaveFluxo(campo), valor);
+      mostrarMensagem(`Valor salvo para todos do escritório: ${valor}`);
       if (campo === "saldoAtual") {
         setSaldoAtual(valor);
         calcularProjecao(valor, entradasPrevistas, saidasPrevistas);
@@ -130,7 +136,7 @@ export const FluxoPreviticoTab: React.FC<FluxoPreviticoTabProps> = ({
     if (await pedirExclusao({
       titulo: "Zerar os valores do Fluxo de Caixa Previsto?",
       oQue: "os três valores digitados no Fluxo de Caixa Previsto (saldo atual, entradas previstas e saídas previstas)",
-      consequencias: ["Os valores digitados são apagados deste aparelho.", "Para ter de novo, será preciso digitar outra vez."],
+      consequencias: ["Os valores digitados são apagados para todos do escritório.", "Para ter de novo, será preciso digitar outra vez."],
       rotuloFinal: "Sim, zerar",
     })) {
       const zSaldo = "";
@@ -142,9 +148,9 @@ export const FluxoPreviticoTab: React.FC<FluxoPreviticoTabProps> = ({
       setSaidasPrevistas(zSaidas);
 
       try {
-        localStorage.removeItem("murade_fluxo_manual_saldoAtual");
-        localStorage.removeItem("murade_fluxo_manual_entradasPrevistas");
-        localStorage.removeItem("murade_fluxo_manual_saidasPrevistas");
+        localStorage.removeItem(chaveFluxo("saldoAtual"));
+        localStorage.removeItem(chaveFluxo("entradasPrevistas"));
+        localStorage.removeItem(chaveFluxo("saidasPrevistas"));
       } catch {
         // fallback
       }
@@ -223,10 +229,11 @@ export const FluxoPreviticoTab: React.FC<FluxoPreviticoTabProps> = ({
 
   // Carregar dados salvos ao montar
   useEffect(() => {
+    setSaldoAtual(""); setEntradasPrevistas(""); setSaidasPrevistas(""); setResultadoProjecao("—");
     try {
-      const sSaldo = localStorage.getItem("murade_fluxo_manual_saldoAtual");
-      const sEntradas = localStorage.getItem("murade_fluxo_manual_entradasPrevistas");
-      const sSaidas = localStorage.getItem("murade_fluxo_manual_saidasPrevistas");
+      const sSaldo = localStorage.getItem(chaveFluxo("saldoAtual"));
+      const sEntradas = localStorage.getItem(chaveFluxo("entradasPrevistas"));
+      const sSaidas = localStorage.getItem(chaveFluxo("saidasPrevistas"));
 
       if (sSaldo) setSaldoAtual(sSaldo);
       if (sEntradas) setEntradasPrevistas(sEntradas);
@@ -235,7 +242,13 @@ export const FluxoPreviticoTab: React.FC<FluxoPreviticoTabProps> = ({
     } catch {
       setResultadoProjecao("—");
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cnpjFluxo]);
+  useCompartilhadoNoServidor(cnpjFluxo, `murade_fluxo_manual_${cnpjFluxo}`, { saldoAtual, entradasPrevistas, saidasPrevistas }, (v: any) => {
+    const a = String(v?.saldoAtual ?? ""), b = String(v?.entradasPrevistas ?? ""), c = String(v?.saidasPrevistas ?? "");
+    setSaldoAtual(a); setEntradasPrevistas(b); setSaidasPrevistas(c);
+    if (a && b && c) calcularProjecao(a, b, c); else setResultadoProjecao("—");
+  });
 
   return (
     <div className="space-y-6 text-slate-800">

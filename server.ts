@@ -58,6 +58,7 @@ import { criarServicoTarefas, registrarRotasTarefasEquipe } from "./src/server/t
 import { criarServicoMeuJeito, registrarRotasMeuJeito, type SessaoJeito } from "./src/server/meuJeito";
 import { conferirApresentacao, resumoRelatorioApresentacao } from "./src/server/conferidorApresentacao";
 import type { SessaoContabil } from './src/server/authContabil';
+import { lerPreferenciasEmpresa, gravarPreferenciaEmpresa } from "./src/server/preferenciasEmpresa";
 import { lerPerfilSaudacaoContabil, marcarSaudadoHojeContabil } from "./src/server/authContabil";
 import { extrairNomeDaResposta, fraseDeApresentacao, fraseDeSaudacao } from "./src/server/agenteSaudacao";
 import { opcoesConexaoBancoContabil, bancoTransacionalContabil } from "./src/server/authContabil";
@@ -463,6 +464,21 @@ const reconciliacaoRascunhosStatus: {
     }
   });
   app.get("/api/workspaces/:cnpj", exigirSessaoContabil, lerWorkspaceContabil);
+  // Trabalho da tela igual para todos do escritório (ECD, ECF, fluxo, ajustes): antes ficava só no navegador (pedido do dono, 04/12/2026).
+  app.get("/api/empresa/preferencias", exigirSessaoContabil, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    const sessao = (req as any).sessaoContabil as SessaoContabil | undefined; const cnpj = String(req.query.cnpj || "").replace(/\W/g, "").toUpperCase();
+    if (!sessao || !sessao.cnpjs.includes(cnpj)) { res.status(403).json({ sucesso: false, motivo: "Empresa fora do seu acesso." }); return; }
+    try { res.json({ sucesso: true, valores: await lerPreferenciasEmpresa(consultaBancoContabil as any, cnpj, String(req.query.prefixo || "")) }); }
+    catch (e) { res.status(400).json({ sucesso: false, motivo: e instanceof Error ? e.message : "Não foi possível ler." }); }
+  });
+  app.put("/api/empresa/preferencias", exigirOrigemNavegador, exigirSessaoContabil, async (req, res) => {
+    const sessao = (req as any).sessaoContabil as SessaoContabil | undefined; const b = req.body || {}; const cnpj = String(b.cnpj || "").replace(/\W/g, "").toUpperCase();
+    if (!sessao || !sessao.cnpjs.includes(cnpj)) { res.status(403).json({ sucesso: false, motivo: "Empresa fora do seu acesso." }); return; }
+    if (sessao.memberships.some((m) => m.cnpj === cnpj && m.role === "viewer") && !sessao.administrador) { res.status(403).json({ sucesso: false, motivo: "Seu acesso nesta empresa é só de leitura." }); return; }
+    try { await gravarPreferenciaEmpresa(consultaBancoContabil as any, cnpj, String(b.chave || ""), b.valor, sessao.login); res.json({ sucesso: true }); }
+    catch (e) { res.status(400).json({ sucesso: false, motivo: e instanceof Error ? e.message : "Não foi possível gravar." }); }
+  });
   app.get("/api/workspaces/:cnpj/historico-aprovacoes", exigirSessaoContabil, listarHistoricoAprovacoesContabil);
   app.get("/api/workspaces/:cnpj/fechamentos", exigirSessaoContabil, listarFechamentosContabil);
   app.post("/api/workspaces/:cnpj/fechamentos", exigirOrigemNavegador, exigirSessaoContabil, servicoFeito.guardas.fechamento, fecharCompetenciaContabil);

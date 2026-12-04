@@ -4,6 +4,7 @@ import { CampoAjustavel, BotaoRecalcular } from "./AjusteManual";
 import { useExclusaoDuasEtapas } from "./ConfirmaExclusaoDuasEtapas";
 import { valorEfetivoCentavos } from "../utils/ajusteManual";
 import { codigosIncentivo } from "../services/ecfIncentivosService";
+import { useCompartilhadoNoServidor } from "../utils/compartilhadoNoServidor";
 import { calcularLucroRealAnual, registrosLucroRealAnual, type LancamentoLalur } from "../services/ecfRealService";
 
 interface Props {
@@ -52,6 +53,8 @@ export const EcfRealPainel: React.FC<Props> = ({ empresaRegime, cnpj, ano, resul
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave]);
   useEffect(() => { try { localStorage.setItem(chave, JSON.stringify(f)); } catch { /* opcional */ } }, [chave, f]);
+  // Igual para todos do escritório (servidor), 04/12/2026.
+  useCompartilhadoNoServidor(String(cnpj || ""), chave, f, (v) => setF({ ...vazio(), ...((v || {}) as any) }));
 
   const ehReal = /real/i.test(empresaRegime || "");
   const toL = (ls: Linha[], so?: (l: Linha) => boolean): LancamentoLalur[] => ls.filter((l) => l.codigo.trim() && num(l.valor) !== 0 && (!so || so(l))).map((l) => ({ codigo: l.codigo.trim(), descricao: l.descricao.trim() || CODIGOS_COMUNS.find((x) => x.c === l.codigo.trim())?.t || l.codigo.trim(), valor: num(l.valor) }));

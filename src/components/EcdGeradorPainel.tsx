@@ -7,6 +7,7 @@ import { LancamentoValidado } from "../utils/livrosContabeis";
 import { codPlanRefECD, contasReferenciais, existeContaReferencialAnalitica, FONTE_PLANO_REFERENCIAL, regimeReferencial, sugerirMapeamento } from "../services/planoReferencialService";
 import { conferirBlocoL, registrosBlocoL } from "../services/ecfBlocoLService";
 import { analisarObrigatoriedadeECD, naturezasDasContas, CodigoNaturezaConta, ecdParaLatin1, gerarArquivoECD, montarParametrosECD, ParametrosECD, prazoEntregaECD } from "../services/ecdService";
+import { useCompartilhadoNoServidor } from "../utils/compartilhadoNoServidor";
 import { CampoData } from './CampoData';
 
 interface Props {
@@ -54,6 +55,9 @@ export const EcdGeradorPainel: React.FC<Props> = ({ empresa, ano, contas, lancam
   }, [chave]);
   useEffect(() => { try { localStorage.setItem(`${chave}_naturezas`, JSON.stringify(naturezas)); } catch { /* opcional */ } }, [chave, naturezas]);
   useEffect(() => { try { localStorage.setItem(chave, JSON.stringify(f)); } catch { /* opcional */ } }, [chave, f]);
+  // Igual para todos do escritório (servidor), 04/12/2026.
+  useCompartilhadoNoServidor(String(empresa.cnpj || ""), chave, f, (v) => setF({ ...inicial(), ...((v || {}) as any) }));
+  useCompartilhadoNoServidor(String(empresa.cnpj || ""), `${chave}_naturezas`, naturezas, (v) => setNaturezas(v && typeof v === "object" && !Array.isArray(v) ? (v as any) : {}));
 
   const regimeRef = regimeReferencial(empresa.regime);
   const mapaRef = useMemo(() => empresa.mapeamentoReferencial || {}, [empresa.mapeamentoReferencial]);
@@ -75,6 +79,7 @@ export const EcdGeradorPainel: React.FC<Props> = ({ empresa, ano, contas, lancam
     try { localStorage.setItem(chaveManual, JSON.stringify(n)); } catch { /* opcional */ }
     return n;
   });
+  useCompartilhadoNoServidor(String(empresa.cnpj || ""), chaveManual, manuais, (v) => setManuais(Array.isArray(v) ? (v as unknown[]).filter((x): x is string => typeof x === "string") : []));
   // Automático: vínculos de alta confiança são aplicados sozinhos às contas sem vínculo e sem ajuste manual; o contador só revisa o restante.
   useEffect(() => {
     if (!regimeRef || !onMapeamentoReferencial) return;

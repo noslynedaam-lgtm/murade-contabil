@@ -1147,6 +1147,7 @@ function AppWorkspace() {
               {tabAtiva === "fluxo-previtico" && (
                 <FluxoPreviticoTab
                   empresaNome={empresa.nomeFantasia || empresa.razaoSocial}
+                  empresaCnpj={empresa.cnpj}
                   onVoltar={() => setTabAtiva("empresa")}
                 />
               )}

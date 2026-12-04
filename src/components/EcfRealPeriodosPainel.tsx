@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Calculator, Download } from "lucide-react";
 import { CampoAjustavel, BotaoRecalcular } from "./AjusteManual";
 import { valorEfetivoCentavos } from "../utils/ajusteManual";
+import { useCompartilhadoNoServidor } from "../utils/compartilhadoNoServidor";
 import {
   calcularEstimativaMensal, calcularLucroRealTrimestral, registrosEstimativaMensal, registrosLucroRealTrimestral,
   type MesEstimativa, type TrimestreReal,
@@ -46,6 +47,8 @@ export const EcfRealPeriodosPainel: React.FC<Props> = ({ empresaRegime, cnpj, an
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave]);
   useEffect(() => { try { localStorage.setItem(chave, JSON.stringify(f)); } catch { /* opcional */ } }, [chave, f]);
+  // Igual para todos do escritório (servidor), 04/12/2026.
+  useCompartilhadoNoServidor(String(cnpj || ""), chave, f, (v) => setF({ ...vazio(), ...((v || {}) as any) }));
 
   const ehReal = /real/i.test(empresaRegime || "");
   const campo = "mt-1 w-full rounded border border-amber-300 bg-white px-2 py-1";

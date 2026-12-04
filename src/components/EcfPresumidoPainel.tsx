@@ -3,6 +3,7 @@ import { Calculator, Download } from "lucide-react";
 import { calcularAnoPresumido, calcularTrimestrePresumido, EntradaTrimestrePresumido, PeriodoPresumido, registrosBlocoPTrimestre } from "../services/ecfPresumidoService";
 import { CampoAjustavel, BotaoRecalcular } from "./AjusteManual";
 import { valorEfetivoCentavos } from "../utils/ajusteManual";
+import { useCompartilhadoNoServidor } from "../utils/compartilhadoNoServidor";
 import { analisarObrigatoriedadeECD } from "../services/ecdService";
 
 interface Props {
@@ -35,6 +36,8 @@ export const EcfPresumidoPainel: React.FC<Props> = ({ empresaRegime, cnpj, ano, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave]);
   useEffect(() => { try { localStorage.setItem(chave, JSON.stringify(f)); } catch { /* opcional */ } }, [chave, f]);
+  // Igual para todos do escritório (servidor), 04/12/2026.
+  useCompartilhadoNoServidor(String(cnpj || ""), chave, f, (v) => setF({ ...vazio(), ...((v || {}) as any) }));
 
   const ehPresumido = /presumido/i.test(empresaRegime || "");
   const atividade = ATIVIDADES.find((a) => a.id === f.ativ) || ATIVIDADES[0];

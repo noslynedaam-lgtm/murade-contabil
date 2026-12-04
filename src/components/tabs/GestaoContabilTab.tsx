@@ -15,6 +15,7 @@ import { conciliar, lancamentoDoMovimento, lerOFX, MovimentoExtrato, sugerirCont
 import { CONFIRMACOES_MANUAIS, conferirFechamento, referenciaDepreciacao, type TituloFechamento } from "../../utils/fechamentoContabil";
 import { moedaContabil } from "../../utils/livrosContabeis";
 import { baseFolhaBruta, calcularProvisaoFolha, gerarDlpa } from "../../utils/demonstracoesExtras";
+import { useCompartilhadoNoServidor } from "../../utils/compartilhadoNoServidor";
 import { CampoMes } from '../CampoData';
 
 interface Props {
@@ -414,6 +415,7 @@ const Provisoes: React.FC<Props & { periodo: string; analiticas: ContaPlano[] }>
   React.useEffect(() => { try { const v = JSON.parse(localStorage.getItem(chaveAj) || "{}"); setAj(v && typeof v === "object" && !Array.isArray(v) ? v : {}); } catch { setAj({}); } }, [chaveAj]);
   const ajustar = (k: string) => (v: string | undefined) => setAj((a) => { const n = { ...a }; if (v === undefined) delete n[k]; else n[k] = v; try { localStorage.setItem(chaveAj, JSON.stringify(n)); } catch { /* opcional */ } return n; });
   const descartar = () => { setAj({}); try { localStorage.removeItem(chaveAj); } catch { /* opcional */ } };
+  useCompartilhadoNoServidor(String(empresa.cnpj || ""), chaveAj, aj, (v) => setAj(v && typeof v === "object" && !Array.isArray(v) ? (v as any) : {})); // igual para todos (04/12/2026)
   const baseAuto = useMemo(() => baseFolhaBruta(lancamentos, periodo), [lancamentos, periodo]);
   const base = valorEfetivoCentavos(baseAuto, aj.base);
   const prov = useMemo(() => calcularProvisaoFolha(base, enc), [base, enc]);
