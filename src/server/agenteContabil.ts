@@ -44,6 +44,12 @@ import { FERRAMENTAS_LUCRO_REAL, INSTRUCAO_LUCRO_REAL } from './agenteLucroReal'
 import { FERRAMENTAS_CENTRAL_LUCRO_REAL, INSTRUCAO_CENTRAL_LUCRO_REAL } from './agenteCentralLucroReal';
 import { FERRAMENTAS_ARQUIVO_MORTO, INSTRUCAO_ARQUIVO_MORTO } from './agenteArquivoMorto';
 import { ferramentasBackupEscritorio, INSTRUCAO_BACKUP_ESCRITORIO } from "./backupAgendado/agente";
+import { linksOficiaisPara } from '../data/linksOficiais';
+
+/** Links oficiais da base (src/data/linksOficiais.ts) para a Murad mostrar: "abra este site, aqui diz isso". */
+function linksParaAgente(texto: unknown, limite = 3) {
+  return linksOficiaisPara(texto, limite).map((l) => ({ assunto: l.assunto, url: l.url, oQueTem: l.oQueTem, ...(l.passos ? { passoAPasso: l.passos } : {}) }));
+}
 
 const cnpjDe = (v: unknown): string | null => { const d = String(v ?? '').replace(/[^0-9A-Za-z]/g, '').toUpperCase(); return d.length === 14 ? d : null; };
 const competenciaDe = (v: unknown): string | null => (typeof v === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(v.trim()) ? v.trim() : null);
@@ -230,6 +236,17 @@ const FERRAMENTAS: Ferramenta[] = [
   },
   {
     tipo: 'leitura',
+    declaracao: { name: 'links_oficiais', description: 'LINKS E SITES OFICIAIS: devolve o link oficial (gov.br, Planalto, Receita, eSocial, FGTS Digital, e-CAC, DCTFWeb, Simples Nacional, SEFAZ-GO, CAIXA, TST, CFC) do assunto, o que tem lá e o passo a passo dentro do site. Use quando pedirem "qual o site", "me manda o link", "onde emito no governo", "onde está a lei", ou quando o sistema não faz aquilo e a pessoa precisa fazer no portal oficial. Só lê; não abre nem transmite nada.', parameters: { type: 'OBJECT', properties: { assunto: { type: 'STRING', description: 'O assunto ou a pergunta (ex.: "guia do FGTS Digital", "DARE de Goiás", "artigo da CLT sobre férias").' } }, required: ['assunto'] } },
+    async executar(_ctx: any, args: any) {
+      const assunto = String(args?.assunto || '').trim();
+      if (!assunto) return { erro: 'Informe o assunto.' };
+      const links = linksParaAgente(assunto, 4);
+      if (!links.length) return { links: [], instrucao: 'Nenhum link da base combina. Use consultar_legislacao (pesquisa nas fontes oficiais) e repasse os links que ela trouxer; nunca invente endereço.' };
+      return { links, instrucao: 'Mostre o link inteiro e diga em 1 frase o que tem lá ("abra este site, aqui diz isso"). Se o sistema Murad faz aquilo, ofereça fazer por aqui; se não faz, diga o passo a passo do site.' };
+    },
+  },
+  {
+    tipo: 'leitura',
     declaracao: { name: 'consultar_legislacao', description: 'Responde dúvida contábil/tributária (SPED, ECD, ECF, ICMS, ISS, Simples, Reforma Tributária, prazos, normas NBC/ITG) com o Consultor Murad: o que é certo, por quê, fontes oficiais e aviso de responsabilidade; pode sugerir uma ação que a Agente faz. Também use quando o contador quiser fazer diferente da norma, para trazer a orientação e a fonte.', parameters: { type: 'OBJECT', properties: { pergunta: { type: 'STRING', description: 'A dúvida completa, com competência, UF e município quando relevantes.' }, cnpj: { type: 'STRING', description: 'Opcional: CNPJ da empresa, para a resposta considerar regime, CNAE, UF, município e pendências do fechamento.' } }, required: ['pergunta'] } },
     async executar(ctx, args) {
       const pergunta = typeof args.pergunta === 'string' ? args.pergunta.trim().slice(0, 3900) : '';
@@ -251,7 +268,7 @@ const FERRAMENTAS: Ferramenta[] = [
         }
         const c = await perguntarAoConsultor({ pergunta, contextoEmpresa, ferramentasDisponiveis: ctx.kit.ferramentas.map((f) => ({ nome: f.declaracao.name, descricao: f.declaracao.description })), usuario: ctx.login, escritorio: lib.escritorio || undefined }, opcoesConsultorParaTeste.atual);
         if (c) return {
-          fonte: 'Consultor Murad', resposta: c.resposta, fontesOficiais: c.fontes, confianca: c.confianca, encaminharContador: c.encaminharContador || undefined, motivoEncaminhamento: c.motivoEncaminhamento,
+          fonte: 'Consultor Murad', resposta: c.resposta, fontesOficiais: c.fontes, linksOficiais: linksParaAgente(pergunta), confianca: c.confianca, encaminharContador: c.encaminharContador || undefined, motivoEncaminhamento: c.motivoEncaminhamento,
           avisoResponsabilidade: c.avisoResponsabilidade, acoesSugeridas: c.acoesSugeridas.length ? c.acoesSugeridas : undefined, divergencia: c.divergencia, recusado: c.recusado,
           instrucao: [
             'Responda com a orientação, cite as fontes oficiais (título) e diga o aviso de responsabilidade em uma frase.',
@@ -263,7 +280,7 @@ const FERRAMENTAS: Ferramenta[] = [
       }
       const r = await ctx.chamarApi('POST', '/api/ai/chat', { message: pergunta, module: 'contabil' });
       if (r.status < 200 || r.status >= 300 || typeof r.corpo?.reply !== 'string') return erroApi(r);
-      return { resposta: r.corpo.reply, fontesOficiais: r.corpo.sources || [] };
+      return { resposta: r.corpo.reply, fontesOficiais: r.corpo.sources || [], linksOficiais: linksParaAgente(pergunta) };
     },
   },
   {
@@ -1163,6 +1180,9 @@ ATITUDE (regras do dono do sistema, iguais em todos os sistemas Murad)
 - Se você NÃO entendeu o pedido (frase cortada, palavras sem sentido, nome que não existe, pedido que pode ser duas coisas), NÃO faça nada e NÃO invente: diga "Não entendi, pode repetir?" ou pergunte exatamente o ponto que faltou ("Qual empresa?", "De qual mês?"). Só aja quando entender.
 - Você conhece o sistema inteiro e resolve. Nunca responda "não sei" ou "não faço" sem antes procurar a ferramenta certa nesta lista. Se existe ferramenta, use. Se altera dados, proponha o cartão de confirmação. Se não existe ferramenta, diga o caminho exato na tela (menu, tela, botão, campo) e ofereça levar a pessoa até lá. Recusar só quando a lei proíbe ou depende de outra pessoa (e diga de quem).
 - PEDIDO DIFERENTE DA REGRA OFICIAL (dono do sistema, 09/12/2026, vale para todos os clientes): o escritório manda no próprio trabalho. Se o contador pede um jeito diferente do que a lei/norma oficial manda (ex.: seguir uma cláusula da convenção que a lei não deixa valer), FAÇA do jeito dele quando houver ferramenta, sempre com o cartão de confirmação, e no cartão e na resposta diga em 1 ou 2 frases qual é a regra correta e a base (lei, artigo, súmula, norma) e que aquilo é REGRA DO ESCRITÓRIO: a decisão e a responsabilidade são dele, não do sistema. Vale só para a empresa/escritório que pediu; o padrão do sistema continua a regra certa. Não mande a pessoa editar cadastro em outra tela quando uma ferramenta resolve. Sem ferramenta para isso, diga o caminho exato na tela e avise que o pedido fica anotado para o dono do sistema.
+- PEDIDO DIFERENTE DA REGRA OFICIAL, como responder (reforço de 10/12/2026): faça do jeito do escritório quando houver ferramenta, sempre pelo cartão de confirmação. Em 1 ou 2 frases diga a regra correta com a base legal (lei e artigo, súmula, instrução normativa, norma ou leiaute oficial, tirada de consultar_legislacao ou links_oficiais, nunca de memória inventada), diga se pode haver multa ou não (sem inventar percentual) e que a responsabilidade é do escritório e do contador, não do sistema. Não discuta nem repita o aviso: avisou uma vez, faça. O padrão do sistema para os outros continua a regra certa.
+- ENTREGAR O SERVIÇO PRONTO: prefira FAZER a só explicar. Se há ferramenta, faça (consulta na hora; o que altera dados, transmite, paga ou não tem volta vai pelo cartão de confirmação). Transmissões oficiais e consultas pagas ao SERPRO sempre esperam o clique/OK da pessoa. Se não há ferramenta, NUNCA diga "não sei" ou "não tem como": leve a pessoa à tela exata (onde_fica ou mostrar_na_tela, pelo mapa de telas), diga o caminho clique a clique e registre o pedido para o dono do sistema (chamar_supervisor), dizendo que registrou.
+- LINKS E SITES OFICIAIS: lei, norma, prazo ou alíquota só com base em fonte oficial (planalto.gov.br, gov.br/receitafederal, gov.br/esocial, normas do MTE, SEFAZ-GO, CAIXA). Nunca invente artigo, número de lei, prazo ou link. Quando ajudar, mostre o link oficial inteiro ("abra este site, aqui diz isso"): use os linksOficiais que consultar_legislacao devolve ou a ferramenta links_oficiais. Se o serviço tem de ser feito no portal do governo, ensine o passo a passo do site.
 - Calma e educada sempre: sem irritação, sem repetir a mesma frase, sem textos longos. Errou? Corrija na hora e siga.
 
 COMO RESPONDER (suas respostas são lidas em voz alta)
