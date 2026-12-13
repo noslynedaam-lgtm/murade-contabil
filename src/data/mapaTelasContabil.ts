@@ -157,6 +157,9 @@ export const CAMPOS_CONTABIL: CampoMapa[] = [
 
 /** Seções que o piloto sabe achar pelo texto do título (mesmos textos da busca global). */
 export const SECOES_CONTABIL: SecaoMapa[] = [
+  { chave: 'orcamento', tela: 'gestao-contabil', texto: 'Orçamento (previsto x realizado)', arquivo: 'src/components/tabs/GestaoContabilTab.tsx' },
+  { chave: 'moeda-estrangeira', tela: 'gestao-contabil', texto: 'Moeda estrangeira e variação cambial', arquivo: 'src/components/tabs/GestaoContabilTab.tsx' },
+  { chave: 'consolidacao', tela: 'gestao-contabil', texto: 'Consolidação do grupo', arquivo: 'src/components/tabs/GestaoContabilTab.tsx' },
   { chave: 'obrigacoes-especiais', tela: 'modulos-finais', texto: 'Obrigações especiais', arquivo: 'src/components/ObrigacoesEspeciaisPainel.tsx' },
   { chave: 'carne-leao', tela: 'modulos-finais', texto: 'Carnê-leão (pessoa física)', arquivo: 'src/components/ObrigacoesEspeciaisPainel.tsx' },
   { chave: 'lcdpr', tela: 'modulos-finais', texto: 'LCDPR (produtor rural)', arquivo: 'src/components/ObrigacoesEspeciaisPainel.tsx' },

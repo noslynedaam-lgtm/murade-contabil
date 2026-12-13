@@ -7,6 +7,7 @@ import { ConciliacaoBancariaPainel } from "../ConciliacaoBancariaPainel";
 import { AjustesFechamentoPainel } from "../AjustesFechamentoPainel";
 import { CartoesPainel, TitulosPainel } from "../TitulosCartoesPainel";
 import { RegimesPagoAMaiorPainel } from "../RegimesPagoAMaiorPainel";
+import { ConsolidacaoPainel, MoedaEstrangeiraPainel, OrcamentoPainel } from "../GestaoAvancadaPainel";
 import { compararPeriodos, explicarVariacoes, resultadoPorCentroCusto } from "../../utils/analiseContabil";
 import { BemImobilizado, definirAjusteQuota, depreciacaoAcumulada, filialAtual, quotaAutomatica, quotaDoMes, quotaFoiAjustada, removerAjusteQuota, resultadoDaBaixa, totalQuotasDoMes, validarBem, valorContabilLiquido } from "../../utils/imobilizado";
 import { centavosParaTexto, liquidoLancado, montarComplemento, paraCentavos, valorEfetivoCentavos } from "../../utils/ajusteManual";
@@ -38,7 +39,7 @@ interface Props {
   regrasConciliacao?: RegraConciliacao[];
 }
 
-type Secao = "comparativo" | "centros" | "imobilizado" | "extrato" | "provisoes" | "dlpa" | "fechamento" | "titulos" | "cartoes" | "regimes";
+type Secao = "comparativo" | "centros" | "imobilizado" | "extrato" | "provisoes" | "dlpa" | "fechamento" | "titulos" | "cartoes" | "regimes" | "orcamento" | "moeda" | "consolidacao";
 const mesAtual = () => new Date().toISOString().slice(0, 7);
 const pct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${v.toLocaleString("pt-BR")}%`);
 const reais = (s: string) => { const n = Number(String(s).replace(/\./g, "").replace(",", ".")); return Number.isFinite(n) ? Math.round(n * 100) : NaN; };
@@ -63,6 +64,9 @@ export const GestaoContabilTab: React.FC<Props> = (p) => {
           {p.onRota && aba("cartoes", "Cartões (antiga DIRF)")}
           {p.onRota && <BotaoAba data-campo="gestao-aba-regimes" data-piloto-abrir="" ativo={secao === "regimes"} onClick={() => setSecao("regimes")}>Regimes e pago a maior</BotaoAba>}
           <BotaoAba data-campo="gestao-aba-fechamento" data-piloto-abrir="" ativo={secao === "fechamento"} onClick={() => setSecao("fechamento")}>Fechamento guiado</BotaoAba>
+          {p.onRota && <BotaoAba data-campo="gestao-aba-orcamento" data-piloto-abrir="" ativo={secao === "orcamento"} onClick={() => setSecao("orcamento")}>Orçamento (previsto x realizado)</BotaoAba>}
+          {p.onRota && <BotaoAba data-campo="gestao-aba-moeda" data-piloto-abrir="" ativo={secao === "moeda"} onClick={() => setSecao("moeda")}>Moeda estrangeira e variação cambial</BotaoAba>}
+          <BotaoAba data-campo="gestao-aba-consolidacao" data-piloto-abrir="" ativo={secao === "consolidacao"} onClick={() => setSecao("consolidacao")}>Consolidação do grupo</BotaoAba>
           <label className="ml-auto text-xs font-bold text-slate-700">Competência
             <CampoMes data-campo="gestao-periodo" value={periodo} onChange={(e) => setPeriodo(e.target.value)} className="ml-2 rounded-md border border-slate-300 px-2 py-1 text-sm font-medium" />
           </label>
@@ -80,6 +84,9 @@ export const GestaoContabilTab: React.FC<Props> = (p) => {
           {secao === "titulos" && p.onRota && <TitulosPainel onRota={p.onRota} contas={p.contas} podeGravar={p.workspacePersistido} />}
           {secao === "cartoes" && p.onRota && <CartoesPainel onRota={p.onRota} />}
           {secao === "regimes" && p.onRota && <RegimesPagoAMaiorPainel onRota={p.onRota} />}
+          {secao === "orcamento" && p.onRota && <OrcamentoPainel empresa={p.empresa} contas={p.contas} onRota={p.onRota} podeGravar={p.workspacePersistido} />}
+          {secao === "moeda" && p.onRota && <MoedaEstrangeiraPainel empresa={p.empresa} contas={p.contas} onRota={p.onRota} podeGravar={p.workspacePersistido} />}
+          {secao === "consolidacao" && <ConsolidacaoPainel podeGravar={p.workspacePersistido} />}
         </>
       )}
     </div>

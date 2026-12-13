@@ -103,6 +103,7 @@ import { criarStoreServicoCompleto, registrarRotasServicoCompleto, resumoRodadaS
 import { chaveServico, descreverRegistro, tenantDaSessao } from "./src/server/servicoFeito";
 import { registrarRotasTitulosCartoes, roboTitulos } from "./src/server/titulosCartoesRotas";
 import { registrarRotasObrigacoesEspeciais, roboCarneLeao, roboLcdpr, roboScp } from "./src/server/obrigacoesEspeciaisRotas";
+import { registrarRotasGestaoAvancada, roboConsolidacao, roboMoeda, roboOrcamento, roboPtax } from "./src/server/gestaoAvancadaRotas";
 import { conferirFiscoIaContabil, resumoConferidorFiscoIa } from "./src/server/conferidorFiscoIa";
 import { conferirPagoAMaior, registrarRotasComparacaoRegimes, resumoPagoAMaior } from "./src/server/comparacaoRegimesServidor";
 import { registrarRotasDocumentosLidos, conferirDocumentosLidos, resumoConferidorDocumentos, type LerComIA } from "./src/server/documentosLidosContabil";
@@ -1659,6 +1660,8 @@ const reconciliacaoRascunhosStatus: {
   registrarRotasTitulosCartoes(app, { exigirOrigemNavegador, exigirSessaoContabil, consultar: (sql, params) => consultaBancoContabil(sql, params) });
   // Obrigações especiais: Carnê-leão e LCDPR (clientes pessoa física do escritório) e SCP (tela Obrigações & Gestão e Murad).
   registrarRotasObrigacoesEspeciais(app, { exigirOrigemNavegador, exigirSessaoContabil, consultar: (sql, params) => consultaBancoContabil(sql, params) });
+  // Gestão avançada: orçamento previsto x realizado, moeda estrangeira (PTAX do Banco Central e variação cambial) e consolidação de grupo.
+  registrarRotasGestaoAvancada(app, { exigirOrigemNavegador, exigirSessaoContabil, consultar: (sql, params) => consultaBancoContabil(sql, params) });
   // Lucro Real: IRPJ/CSLL pela contabilidade + e-Lalur/e-Lacs (Partes A e B), estimativa (receita ou balancete) ou trimestral, DARF e JCP.
   const depsLucroReal = {
     consultar: (sql: string, params?: unknown[]) => consultaBancoContabil(sql, params),
@@ -2824,6 +2827,20 @@ const reconciliacaoRascunhosStatus: {
     setTimeout(() => void rodarCarneLeao(), 290_000).unref(); setInterval(() => void rodarCarneLeao(), 2 * 60 * 60_000).unref(); registrarRotinaManual("carne_leao", rodarCarneLeao);
     setTimeout(() => void rodarLcdpr(), 310_000).unref(); setInterval(() => void rodarLcdpr(), 6 * 60 * 60_000).unref(); registrarRotinaManual("lcdpr", rodarLcdpr);
     setTimeout(() => void rodarScp(), 330_000).unref(); setInterval(() => void rodarScp(), 6 * 60 * 60_000).unref(); registrarRotinaManual("conferidor_scp", rodarScp);
+  }
+  registrarRobo({ id: "orcamento", nome: "Robô do Orçamento (previsto x realizado)", posto: "calculador", missao: "De 6 em 6 horas, em cada empresa: monta sozinho o orçamento do ano (se ainda não tem) e, de novembro em diante, o do ano seguinte, pelo realizado dos últimos 12 meses completos (lançamentos aprovados nas contas de resultado), sem nunca sobrescrever orçamento existente; e compara o previsto com o realizado do último mês completo e do acumulado do ano, avisando os desvios relevantes (padrão do escritório: 10% e R$ 1.000,00). Só lê os lançamentos e avisa.", ...(bancoContabilConfigurado() ? { intervaloMs: 6 * 60 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
+  const rodarOrcamento = () => bancoContabilConfigurado() ? executarRobo("orcamento", async () => registrarResultadoRobo("orcamento", await roboOrcamento(consultarEscrituracao))).catch((e) => console.error("Falha no Robô do Orçamento:", e?.message || e)) : undefined;
+  registrarRobo({ id: "ptax", nome: "Robô da PTAX (Banco Central)", posto: "integrador", missao: "Todo dia (confere de 6 em 6 horas): busca na API pública e gratuita do Banco Central (Dados Abertos — Olinda/PTAX) as cotações PTAX de fechamento (compra e venda) do dólar, do euro e de toda moeda usada nas operações das empresas, desde a operação mais antiga, e guarda no banco. Não é o Serpro e não tem custo. Se o Banco Central não responder, avisa e tenta de novo na rodada seguinte.", ...(bancoContabilConfigurado() ? { intervaloMs: 6 * 60 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
+  const rodarPtax = () => bancoContabilConfigurado() ? executarRobo("ptax", async () => registrarResultadoRobo("ptax", await roboPtax(consultarEscrituracao))).catch((e) => console.error("Falha no Robô da PTAX:", e?.message || e)) : undefined;
+  registrarRobo({ id: "moeda_estrangeira", nome: "Robô da Moeda Estrangeira (variação cambial)", posto: "calculador", missao: "De 6 em 6 horas, em cada empresa com operação em moeda estrangeira: preenche pela PTAX a taxa que estiver vazia (nunca troca taxa digitada), calcula a variação cambial ativa/passiva de cada mês completo pela PTAX de fechamento e de cada liquidação (CPC 02, itens 21, 23 e 28) e prepara os lançamentos PENDENTES DE APROVAÇÃO (nunca aprova; mês fechado não recebe lançamento). Conferidor: operação sem taxa, PTAX faltando, contas de variação não escolhidas, lançamento com moeda estrangeira no histórico fora do controle, variação já aprovada que não bate mais, e o dólar acima de 10% no mês (Decreto 8.451/2015) para a troca de regime (MP 2.158-35/2001, art. 30).", ...(bancoContabilConfigurado() ? { intervaloMs: 6 * 60 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
+  const rodarMoeda = () => bancoContabilConfigurado() ? executarRobo("moeda_estrangeira", async () => registrarResultadoRobo("moeda_estrangeira", await roboMoeda(consultarEscrituracao))).catch((e) => console.error("Falha no Robô da Moeda Estrangeira:", e?.message || e)) : undefined;
+  registrarRobo({ id: "conferidor_consolidacao", nome: "Robô Conferidor da Consolidação", posto: "conferidor", missao: "De 6 em 6 horas consolida cada grupo de empresas do escritório no último mês completo (CPC 36 (R3)) e avisa: par de contas intercompanhia cujos lados não batem, investimento diferente da parte no PL da controlada, conta que não existe no plano, balanço consolidado que não fecha e mês fechado numa empresa e aberto em outra (mesma data-base). Só lê e avisa.", ...(bancoContabilConfigurado() ? { intervaloMs: 6 * 60 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
+  const rodarConsolidacao = () => bancoContabilConfigurado() ? executarRobo("conferidor_consolidacao", async () => registrarResultadoRobo("conferidor_consolidacao", await roboConsolidacao(consultarEscrituracao))).catch((e) => console.error("Falha no Robô Conferidor da Consolidação:", e?.message || e)) : undefined;
+  if (bancoContabilConfigurado()) {
+    setTimeout(() => void rodarPtax(), 350_000).unref(); setInterval(() => void rodarPtax(), 6 * 60 * 60_000).unref(); registrarRotinaManual("ptax", rodarPtax);
+    setTimeout(() => void rodarOrcamento(), 370_000).unref(); setInterval(() => void rodarOrcamento(), 6 * 60 * 60_000).unref(); registrarRotinaManual("orcamento", rodarOrcamento);
+    setTimeout(() => void rodarMoeda(), 420_000).unref(); setInterval(() => void rodarMoeda(), 6 * 60 * 60_000).unref(); registrarRotinaManual("moeda_estrangeira", rodarMoeda);
+    setTimeout(() => void rodarConsolidacao(), 440_000).unref(); setInterval(() => void rodarConsolidacao(), 6 * 60 * 60_000).unref(); registrarRotinaManual("conferidor_consolidacao", rodarConsolidacao);
   }
   if (bancoContabilConfigurado()) {
     setTimeout(() => void rodarTitulos(), 270_000).unref(); setInterval(() => void rodarTitulos(), 2 * 60 * 60_000).unref();

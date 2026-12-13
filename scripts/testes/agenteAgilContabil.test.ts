@@ -154,7 +154,10 @@ test('kit real do Contábil: pergunta simples vai com bem menos ferramentas e pe
 });
 
 test('honestidade no Contábil: o que ainda não tem (ou tem em parte) responde a verdade, nunca "tem sim"', () => {
-  assert.match(respostaLevarContabil('o sistema tem moeda estrangeira?')!.resposta, /^Ainda não tem a moeda estrangeira.*Já está na lista de melhorias\.$/);
+  assert.match(respostaLevarContabil('o sistema tem bloco k da ecd?')!.resposta, /^Ainda não tem o Bloco K da ECD.*Já está na lista de melhorias\.$/);
+  assert.match(respostaLevarContabil('o sistema tem moeda estrangeira?')!.resposta, /^Tem sim: fica em Gestão contábil, em "Moeda estrangeira e variação cambial"/);
+  assert.match(respostaLevarContabil('tem orçamento?')!.resposta, /^Tem sim: fica em Gestão contábil, em "Orçamento \(previsto x realizado\)"/);
+  assert.match(respostaLevarContabil('tem consolidação?')!.resposta, /^Tem sim: fica em Gestão contábil, em "Consolidação do grupo"/);
   assert.match(respostaLevarContabil('o sistema tem LCDPR?')!.resposta, /^Tem sim: fica em Obrigações & Gestão/);
   assert.match(respostaLevarContabil('tem carnê-leão?')!.resposta, /^Tem sim: fica em Obrigações & Gestão/);
   assert.match(respostaLevarContabil('tem reavaliação do patrimônio?')!.resposta, /^Tem em parte/);
