@@ -6,7 +6,7 @@
 //  - PGDAS-D: LC 123/2006, art. 38-A (planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm): 2% ao mês-calendário ou fração sobre o montante
 //    dos tributos decorrentes das informações prestadas, ainda que pagos, limitada a 20%; mínimo de R$ 50,00 por mês de referência
 //    (§ 2º); conta do dia seguinte ao fim do prazo até a entrega (inciso I); reduzida à metade se entregue antes de procedimento de
-//    ofício (§ 3º, I).
+//    ofício (§ 3º, I), "observado o disposto no § 2º": a metade nunca fica abaixo de R$ 50,00 (conferido de novo em 13/12/2026).
 //  - DEFIS e DASN-SIMEI: LC 123/2006, art. 38 (declaração do art. 25): 2% ao mês-calendário ou fração sobre os tributos informados,
 //    limitada a 20%; mínimo de R$ 200,00 (§ 3º) e, para o MEI, R$ 50,00 (§ 6º); metade se entregue antes de procedimento de ofício.
 //  - DCTFWeb: Receita Federal, Manual da DCTFWeb (atualização de janeiro/2025), itens 5.1 a 5.4, e Lei 10.426/2002, art. 7º: 2% ao
@@ -58,7 +58,10 @@ export type ResultadoMultaDeclaracao =
       multaCentavos: number;
       /** Multa entregando hoje, antes de qualquer intimação (com a redução da lei). */
       multaEntregandoAgoraCentavos: number;
-      meses: number; dias: number; aplicouMinimo: boolean; texto: string; fonte: string;
+      meses: number; dias: number; aplicouMinimo: boolean;
+      /** A multa cheia passou do mínimo, mas a metade da redução ficou abaixo dele: vale o mínimo ("observado o mínimo"). */
+      minimoNaReducao?: boolean;
+      texto: string; fonte: string;
     }
   | { calculada: false; tipo: DeclaracaoMulta; motivo: string; regra: string | null; fonte: string | null };
 
@@ -66,7 +69,7 @@ export const FONTES_MULTA_DECLARACAO: Record<DeclaracaoMulta, string | null> = {
   pgdasd: 'LC 123/2006, art. 38-A, I e §§ 2º e 3º',
   defis: 'LC 123/2006, art. 38, I e §§ 2º e 3º',
   dasn_simei: 'LC 123/2006, art. 38, I e §§ 2º e 6º',
-  dctfweb: 'Receita Federal — Manual da DCTFWeb (jan/2025), itens 5.1 a 5.4; Lei 10.426/2002, art. 7º; LC 123/2006, art. 38-B',
+  dctfweb: 'Receita Federal — Manual da DCTFWeb (jan/2025), itens 5.1 a 5.4; Lei 8.212/1991, art. 32-A, §§ 2º e 3º; Lei 10.426/2002, art. 7º; LC 123/2006, art. 38-B',
   ecf_real: 'IN RFB 2.004/2021, art. 6º, I; Decreto-Lei 1.598/1977, art. 8º-A (Lei 12.973/2014)',
   ecf_demais: 'IN RFB 2.004/2021, art. 6º, II; Lei 8.218/1991, art. 12, III e parágrafo único (Lei 13.670/2018)',
   ecd: 'IN RFB 2.003/2021, art. 11; Lei 8.218/1991, art. 12, III e parágrafo único (Lei 13.670/2018)',
@@ -116,13 +119,25 @@ export function estimarMultaDeclaracao(e: EntradaMultaDeclaracao): ResultadoMult
     if (!baseOk) return { calculada: false, tipo: e.tipo, motivo: `${nome} em atraso (${meses} mês(es)-calendário): a multa é de ${percentualBp / 100}% dos tributos informados, com mínimo de ${reaisMulta(minimo)}. O sistema ainda não sabe o valor dos tributos dessa declaração para calcular.`, regra: `2% ao mês-calendário ou fração, até 20%, mínimo de ${reaisMulta(minimo)}`, fonte };
     const porPercentual = pct(base, percentualBp, 10_000);
     const multa = Math.max(porPercentual, minimo); const aplicouMinimo = porPercentual < minimo;
-    // Redução à metade na entrega espontânea; quando vale o mínimo, o sistema não presume que a redução desce abaixo dele.
-    const agora = aplicouMinimo ? multa : Math.floor(multa / 2);
+    // Redução à metade na entrega antes de procedimento de ofício, OBSERVADO O MÍNIMO: a redução nunca desce abaixo dele.
+    //  - PGDAS-D: LC 123/2006, art. 38-A, § 3º: "Observado o disposto no § 2º, as multas serão reduzidas: I - à metade, quando a
+    //    declaração for apresentada após o prazo, mas antes de qualquer procedimento de ofício" (§ 2º = mínimo de R$ 50,00 por mês de
+    //    referência). Planalto, conferido em 13/12/2026.
+    //  - DEFIS/DASN-SIMEI: LC 123/2006, art. 38, § 2º ("Observado o disposto no § 3º" = mínimo de R$ 200,00; MEI R$ 50,00 pelo § 6º).
+    //  - DCTFWeb: Lei 8.212/1991, art. 32-A, § 2º ("Observado o disposto no § 3º" = mínimos de R$ 200,00 e R$ 500,00), mesma redação da
+    //    Lei 10.426/2002, art. 7º, § 2º; Manual da DCTFWeb (jan/2025), item 5: "observado o valor da multa mínima". Planalto e Receita,
+    //    conferidos em 13/12/2026.
+    //  Ex.: PGDAS-D com R$ 4.500,00 de tributos e 1 mês de atraso: 2% = R$ 90,00; metade = R$ 45,00 → vale o mínimo de R$ 50,00.
+    const metade = Math.floor(multa / 2);
+    const agora = Math.max(metade, minimo);
+    const minimoNaReducao = !aplicouMinimo && metade < minimo;
     const reducao = aplicouMinimo
-      ? 'A lei prevê redução à metade na entrega antes de intimação; como vale o mínimo, conte com ele até a notificação da Receita.'
-      : `Entregando antes de qualquer intimação, a lei reduz a multa à metade (cerca de ${reaisMulta(agora)}).`;
+      ? 'A lei prevê redução à metade na entrega antes de intimação, mas observado o mínimo: vale o mínimo.'
+      : minimoNaReducao
+        ? `Entregando antes de qualquer intimação, a lei reduz a multa à metade, observado o mínimo: fica no mínimo de ${reaisMulta(minimo)}.`
+        : `Entregando antes de qualquer intimação, a lei reduz a multa à metade (cerca de ${reaisMulta(agora)}).`;
     const texto = `Multa por atraso da ${nome} estimada em ${reaisMulta(multa)} (${percentualBp / 100}% de ${reaisMulta(base)}${aplicouMinimo ? `; vale o mínimo de ${reaisMulta(minimo)}` : ''}, ${meses} mês(es)-calendário). ${reducao} ${aviso}`;
-    return { calculada: true, tipo: e.tipo, emDia: false, multaCentavos: multa, multaEntregandoAgoraCentavos: agora, meses, dias, aplicouMinimo, texto, fonte };
+    return { calculada: true, tipo: e.tipo, emDia: false, multaCentavos: multa, multaEntregandoAgoraCentavos: agora, meses, dias, aplicouMinimo, minimoNaReducao, texto, fonte };
   }
 
   if (e.tipo === 'ecf_real') {
