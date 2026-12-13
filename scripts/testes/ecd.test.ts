@@ -326,3 +326,19 @@ test("ECD de imune/isenta: obrigatória a partir de R$ 4,8 milhões de ingressos
   assert.equal(analisarObrigatoriedadeECD({ regime: "Entidade isenta" }).situacao, "depende");
   assert.equal(analisarObrigatoriedadeECD({ regime: "Lucro Arbitrado" }).situacao, "depende");
 });
+
+test("ECD da SCP: CNPJ do sócio ostensivo no 0000 e no I030, TIP_ECD 2 e COD_SCP; ostensivo com TIP_ECD 1 e registro 0035", () => {
+  const scp = gerarArquivoECD({ parametros: { ...param, scp: { tipo: 2, cnpjOstensivo: "11444777000161" } }, contas, lancamentos: validos() });
+  assert.ok(scp.ok, scp.erros.join(" "));
+  const z = scp.conteudo!.split("\r\n")[0].split("|");
+  assert.equal(z[6], "11444777000161"); assert.equal(z[17], "2"); assert.equal(z[18], param.cnpj.replace(/\D/g, ""));
+  assert.ok(scp.conteudo!.split("\r\n").find((l) => l.startsWith("|I030|"))!.includes("|11444777000161|"));
+  const ost = gerarArquivoECD({ parametros: { ...param, scp: { tipo: 1, scps: [{ cnpj: "11444777000161", nome: "SCP Obra" }] } }, contas, lancamentos: validos() });
+  assert.ok(ost.ok, ost.erros.join(" "));
+  const l = ost.conteudo!.split("\r\n");
+  assert.equal(l[0].split("|")[17], "1"); assert.equal(l[0].split("|")[18], "");
+  assert.equal(l[2], "|0035|11444777000161|SCP Obra|");
+  assert.ok(l.includes("|9900|0035|1|"));
+  assert.equal(gerarArquivoECD({ parametros: param, contas, lancamentos: validos() }).conteudo!.split("|")[17], "0");
+  assert.equal(gerarArquivoECD({ parametros: { ...param, scp: { tipo: 2, cnpjOstensivo: param.cnpj } }, contas, lancamentos: validos() }).ok, false);
+});

@@ -10,6 +10,7 @@
 import { ContaPlano, EmpresaDados } from "../types";
 import { LancamentoValidado } from "../utils/livrosContabeis";
 import { existeContaReferencialAnalitica } from "./planoReferencialService";
+import type { VinculoScpEscrituracao } from "../utils/scp";
 
 export type CodigoNaturezaConta = "01" | "02" | "03" | "04" | "05" | "09";
 
@@ -61,6 +62,9 @@ export interface ParametrosECD {
   contaResultadoCodigo?: string;
   /** Demonstração do PL no Bloco J (J210/J215): "dlpa" = só a conta de lucros/prejuízos acumulados (padrão); "dmpl" = todas as contas do PL; "nenhuma" = não gera. */
   demonstracaoPL?: "dlpa" | "dmpl" | "nenhuma";
+  /** SCP (manual da ECD, registro 0000 campos 17/18 e registro 0035): tipo 1 = esta empresa é sócia ostensiva de SCP (lista as
+   * SCP no 0035); tipo 2 = este é o livro da própria SCP (campo CNPJ = sócio ostensivo; COD_SCP = CNPJ da SCP). */
+  scp?: VinculoScpEscrituracao;
 }
 
 export interface EntradaECD {
@@ -207,13 +211,23 @@ export function gerarArquivoECD(entrada: EntradaECD): ResultadoECD {
   const vazio = (): ResultadoECD => ({ ok: false, erros, avisos, pendenciasNatureza: [], conteudo: null, resumo: { linhas: 0, contas: 0, lancamentos: 0, partidas: 0, meses: 0 } });
 
   // ---------- Identificação ----------
-  const cnpj = somenteAlfanumericos(p.cnpj);
+  const cnpjProprio = somenteAlfanumericos(p.cnpj);
+  // ECD da SCP: o campo CNPJ (0000 campo 06 e I030) é o do sócio ostensivo e o COD_SCP é o CNPJ da SCP.
+  const cnpj = p.scp?.tipo === 2 ? somenteAlfanumericos(p.scp.cnpjOstensivo) : cnpjProprio;
+  const tipEcd = p.scp?.tipo ?? 0;
+  const codScp = p.scp?.tipo === 2 ? cnpjProprio : "";
   const uf = String(p.uf || "").toUpperCase();
   const nome = textoECD(p.nomeEmpresarial);
   const ano = p.ano;
   if (!Number.isInteger(ano) || ano < 2000 || ano > 2100) erros.push("Ano da escrituração inválido.");
   if (!nome) erros.push("Nome empresarial não informado.");
-  if (!cnpjValido(cnpj)) erros.push("CNPJ da empresa inválido (dígitos verificadores não conferem).");
+  if (!cnpjValido(cnpj)) erros.push(p.scp?.tipo === 2 ? "CNPJ do sócio ostensivo da SCP inválido." : "CNPJ da empresa inválido (dígitos verificadores não conferem).");
+  if (p.scp?.tipo === 2) {
+    if (!cnpjValido(codScp)) erros.push("CNPJ da SCP (COD_SCP) inválido.");
+    if (codScp === cnpj) erros.push("O CNPJ da SCP tem que ser diferente do CNPJ do sócio ostensivo.");
+    if (p.possuiNire) avisos.push("SCP marcada com NIRE: a SCP não é registrada na Junta Comercial; confira o cadastro.");
+  }
+  if (p.scp?.tipo === 1) for (const s of p.scp.scps) if (!cnpjValido(somenteAlfanumericos(s.cnpj)) || somenteAlfanumericos(s.cnpj) === cnpj) erros.push(`SCP ${s.nome || s.cnpj}: CNPJ inválido ou igual ao do sócio ostensivo (registro 0035).`);
   if (!UF_NIRE[uf]) erros.push("UF da empresa inválida ou não informada (tabela de UF do registro 0000).");
   if (p.possuiNire) {
     const nire = String(p.nire || "").replace(/\D/g, "");
@@ -578,8 +592,9 @@ export function gerarArquivoECD(entrada: EntradaECD): ResultadoECD {
   const dtIni = `0101${ano}`;
   const dtFin = `3112${ano}`;
 
-  b0.push(reg("0000", "LECD", dtIni, dtFin, nome, cnpj, uf, textoECD(p.inscricaoEstadual), p.codigoMunicipioIbge || "", textoECD(p.inscricaoMunicipal), "", p.situacaoInicioPeriodo ?? 0, p.possuiNire ? 1 : 0, 0, "", p.grandePorte ? 1 : 0, 0, "", "N", "N", 0, p.houveMudancaPlano ? 1 : 0, p.planoReferencial ? p.planoReferencial.codPlanRef : ""));
+  b0.push(reg("0000", "LECD", dtIni, dtFin, nome, cnpj, uf, textoECD(p.inscricaoEstadual), p.codigoMunicipioIbge || "", textoECD(p.inscricaoMunicipal), "", p.situacaoInicioPeriodo ?? 0, p.possuiNire ? 1 : 0, 0, "", p.grandePorte ? 1 : 0, tipEcd, codScp, "N", "N", 0, p.houveMudancaPlano ? 1 : 0, p.planoReferencial ? p.planoReferencial.codPlanRef : ""));
   b0.push(reg("0001", 0));
+  if (p.scp?.tipo === 1) for (const s of p.scp.scps) b0.push(reg("0035", somenteAlfanumericos(s.cnpj), textoECD(s.nome)));
 
   bI.push(reg("I001", 0));
   bI.push(reg("I010", "G", "9.00"));

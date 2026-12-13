@@ -6,6 +6,7 @@ import { useExclusaoDuasEtapas } from "./ConfirmaExclusaoDuasEtapas";
 import { LancamentoValidado } from "../utils/livrosContabeis";
 import { codPlanRefECD, contasReferenciais, existeContaReferencialAnalitica, FONTE_PLANO_REFERENCIAL, regimeReferencial, sugerirMapeamento } from "../services/planoReferencialService";
 import { conferirBlocoL, registrosBlocoL } from "../services/ecfBlocoLService";
+import { textoVinculoScp, useVinculoScp } from "../utils/vinculoScpCliente";
 import { analisarObrigatoriedadeECD, naturezasDasContas, CodigoNaturezaConta, ecdParaLatin1, gerarArquivoECD, montarParametrosECD, ParametrosECD, prazoEntregaECD } from "../services/ecdService";
 import { useCompartilhadoNoServidor } from "../utils/compartilhadoNoServidor";
 import { CampoData } from './CampoData';
@@ -118,6 +119,7 @@ export const EcdGeradorPainel: React.FC<Props> = ({ empresa, ano, contas, lancam
   const vinculadas = analiticasRef.filter((c) => mapaRef[c.codigo]).length;
   const pendentesRef = analiticasRef.filter((c) => !mapaRef[c.codigo]);
 
+  const vinculoScp = useVinculoScp(String(empresa.cnpj || ""));
   const parametros = useMemo((): ParametrosECD => {
     const nire = String(empresa.nire || "").replace(/\D/g, "");
     return montarParametrosECD(empresa, Number(ano), {
@@ -125,8 +127,9 @@ export const EcdGeradorPainel: React.FC<Props> = ({ empresa, ano, contas, lancam
       possuiNire: Boolean(nire), nire: nire || undefined, dataArquivamentoAtos: f.dataAtos || undefined,
       numeroLivro: Number(f.numeroLivro), naturezaLivro: f.naturezaLivro, naturezaPorGrupo: naturezas, contaResultadoCodigo: f.contaResultado || undefined, demonstracaoPL: f.demonstracaoPL || "dlpa",
       planoReferencial: regimeRef && vinculadas > 0 ? { codPlanRef: codPlanRefECD(regimeRef), mapa: mapaRef } : undefined,
+      scp: vinculoScp || undefined,
     });
-  }, [f, ano, empresa, naturezas, regimeRef, vinculadas, mapaRef]);
+  }, [f, ano, empresa, naturezas, regimeRef, vinculadas, mapaRef, vinculoScp]);
 
   const baixarBlocoL = () => {
     if (!blocoL) return;
@@ -286,6 +289,7 @@ export const EcdGeradorPainel: React.FC<Props> = ({ empresa, ano, contas, lancam
           <button type="button" onClick={baixarBlocoL} className="mt-1 inline-flex items-center gap-2 rounded-md border border-amber-400 bg-white px-2 py-1 font-semibold"><Download className="h-3.5 w-3.5" /> Baixar conferência L100/L300 (.txt)</button>
         </div>
       )}
+      {textoVinculoScp(vinculoScp) && <p className="mt-2 rounded-md border border-blue-200 bg-blue-50 p-2 text-[11px] text-blue-900">SCP: {textoVinculoScp(vinculoScp)}</p>}
       <button type="button" data-campo="ecd-baixar" onClick={baixar} disabled={!resultado.ok} className="mt-2 inline-flex items-center gap-2 rounded-md border border-amber-400 bg-white px-3 py-2 font-bold disabled:cursor-not-allowed disabled:opacity-50"><Download className="h-3.5 w-3.5" /> Baixar arquivo ECD (.txt, Latin-1)</button>
       {msg && <p role="status" className="mt-2 text-[11px]">{msg}</p>}
       {dialogoExclusao}

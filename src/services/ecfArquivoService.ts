@@ -63,6 +63,9 @@ export interface ParametrosArquivoEcf {
   cebas?: string;
   cadastro: CadastroEcf;
   signatarios: SignatarioEcf[];
+  /** SCP (manual da ECF, registro 0000 campos 14/15 e registro 0035): tipo 1 = sócio ostensivo; tipo 2 = ECF da própria SCP
+   * (campo 04 = CNPJ do sócio ostensivo; campo 15 = CNPJ da SCP). */
+  scp?: import("../utils/scp").VinculoScpEscrituracao;
   /** Registros já calculados (Lucro Real: M e N; Lucro Presumido: P). */
   registros?: string[];
 }
@@ -90,8 +93,12 @@ const BLOCOS_ABERTURA = ["C", "E", "J", "K", "L", "M", "N", "P", "Q", "S", "T", 
 export function gerarArquivoEcf(p: ParametrosArquivoEcf): ResultadoArquivoEcf {
   const erros: string[] = [];
   const avisos: string[] = [];
-  const cnpj = String(p.cnpj || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
-  if (cnpj.length !== 14) erros.push("CNPJ da empresa incompleto.");
+  const cnpjProprio = String(p.cnpj || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+  const cnpj = p.scp?.tipo === 2 ? String(p.scp.cnpjOstensivo || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase() : cnpjProprio;
+  const tipEcf = p.scp?.tipo ?? 0;
+  const codScp = p.scp?.tipo === 2 ? cnpjProprio : "";
+  if (cnpj.length !== 14) erros.push(p.scp?.tipo === 2 ? "CNPJ do sócio ostensivo da SCP incompleto." : "CNPJ da empresa incompleto.");
+  if (p.scp?.tipo === 2 && (codScp.length !== 14 || codScp === cnpj)) erros.push("CNPJ da SCP inválido ou igual ao do sócio ostensivo.");
   if (!String(p.nome || "").trim()) erros.push("Razão social não informada.");
   if (!Number.isInteger(p.ano) || p.ano < 2015) erros.push("Ano-calendário inválido.");
   if (!["1", "3", "4"].includes(p.aliqCsll)) erros.push("Alíquota da CSLL não suportada (só 9%, 15% ou 20%).");
@@ -148,13 +155,14 @@ export function gerarArquivoEcf(p: ParametrosArquivoEcf): ResultadoArquivoEcf {
   const ini = dataBR(new Date(Date.UTC(p.ano, 0, 1))), fim = dataBR(new Date(Date.UTC(p.ano, 11, 31)));
   const forma = p.formaTrib === "1" ? "R" : "P";
   const bloco0: string[] = [
-    `|0000|LECF|0012|${cnpj}|${t(p.nome, 115)}|${p.indSitIniPer || "0"}|0|||${ini}|${fim}|${retificadora}|${t(p.numeroRecibo || "", 40)}|0||`,
+    `|0000|LECF|0012|${cnpj}|${t(p.nome, 115)}|${p.indSitIniPer || "0"}|0|||${ini}|${fim}|${retificadora}|${t(p.numeroRecibo || "", 40)}|${tipEcf}|${codScp}|`,
     `|0001|0|`,
     `|0010||${p.optRefis || "N"}|${p.formaTrib}|${p.formaApur}|01|${forma.repeat(4)}|${p.formaTrib === "1" && p.formaApur === "A" ? p.mesBalRed : ""}|${p.formaTrib === "5" ? p.tipEscPre : p.formaTrib === "1" ? "C" : ""}||||`,
     `|0020|${p.aliqCsll}|0|${CAMPOS_0020.map((k) => f(k)).join("|")}|${t(p.cebas || "", 255)}|`,
   ];
   if (f("IND_PJ_HAB") === "S") bloco0.push(`|0021|${(p.programas || []).join("|")}|`);
   bloco0.push(`|0030|${natJur}|${cnae}|${t(c.endereco, 150)}|${t(c.numero, 6)}|${t(c.complemento || "", 50)}|${t(c.bairro, 50)}|${String(c.uf).toUpperCase()}|${digitos(c.codigoMunicipio)}|${digitos(c.cep)}|${digitos(c.telefone || "")}|${t(c.email, 115)}|`);
+  if (p.scp?.tipo === 1) for (const scp of p.scp.scps) bloco0.push(`|0035|${String(scp.cnpj).replace(/[^A-Za-z0-9]/g, "").toUpperCase()}|${t(scp.nome, 255)}|`);
   for (const s of sig) bloco0.push(`|0930|${t(s.nome, 100)}|${digitos(s.documento)}|${s.qualificacao}|${s.qualificacao === "900" ? t(s.crc || "", 20) : ""}|${t(s.email, 60)}|${digitos(s.fone)}|`);
   bloco0.push(`|0990|${bloco0.length + 1}|`);
 

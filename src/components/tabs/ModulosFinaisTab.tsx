@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { AlertTriangle, BookOpen, Calculator, CheckCircle2, Clock3, FileText, Users } from "lucide-react";
 import { EmpresaDados, LancamentoContabil } from "../../types";
+import { ObrigacoesEspeciaisPainel } from "../ObrigacoesEspeciaisPainel";
 
 interface ModulosFinaisTabProps {
   empresa: EmpresaDados;
@@ -53,6 +54,8 @@ export const ModulosFinaisTab: React.FC<ModulosFinaisTabProps> = ({ empresa, lan
         <WorkCard title="Fiscal" status={resumo.fiscalCount ? "Há lançamentos definitivos do Fiscal" : "Sem lançamentos definitivos do Fiscal"} text="A captura das notas na SEFAZ pertence ao Fiscal. O Contábil apenas recebe documentos já capturados e encaminhados; o lançamento exige autorização confirmada, dados completos e mapeamento adequado por operação." />
         <WorkCard title="Contábil" status={resumo.total ? "Livros internos disponíveis" : "Aguardando lançamentos definitivos"} text="Balancete, Diário, Razão e demonstrações gerenciais estão disponíveis a partir dos lançamentos definitivos. Apurações fiscais por regime e obrigações oficiais seguem pendentes." />
       </section>
+
+      <ObrigacoesEspeciaisPainel empresa={empresa} />
 
       <p className="flex items-start gap-2 rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-600"><Clock3 className="mt-0.5 h-4 w-4 shrink-0" /> Este resumo não confirma execução de robôs ou transmissão em segundo plano. O estado exibido reflete apenas lançamentos definitivos carregados para a empresa selecionada.</p>
     </div>

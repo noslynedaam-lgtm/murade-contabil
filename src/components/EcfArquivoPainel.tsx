@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Download, FileText } from "lucide-react";
 import type { EmpresaDados } from "../types";
+import { textoVinculoScp, useVinculoScp } from "../utils/vinculoScpCliente";
 import { CAMPOS_0020, DESCRICAO_0020, comPeriodoAnual, gerarArquivoEcf, type Campo0020, type SN } from "../services/ecfArquivoService";
 import { ecdParaLatin1 } from "../services/ecdService";
 import { useCompartilhadoNoServidor } from "../utils/compartilhadoNoServidor";
@@ -20,6 +21,7 @@ const soDigitos = (s: unknown) => String(s ?? "").replace(/\D/g, "");
 
 export const EcfArquivoPainel: React.FC<Props> = ({ empresa, ano, presumido, realAnual, estimativaMensal, realTrimestral }) => {
   const cnpj = String(empresa.cnpj || "");
+  const vinculoScp = useVinculoScp(cnpj);
   const chave = `murade_ecf_arquivo_${cnpj.replace(/\W/g, "")}_${ano}`;
   const ehReal = /real/i.test(empresa.regime || "");
   const ehPresumido = /presumido/i.test(empresa.regime || "");
@@ -63,9 +65,10 @@ export const EcfArquivoPainel: React.FC<Props> = ({ empresa, ano, presumido, rea
         { nome: empresa.contadorNome || "", documento: empresa.contadorCpf || "", qualificacao: "900", crc: empresa.contadorCrc, email: empresa.contadorEmail || "", fone: soDigitos(empresa.contadorFone) },
       ],
       registros: comp.registros,
+      scp: vinculoScp || undefined,
     });
     return comp.erros.length ? { ...r, ok: false, conteudo: "", erros: [...r.erros, ...comp.erros.map((e) => `Bloco Y / Parte B: ${e}`)], avisos: [...r.avisos, ...comp.avisos] } : { ...r, avisos: [...r.avisos, ...comp.avisos] };
-  }, [empresa, ano, cnpj, ehReal, ehPresumido, f, presumido, realAnual, estimativaMensal, realTrimestral]);
+  }, [empresa, ano, cnpj, ehReal, ehPresumido, f, presumido, realAnual, estimativaMensal, realTrimestral, vinculoScp]);
 
   const baixar = () => {
     if (!resultado?.ok) return;
@@ -80,6 +83,7 @@ export const EcfArquivoPainel: React.FC<Props> = ({ empresa, ano, presumido, rea
     <div className="mt-4 rounded-md border border-amber-300 bg-white/80 p-3 text-xs">
       <h4 className="flex items-center gap-2 font-bold"><FileText className="h-4 w-4" /> ECF — arquivo completo para importar no programa da ECF ({ano})</h4>
       <p className="mt-1 text-[11px]">Monta o Bloco 0 (identificação, parâmetros, cadastro e signatários), os blocos M/N ou P calculados acima, os blocos vazios que o leiaute exige e o Bloco 9 com as contagens. Os blocos C, J, K e L o programa da ECF recupera da ECD. Valide sempre no programa oficial antes de transmitir.</p>
+      {textoVinculoScp(vinculoScp) && <p className="mt-2 rounded-md border border-blue-200 bg-blue-50 p-2 text-[11px] text-blue-900">SCP: {textoVinculoScp(vinculoScp)}</p>}
       <div className="mt-2 grid gap-2 sm:grid-cols-3">
         {ehReal ? (
           <label>Apuração do Lucro Real<select className={campo} value={f.apuracao} onChange={(e) => setF((a) => ({ ...a, apuracao: e.target.value as "A" | "T" }))}><option value="A">Anual (com estimativa mensal)</option><option value="T">Trimestral</option></select></label>

@@ -102,6 +102,7 @@ import { conferirCadastrosDosEscritorios, registrarRotaCadastroEscritorioContabi
 import { criarStoreServicoCompleto, registrarRotasServicoCompleto, resumoRodadaServicos, rodarConferidorServicos, tenantServico, type ResultadoRodadaServicos } from "./src/server/servicoCompletoStore";
 import { chaveServico, descreverRegistro, tenantDaSessao } from "./src/server/servicoFeito";
 import { registrarRotasTitulosCartoes, roboTitulos } from "./src/server/titulosCartoesRotas";
+import { registrarRotasObrigacoesEspeciais, roboCarneLeao, roboLcdpr, roboScp } from "./src/server/obrigacoesEspeciaisRotas";
 import { conferirFiscoIaContabil, resumoConferidorFiscoIa } from "./src/server/conferidorFiscoIa";
 import { conferirPagoAMaior, registrarRotasComparacaoRegimes, resumoPagoAMaior } from "./src/server/comparacaoRegimesServidor";
 import { registrarRotasDocumentosLidos, conferirDocumentosLidos, resumoConferidorDocumentos, type LerComIA } from "./src/server/documentosLidosContabil";
@@ -1656,6 +1657,8 @@ const reconciliacaoRascunhosStatus: {
   registrarRotasComparacaoRegimes(app, { exigirOrigemNavegador, exigirSessaoContabil, consultar: (sql, params) => consultaBancoContabil(sql, params) });
   registrarRotasDocumentosLidos(app, { exigirOrigemNavegador, exigirSessaoContabil, consultar: (sql, params) => consultaBancoContabil(sql, params), lerComIA: lerDocumentoComGemini });
   registrarRotasTitulosCartoes(app, { exigirOrigemNavegador, exigirSessaoContabil, consultar: (sql, params) => consultaBancoContabil(sql, params) });
+  // Obrigações especiais: Carnê-leão e LCDPR (clientes pessoa física do escritório) e SCP (tela Obrigações & Gestão e Murad).
+  registrarRotasObrigacoesEspeciais(app, { exigirOrigemNavegador, exigirSessaoContabil, consultar: (sql, params) => consultaBancoContabil(sql, params) });
   // Lucro Real: IRPJ/CSLL pela contabilidade + e-Lalur/e-Lacs (Partes A e B), estimativa (receita ou balancete) ou trimestral, DARF e JCP.
   const depsLucroReal = {
     consultar: (sql: string, params?: unknown[]) => consultaBancoContabil(sql, params),
@@ -2811,6 +2814,17 @@ const reconciliacaoRascunhosStatus: {
   const rodarAjustesFechamento = () => bancoContabilConfigurado() ? executarRobo("ajustes_fechamento", async () => registrarResultadoRobo("ajustes_fechamento", await roboAjustesFechamento())).catch((e) => console.error("Falha no Robô dos ajustes do fechamento:", e?.message || e)) : undefined;
   registrarRobo({ id: "titulos", nome: "Robô dos Títulos a Pagar e Receber", posto: "calculador", missao: "Em cada empresa com títulos: põe os vencimentos na Agenda, avisa os vencidos e os que vencem em até 3 dias, e prepara sozinho, PENDENTE DE APROVAÇÃO, a provisão dos títulos cadastrados no Murad que já têm as duas contas. Nunca aprova nada e nunca lança de novo o que veio contabilizado do sistema anterior.", ...(bancoContabilConfigurado() ? { intervaloMs: 2 * 60 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
   const rodarTitulos = () => bancoContabilConfigurado() ? executarRobo("titulos", async () => registrarResultadoRobo("titulos", await roboTitulos(consultarEscrituracao))).catch((e) => console.error("Falha no Robô dos Títulos:", e?.message || e)) : undefined;
+  registrarRobo({ id: "carne_leao", nome: "Robô do Carnê-leão", posto: "calculador", missao: "De 2 em 2 horas, em cada cliente pessoa física do escritório: calcula o carnê-leão mês a mês (tabela mensal oficial de 2026 com a redução da Lei 15.270/2025; DARF 0190 no último dia útil do mês seguinte — RIR/2018, art. 123; abaixo de R$ 10 soma no mês seguinte — Lei 9.430/1996, art. 68). Conferidor: avisa DARF vencendo em até 5 dias ou vencido sem pagamento registrado e mês sem nenhum recebimento de quem recebe todo mês. Nunca paga, nunca emite DARF pelo Serpro.", ...(bancoContabilConfigurado() ? { intervaloMs: 2 * 60 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
+  const rodarCarneLeao = () => bancoContabilConfigurado() ? executarRobo("carne_leao", async () => registrarResultadoRobo("carne_leao", await roboCarneLeao(consultarEscrituracao))).catch((e) => console.error("Falha no Robô do Carnê-leão:", e?.message || e)) : undefined;
+  registrarRobo({ id: "lcdpr", nome: "Robô do LCDPR (produtor rural)", posto: "integrador", missao: "De 6 em 6 horas, em cada produtor rural do escritório: traz como SUGESTÃO as notas do produtor achadas nas empresas do escritório (vindas do Fiscal), monta o livro do ano, confere o arquivo pelas regras da Receita (QTD_LIN, Q100 × Q200, imóveis e contas) e avisa o que falta, quem passou de R$ 4.800.000,00 (IN SRF 83/2001, art. 23-A) e o prazo da DIRPF. Nunca confirma lançamento sugerido nem transmite.", ...(bancoContabilConfigurado() ? { intervaloMs: 6 * 60 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
+  const rodarLcdpr = () => bancoContabilConfigurado() ? executarRobo("lcdpr", async () => registrarResultadoRobo("lcdpr", await roboLcdpr(consultarEscrituracao))).catch((e) => console.error("Falha no Robô do LCDPR:", e?.message || e)) : undefined;
+  registrarRobo({ id: "conferidor_scp", nome: "Robô Conferidor das SCP", posto: "conferidor", missao: "De 6 em 6 horas confere cada SCP ativa: se já tem escrituração separada aberta (empresa da SCP no Contábil), se o regime foi informado, o prazo da ECD própria (último dia útil de junho — IN RFB 2.003/2021) e as distribuições a sócio pessoa física acima de R$ 50 mil no mês (Lei 9.250/1995, art. 6º-A). Só lê e avisa.", ...(bancoContabilConfigurado() ? { intervaloMs: 6 * 60 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
+  const rodarScp = () => bancoContabilConfigurado() ? executarRobo("conferidor_scp", async () => registrarResultadoRobo("conferidor_scp", await roboScp(consultarEscrituracao))).catch((e) => console.error("Falha no Robô Conferidor das SCP:", e?.message || e)) : undefined;
+  if (bancoContabilConfigurado()) {
+    setTimeout(() => void rodarCarneLeao(), 290_000).unref(); setInterval(() => void rodarCarneLeao(), 2 * 60 * 60_000).unref(); registrarRotinaManual("carne_leao", rodarCarneLeao);
+    setTimeout(() => void rodarLcdpr(), 310_000).unref(); setInterval(() => void rodarLcdpr(), 6 * 60 * 60_000).unref(); registrarRotinaManual("lcdpr", rodarLcdpr);
+    setTimeout(() => void rodarScp(), 330_000).unref(); setInterval(() => void rodarScp(), 6 * 60 * 60_000).unref(); registrarRotinaManual("conferidor_scp", rodarScp);
+  }
   if (bancoContabilConfigurado()) {
     setTimeout(() => void rodarTitulos(), 270_000).unref(); setInterval(() => void rodarTitulos(), 2 * 60 * 60_000).unref();
     registrarRotinaManual("titulos", rodarTitulos);
