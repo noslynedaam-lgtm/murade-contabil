@@ -135,6 +135,7 @@ export const CadastroPorDocumento: React.FC<CadastroPorDocumentoProps> = ({ onAp
 /** Avisos "conferir" da sincronia: campo diferente entre os sistemas (nada foi trocado). "Já conferi" tira o aviso. */
 export const AvisosSincroniaCadastro: React.FC<{ cnpj: string; endpoint?: string }> = ({ cnpj, endpoint = '/api/empresas/divergencias-cadastro' }) => {
   const [avisos, setAvisos] = useState<Array<{ campo: string; texto: string }>>([]);
+  const [erroDispensar, setErroDispensar] = useState('');
   const limpo = String(cnpj || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   useEffect(() => {
     if (limpo.length !== 14) { setAvisos([]); return; }
@@ -144,8 +145,14 @@ export const AvisosSincroniaCadastro: React.FC<{ cnpj: string; endpoint?: string
   }, [limpo, endpoint]);
   if (!avisos.length) return null;
   const dispensar = async (campo: string) => {
-    await fetch(`${endpoint}/dispensar`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cnpj: limpo, campo }) }).catch(() => undefined);
-    setAvisos((a) => a.filter((x) => x.campo !== campo));
+    // "Já conferi" só tira o aviso quando o servidor gravou; se falhar, o aviso fica e a pessoa vê o motivo (nada de falha calada).
+    setErroDispensar('');
+    try {
+      const r = await fetch(`${endpoint}/dispensar`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cnpj: limpo, campo }) });
+      const j = await r.json().catch(() => null);
+      if (!r.ok || j?.sucesso === false) { setErroDispensar(j?.motivo || 'Não foi possível tirar o aviso agora. Tente de novo.'); return; }
+      setAvisos((a) => a.filter((x) => x.campo !== campo));
+    } catch { setErroDispensar('Sem conexão com o servidor. O aviso continua; tente de novo.'); }
   };
   return (
     <div className="rounded-xl border border-amber-300 bg-amber-50 p-2.5 space-y-1" data-campo="avisos-sincronia-cadastro">
@@ -156,6 +163,7 @@ export const AvisosSincroniaCadastro: React.FC<{ cnpj: string; endpoint?: string
           <button type="button" onClick={() => void dispensar(a.campo)} className="shrink-0 rounded border border-amber-400 bg-white px-2 py-0.5 font-semibold">Já conferi</button>
         </div>
       ))}
+      {erroDispensar && <p className="text-[11px] font-semibold text-red-700" role="alert">{erroDispensar}</p>}
     </div>
   );
 };
