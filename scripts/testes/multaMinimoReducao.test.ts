@@ -12,8 +12,8 @@ test('PGDAS-D: R$ 4.500 de tributos, 1 mês → 2% = R$ 90, metade R$ 45 < míni
 test('DCTFWeb: R$ 30.000, 1 mês → R$ 600, metade R$ 300 < mínimo R$ 500 → R$ 500; acima do mínimo fica a metade', () => {
   const r = estimarMultaDeclaracao({ tipo: 'dctfweb', prazo: '2026-11-20', entrega: '2026-11-30', baseCentavos: 3_000_000, porte: 'demais' });
   if (!r.calculada || r.emDia) return assert.fail();
-  assert.equal(r.multaEntregandoAgoraCentavos, 50_000);
+  assert.equal((r as any).multaEntregandoAgoraCentavos, 50_000);
   const b = estimarMultaDeclaracao({ tipo: 'dctfweb', prazo: '2026-11-20', entrega: '2026-11-30', baseCentavos: 10_000_000, porte: 'demais' });
   if (!b.calculada || b.emDia) return assert.fail();
-  assert.equal(b.multaEntregandoAgoraCentavos, 100_000); assert.equal(b.minimoNaReducao, false);
+  assert.equal((b as any).multaEntregandoAgoraCentavos, 100_000); assert.equal((b as any).minimoNaReducao, false);
 });
