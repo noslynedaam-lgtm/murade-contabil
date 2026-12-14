@@ -333,6 +333,7 @@ export type OrigemMapeadaContabil =
   | "fiscal_pis_arbitrado"
   | "fiscal_cofins_arbitrado"
   | "fiscal_cofins_entidade"
+  | "fiscal_ret_incorporacao"
   | "fiscal_parcelamento_adesao"
   | "fiscal_parcelamento_parcela"
   | "fiscal_parcelamento_juros"

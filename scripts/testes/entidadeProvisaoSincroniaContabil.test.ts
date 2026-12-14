@@ -100,3 +100,13 @@ test("Agente IA: sincronizar_entidades é ação com cartão de confirmação", 
   const f = kitContabil.ferramentas.find((x: any) => x.declaracao.name === "sincronizar_entidades");
   assert.ok(f); assert.equal(f!.tipo, "acao");
 });
+
+test("RET da incorporação vindo do Fiscal: provisão no último dia do mês pela origem própria, sem duplicar", () => {
+  assert.equal(ORIGEM_POR_TRIBUTO.RET_INCORPORACAO, "fiscal_ret_incorporacao");
+  const contas = [{ codigo: "4.1", tipo: "analitica" }, { codigo: "2.1", tipo: "analitica" }];
+  const maps = [{ origem: "fiscal_ret_incorporacao", contaDebitoCodigo: "4.1", contaCreditoCodigo: "2.1" }];
+  const r = gerarRascunhosApuracoes(cnpj, [ap("RET_INCORPORACAO", "2026-11", "RET:11497078000260:2026-11", 964_938)], contas, maps, agora);
+  assert.equal(r.length, 1); assert.equal(r[0].valor, 9649.38); assert.equal(r[0].data, "2026-11-30"); assert.match(r[0].historico, /RET da incorporação/);
+  const m1 = mesclarRascunhosNoWorkspace(cnpj, { mapeamentosOrigem: maps, lancamentos: [], preLancamentos: [] }, r);
+  assert.equal(m1.criados, 1); assert.equal(mesclarRascunhosNoWorkspace(cnpj, m1.workspace, r).criados, 0);
+});

@@ -35,6 +35,9 @@ const TRIBUTOS_ACEITOS = new Set([
   // "a recolher" e vão para "parcelamentos a pagar") e cada parcela paga (amortização do principal; juros/encargos à parte).
   // Referências PARC:<id>:adesao e PARC:<id>:parcela:<n>; a data vem na versão de origem ("adesao:AAAA-MM-DD:..." / "pago:AAAA-MM-DD:...").
   "PARCELAMENTO_ADESAO", "PARCELAMENTO_PARCELA_PAGA",
+  // RET da incorporação imobiliária (Lei 10.931/2004, art. 4º: 4% ou 1% da receita recebida no mês, pagamento unificado), apurado no Fiscal
+  // por empreendimento: provisão do mês. Referência RET:<CNPJ da incorporação>:<AAAA-MM>.
+  "RET_INCORPORACAO",
 ]);
 
 // Do Fisco IA (rota própria POST /api/integracao/fiscoia/apuracoes): o que a pessoa consultou POR CLIQUE no Integra Contador e o Fisco IA

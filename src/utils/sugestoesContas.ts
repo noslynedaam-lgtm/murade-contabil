@@ -110,6 +110,8 @@ export const SUGESTOES_CONTAS_POR_ORIGEM: Record<OrigemMapeadaContabil, RegraOri
   fiscal_pis_arbitrado: [],
   fiscal_cofins_arbitrado: [],
   fiscal_cofins_entidade: [],
+  // RET da incorporação: sem código fixo; a contadora escolhe as contas na revisão das origens.
+  fiscal_ret_incorporacao: [],
   // ISS municipal: sem código fixo; a contadora escolhe as contas na revisão das origens.
   fiscal_iss_proprio: [],
   // Parcelamentos: sem código fixo; a contadora escolhe as contas na revisão das origens.
