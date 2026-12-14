@@ -15,6 +15,7 @@
 // A CONFIRMAR / fora do cálculo automático: ágio e mais-valia (CPC 15) — a diferença entre o investimento e a parte no PL
 // aparece numa linha "a conferir"; lucro não realizado em estoques depende do valor que a pessoa informar.
 import type { ContaPlano, LancamentoContabil } from "../types";
+import type { ConfigBlocoK } from "./blocoKEcd";
 import { CATEGORIAS_RESULTADO, mapaCategorias, mesAnteriorDe, saldosNoFimDe, type CategoriaDemonstracao } from "./demonstracoesAvancadas";
 
 export const FONTE_CONSOLIDACAO = "CPC 36 (R3) / NBC TG 36 — Demonstrações Consolidadas: itens 19, 22, B86 (a), (b) e (c), B87, B92–B93 e B94.";
@@ -22,7 +23,7 @@ export const A_CONFIRMAR_CONSOLIDACAO = [
   "Ágio e mais-valia na aquisição (CPC 15): a diferença entre o investimento e a parte da controladora no PL da controlada fica numa linha \"a conferir\".",
   "Lucro não realizado em estoques/imobilizado vendidos entre as empresas: o sistema elimina o valor que você informar (não estima).",
   "Grupo sem investimento entre as empresas (só mesmo dono): sai como demonstração combinada gerencial; a norma específica fica a confirmar.",
-  "O Bloco K da ECD (arquivo oficial da consolidação) ainda não é gerado.",
+  "O Bloco K da ECD (escrituração consolidada) sai em Consolidação do grupo › Bloco K e entra sozinho na ECD da controladora; o que dele está a confirmar aparece lá.",
 ];
 
 export interface MembroGrupo {
@@ -38,6 +39,8 @@ export interface ParIntercompanhia { id: string; descricao: string; tipo: "saldo
 export interface GrupoEmpresas {
   id: string; nome: string; controladora: string; membros: MembroGrupo[]; intercompanhia: ParIntercompanhia[];
   lucroNaoRealizadoCentavos?: number; lucroNaoRealizadoNota?: string;
+  /** Configuração do Bloco K da ECD (mapeamento das contas para o plano consolidado etc.) — utils/blocoKEcd.ts. */
+  blocoK?: ConfigBlocoK;
   criadoEm?: string; criadoPor?: string; atualizadoPor?: string;
 }
 export interface DadosEmpresa { cnpj: string; nome: string; contas: ContaPlano[]; lancamentos: LancamentoContabil[]; ajustes?: Record<string, string> }

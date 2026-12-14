@@ -73,6 +73,9 @@ export interface EntradaECD {
   /** Lançamentos definitivos já validados (todo o histórico; o gerador filtra o ano). */
   lancamentos: LancamentoValidado[];
   centrosCusto?: Array<{ codigo: string; nome: string }>;
+  /** Bloco K (escrituração consolidada) já montado para a empresa consolidadora (utils/blocoKEcd.ts: montarBlocoK), de K001 a K990.
+   * Com ele, o registro 0000 campo 20 (IND_ESC_CONS) sai "S" e o bloco entra entre o J990 e o Bloco 9. */
+  blocoK?: string[];
 }
 
 export interface ResultadoECD {
@@ -190,7 +193,7 @@ function naturezaPorDescricao(descricao: string): CodigoNaturezaConta | null {
   return null;
 }
 
-function contaPai(conta: ContaPlano, sinteticas: ContaPlano[]): ContaPlano | null {
+export function contaPai(conta: ContaPlano, sinteticas: ContaPlano[]): ContaPlano | null {
   let melhor: ContaPlano | null = null;
   for (const s of sinteticas) {
     if (s.codigo === conta.codigo || s.nivel >= conta.nivel) continue;
@@ -582,6 +585,13 @@ export function gerarArquivoECD(entrada: EntradaECD): ResultadoECD {
     if (invalidas.length) erros.push(`Plano referencial: vínculo inválido (conta referencial inexistente ou sintética) em ${invalidas.slice(0, 5).map((c) => c.codigo).join(", ")}.`);
   }
 
+  const blocoK = entrada.blocoK && entrada.blocoK.length ? entrada.blocoK : null;
+  if (blocoK) {
+    const ultimo = blocoK[blocoK.length - 1];
+    if (!blocoK[0].startsWith("|K001|") || !ultimo.startsWith("|K990|") || Number(ultimo.split("|")[2]) !== blocoK.length || blocoK.some((l) => !/^\|K\d{3}\|.*\|$/.test(l))) erros.push("Bloco K (consolidação) com estrutura inválida: gere de novo em Gestão contábil › Consolidação do grupo › Bloco K.");
+    else if (blocoK[1] !== `|K030|0101${ano}|3112${ano}|`) erros.push(`O Bloco K é de outro ano (o K030 tem que ser 01/01/${ano} a 31/12/${ano}).`);
+  }
+
   if (erros.length) return { ...vazio(), pendenciasNatureza, contasPL };
 
   // ---------- Montagem das linhas ----------
@@ -592,7 +602,7 @@ export function gerarArquivoECD(entrada: EntradaECD): ResultadoECD {
   const dtIni = `0101${ano}`;
   const dtFin = `3112${ano}`;
 
-  b0.push(reg("0000", "LECD", dtIni, dtFin, nome, cnpj, uf, textoECD(p.inscricaoEstadual), p.codigoMunicipioIbge || "", textoECD(p.inscricaoMunicipal), "", p.situacaoInicioPeriodo ?? 0, p.possuiNire ? 1 : 0, 0, "", p.grandePorte ? 1 : 0, tipEcd, codScp, "N", "N", 0, p.houveMudancaPlano ? 1 : 0, p.planoReferencial ? p.planoReferencial.codPlanRef : ""));
+  b0.push(reg("0000", "LECD", dtIni, dtFin, nome, cnpj, uf, textoECD(p.inscricaoEstadual), p.codigoMunicipioIbge || "", textoECD(p.inscricaoMunicipal), "", p.situacaoInicioPeriodo ?? 0, p.possuiNire ? 1 : 0, 0, "", p.grandePorte ? 1 : 0, tipEcd, codScp, "N", blocoK ? "S" : "N", 0, p.houveMudancaPlano ? 1 : 0, p.planoReferencial ? p.planoReferencial.codPlanRef : ""));
   b0.push(reg("0001", 0));
   if (p.scp?.tipo === 1) for (const s of p.scp.scps) b0.push(reg("0035", somenteAlfanumericos(s.cnpj), textoECD(s.nome)));
 
@@ -713,7 +723,7 @@ export function gerarArquivoECD(entrada: EntradaECD): ResultadoECD {
   const l0 = b0.length + 1;
   const lI = bI.length + 1;
   const lJ = bJ.length + 1;
-  const todos = [...b0, reg("0990", l0), ...bI, reg("I990", lI), ...bJ, reg("J990", lJ)];
+  const todos = [...b0, reg("0990", l0), ...bI, reg("I990", lI), ...bJ, reg("J990", lJ), ...(blocoK || [])];
   const cont = contar(todos);
   cont.set("9001", 1); cont.set("9900", 0); cont.set("9990", 1); cont.set("9999", 1);
   // preserva a ordem de aparição dentro do arquivo
@@ -731,6 +741,7 @@ export function gerarArquivoECD(entrada: EntradaECD): ResultadoECD {
   const conteudo = finais.join("\r\n") + "\r\n";
 
   avisos.push(`Inclui Balanço Patrimonial (J100), DRE (J150), aglutinação (I052) e o lançamento de encerramento do resultado${fechando ? "" : " (não houve saldo de resultado a encerrar)"}. ${qtdJ210 ? `Inclui ${modoPL === "dmpl" ? "DMPL" : "DLPA"} (J210/J215). ` : "NÃO inclui DLPA/DMPL (J210). "}NÃO inclui notas explicativas nem plano referencial${p.planoReferencial ? "" : " (I051)"}; o PGE pode apontar o que for exigido para o seu caso.`);
+  if (blocoK) avisos.push(`Inclui o Bloco K (escrituração consolidada do grupo, ${blocoK.length} linhas) e o registro 0000 com IND_ESC_CONS = S.`);
   avisos.push("O arquivo precisa ser importado, validado, assinado e transmitido pelo PGE do Sped Contábil; o Murad não transmite a ECD.");
 
   return {

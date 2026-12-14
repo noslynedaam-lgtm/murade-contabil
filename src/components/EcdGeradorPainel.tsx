@@ -139,7 +139,27 @@ export const EcdGeradorPainel: React.FC<Props> = ({ empresa, ano, contas, lancam
   };
   const analise = useMemo(() => analisarObrigatoriedadeECD({ regime: empresa.regime, presumidoLivroCaixa: empresa.presumidoLivroCaixa, presumidoDistribuiuLucroAcimaBase: empresa.presumidoDistribuiuLucroAcimaBase, simplesAporteCapital: empresa.simplesAporteCapital }), [empresa]);
   const prazo = prazoEntregaECD(Number(ano) || new Date().getFullYear());
-  const resultado = useMemo(() => gerarArquivoECD({ parametros, contas, lancamentos }), [parametros, contas, lancamentos]);
+  // Bloco K (consolidação): se esta empresa é a controladora de um grupo em Gestão contábil › Consolidação do grupo, o bloco montado
+  // no servidor (saldos de todas as empresas do grupo) entra sozinho no arquivo, com o 0000 campo 20 (IND_ESC_CONS) = S.
+  const [blocoK, setBlocoK] = useState<{ grupo: string; ok: boolean; linhas: string[] | null; erros: string[]; avisos: string[] } | null>(null);
+  const [incluirK, setIncluirK] = useState(true);
+  useEffect(() => {
+    let vivo = true; setBlocoK(null);
+    const cnpjEmp = String(empresa.cnpj || "").replace(/[^0-9A-Za-z]/g, "").toUpperCase();
+    if (!cnpjEmp || typeof fetch !== "function") return;
+    void (async () => {
+      try {
+        const l = await fetch("/api/contabil/grupos", { credentials: "include", cache: "no-store" }).then((r) => r.json()).catch(() => null);
+        const g = (l?.grupos || []).find((x: any) => x.controladora === cnpjEmp && (x.membros || []).some((m: any) => m.cnpj !== cnpjEmp && m.contaInvestimento));
+        if (!g) return;
+        const r = await fetch(`/api/contabil/grupos/${encodeURIComponent(g.id)}/bloco-k?ano=${encodeURIComponent(ano)}&naturezas=${encodeURIComponent(JSON.stringify(naturezas))}`, { credentials: "include", cache: "no-store" }).then((x) => x.json()).catch(() => null);
+        if (vivo && r?.resultado) setBlocoK({ grupo: g.nome, ok: !!r.resultado.ok, linhas: r.resultado.linhas || null, erros: r.resultado.erros || [], avisos: r.resultado.avisos || [] });
+      } catch { /* sem servidor: ECD sem Bloco K */ }
+    })();
+    return () => { vivo = false; };
+  }, [empresa.cnpj, ano, naturezas]);
+  const linhasK = blocoK?.ok && incluirK ? blocoK.linhas || undefined : undefined;
+  const resultado = useMemo(() => gerarArquivoECD({ parametros, contas, lancamentos, blocoK: linhasK }), [parametros, contas, lancamentos, linhasK]);
   const blocoL = useMemo(() => (resultado.ok && resultado.saldosAnuais && regimeRef && vinculadas > 0 ? conferirBlocoL(regimeRef, resultado.saldosAnuais, mapaRef) : null), [resultado, regimeRef, vinculadas, mapaRef]);
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF((a) => ({ ...a, [k]: e.target.type === "checkbox" ? (e.target as HTMLInputElement).checked : e.target.value }));
   const campo = "mt-1 w-full rounded border border-amber-300 bg-white px-2 py-1";
@@ -273,6 +293,16 @@ export const EcdGeradorPainel: React.FC<Props> = ({ empresa, ano, contas, lancam
           </select>
         </label>
       </div>
+      {blocoK && (
+        <div data-campo="ecd-bloco-k" className={`mt-3 rounded border p-2 ${blocoK.ok ? "border-emerald-300 bg-emerald-50 text-emerald-950" : "border-amber-300 bg-amber-50"}`}>
+          <p className="font-bold">Bloco K — escrituração consolidada do grupo {blocoK.grupo}</p>
+          {blocoK.ok ? (
+            <label className="mt-1 flex items-center gap-2"><input type="checkbox" checked={incluirK} onChange={(e) => setIncluirK(e.target.checked)} /> Incluir o Bloco K neste arquivo ({blocoK.linhas?.length} linhas; o registro 0000 sai com “escrituração consolidada” = S)</label>
+          ) : (
+            <><p className="text-[11px]">Esta empresa é a controladora do grupo, mas o Bloco K ainda não está pronto — resolva em Gestão contábil › Consolidação do grupo › Bloco K da ECD:</p><ul className="list-disc pl-5 text-[11px]">{blocoK.erros.slice(0, 6).map((e, i) => <li key={i}>{e}</li>)}</ul></>
+          )}
+        </div>
+      )}
       {resultado.erros.length > 0 && (
         <div role="alert" className="mt-3 rounded border border-red-300 bg-red-50 p-2 text-red-900">
           <p className="font-bold">Falta para a ECD ficar pronta: {resultado.erros.length} pendência(s) para o contador</p>

@@ -103,7 +103,7 @@ import { criarStoreServicoCompleto, registrarRotasServicoCompleto, resumoRodadaS
 import { chaveServico, descreverRegistro, tenantDaSessao } from "./src/server/servicoFeito";
 import { registrarRotasTitulosCartoes, roboTitulos } from "./src/server/titulosCartoesRotas";
 import { registrarRotasObrigacoesEspeciais, roboCarneLeao, roboLcdpr, roboScp } from "./src/server/obrigacoesEspeciaisRotas";
-import { registrarRotasGestaoAvancada, roboConsolidacao, roboMoeda, roboOrcamento, roboPtax } from "./src/server/gestaoAvancadaRotas";
+import { registrarRotasGestaoAvancada, roboBlocoK, roboConsolidacao, roboMoeda, roboOrcamento, roboPtax } from "./src/server/gestaoAvancadaRotas";
 import { conferirFiscoIaContabil, resumoConferidorFiscoIa } from "./src/server/conferidorFiscoIa";
 import { conferirPagoAMaior, registrarRotasComparacaoRegimes, resumoPagoAMaior } from "./src/server/comparacaoRegimesServidor";
 import { registrarRotasDocumentosLidos, conferirDocumentosLidos, resumoConferidorDocumentos, type LerComIA } from "./src/server/documentosLidosContabil";
@@ -2836,11 +2836,14 @@ const reconciliacaoRascunhosStatus: {
   const rodarMoeda = () => bancoContabilConfigurado() ? executarRobo("moeda_estrangeira", async () => registrarResultadoRobo("moeda_estrangeira", await roboMoeda(consultarEscrituracao))).catch((e) => console.error("Falha no Robô da Moeda Estrangeira:", e?.message || e)) : undefined;
   registrarRobo({ id: "conferidor_consolidacao", nome: "Robô Conferidor da Consolidação", posto: "conferidor", missao: "De 6 em 6 horas consolida cada grupo de empresas do escritório no último mês completo (CPC 36 (R3)) e avisa: par de contas intercompanhia cujos lados não batem, investimento diferente da parte no PL da controlada, conta que não existe no plano, balanço consolidado que não fecha e mês fechado numa empresa e aberto em outra (mesma data-base). Só lê e avisa.", ...(bancoContabilConfigurado() ? { intervaloMs: 6 * 60 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
   const rodarConsolidacao = () => bancoContabilConfigurado() ? executarRobo("conferidor_consolidacao", async () => registrarResultadoRobo("conferidor_consolidacao", await roboConsolidacao(consultarEscrituracao))).catch((e) => console.error("Falha no Robô Conferidor da Consolidação:", e?.message || e)) : undefined;
+  registrarRobo({ id: "bloco_k_ecd", nome: "Robô do Bloco K da ECD (consolidação)", posto: "calculador", missao: "De 6 em 6 horas, em cada grupo de empresas com investimento da controladora: mapeia sozinho para o plano consolidado (plano da controladora) as contas das outras empresas que estão sem mapeamento e têm correspondente certo (mesmo código e descrição, ou mesma descrição) — nunca troca o que a pessoa mapeou —, monta o Bloco K da ECD do ano anterior (e, em dezembro, o do ano que está fechando) pelo leiaute 9 (K001 a K990) e confere: empresa sem escrituração, conta com saldo sem mapeamento, eliminação que não fecha (par intercompanhia, investimento x PL), não controladores sem conta e estrutura dos registros. O bloco pronto entra sozinho na ECD da controladora. Nunca transmite.", ...(bancoContabilConfigurado() ? { intervaloMs: 6 * 60 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
+  const rodarBlocoK = () => bancoContabilConfigurado() ? executarRobo("bloco_k_ecd", async () => registrarResultadoRobo("bloco_k_ecd", await roboBlocoK(consultarEscrituracao))).catch((e) => console.error("Falha no Robô do Bloco K:", e?.message || e)) : undefined;
   if (bancoContabilConfigurado()) {
     setTimeout(() => void rodarPtax(), 350_000).unref(); setInterval(() => void rodarPtax(), 6 * 60 * 60_000).unref(); registrarRotinaManual("ptax", rodarPtax);
     setTimeout(() => void rodarOrcamento(), 370_000).unref(); setInterval(() => void rodarOrcamento(), 6 * 60 * 60_000).unref(); registrarRotinaManual("orcamento", rodarOrcamento);
     setTimeout(() => void rodarMoeda(), 420_000).unref(); setInterval(() => void rodarMoeda(), 6 * 60 * 60_000).unref(); registrarRotinaManual("moeda_estrangeira", rodarMoeda);
     setTimeout(() => void rodarConsolidacao(), 440_000).unref(); setInterval(() => void rodarConsolidacao(), 6 * 60 * 60_000).unref(); registrarRotinaManual("conferidor_consolidacao", rodarConsolidacao);
+    setTimeout(() => void rodarBlocoK(), 460_000).unref(); setInterval(() => void rodarBlocoK(), 6 * 60 * 60_000).unref(); registrarRotinaManual("bloco_k_ecd", rodarBlocoK);
   }
   if (bancoContabilConfigurado()) {
     setTimeout(() => void rodarTitulos(), 270_000).unref(); setInterval(() => void rodarTitulos(), 2 * 60 * 60_000).unref();

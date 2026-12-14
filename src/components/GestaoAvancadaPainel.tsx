@@ -169,6 +169,93 @@ export const MoedaEstrangeiraPainel: React.FC<Props> = ({ empresa, contas, onRot
   );
 };
 
+// ================================================================================================ BLOCO K DA ECD
+const EVENTOS_K: Array<[number, string]> = [[1, "Aquisição"], [2, "Alienação"], [3, "Fusão"], [4, "Cisão parcial"], [5, "Cisão total"], [6, "Incorporação"], [7, "Extinção"], [8, "Constituição"]];
+/** Quadro do Bloco K dentro da Consolidação do grupo: monta sozinho ao abrir, mapeia o que é seguro e mostra só o que falta. */
+export const BlocoKQuadro: React.FC<{ grupoId: string; podeGravar: boolean; nomeEmp: (c: string) => string; empresasGrupo: string[]; temLnr: boolean; onGravado?: () => void }> = ({ grupoId, podeGravar, nomeEmp, empresasGrupo, temLnr, onGravado }) => {
+  const [ano, setAno] = useState(Number(mesAtual().slice(0, 4)) - 1);
+  const [d, setD] = useState<any>(null); const [msg, setMsg] = useState(""); const [esc, setEsc] = useState<Record<string, string>>({});
+  const [ev, setEv] = useState<any>({ cnpj: "", evento: "1", data: "", participante: "", condicao: "2", percentual: "100" });
+  const autoFeito = React.useRef("");
+  const gerar = useCallback(async () => {
+    const r = await api("GET", `/api/contabil/grupos/${encodeURIComponent(grupoId)}/bloco-k?ano=${ano}`);
+    if (!r.ok) { setMsg(String(r.corpo?.motivo || "Não foi possível montar o Bloco K.")); return null; }
+    setD(r.corpo); return r.corpo;
+  }, [grupoId, ano]);
+  const mapear = useCallback(async (corpo: any, silencioso = false) => {
+    const r = await api("POST", `/api/contabil/grupos/${encodeURIComponent(grupoId)}/bloco-k/mapear`, corpo);
+    if (!silencioso || !r.ok) setMsg(String(r.corpo?.mensagem || r.corpo?.motivo || ""));
+    if (r.ok) { onGravado?.(); await gerar(); }
+    return r;
+  }, [grupoId, gerar, onGravado]);
+  useEffect(() => {
+    void (async () => {
+      const x = await gerar();
+      // automático: ao abrir, aplica só as sugestões seguras (nunca troca o que já está mapeado)
+      if (x && podeGravar && autoFeito.current !== grupoId && x.resultado?.semMapeamento?.some((c: any) => c.sugestao)) {
+        autoFeito.current = grupoId; const r = await mapear({ automatico: true }, true);
+        if (r.ok) setMsg(`Mapeei sozinha o que tinha correspondente certo: ${String(r.corpo?.mensagem || "")}`);
+      }
+    })();
+  }, [gerar, mapear, podeGravar, grupoId]);
+  const baixar = () => {
+    const linhas: string[] | null = d?.resultado?.linhas; if (!linhas) return;
+    const url = URL.createObjectURL(new Blob([linhas.join("\r\n") + "\r\n"], { type: "text/plain;charset=utf-8" })); const a = document.createElement("a"); a.href = url; a.download = d.nomeArquivo || "bloco-k.txt"; a.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const r = d?.resultado; const cons: Array<{ codigo: string; descricao: string }> = d?.contasConsolidadas || []; const cfg = d?.config || {};
+  const opcoes = cons.map((x) => <option key={x.codigo} value={x.codigo}>{x.codigo} {x.descricao}</option>);
+  const precisaNc = r?.erros?.some((e: string) => /não controladores/.test(e)) || !!cfg.contaNaoControladores;
+  return (
+    <div data-campo="consolidacao-blocok" className="space-y-2 rounded-lg border border-indigo-200 bg-indigo-50/40 p-2">
+      <h4 className="font-bold text-indigo-900">Bloco K da ECD (escrituração consolidada)</h4>
+      <p className="text-slate-600">Vai dentro da ECD da controladora. O sistema monta sozinho pela consolidação deste grupo: plano consolidado = plano da controladora, contas das outras empresas mapeadas para ele, saldos de 31/12 somados, eliminações e conferência pelas regras do leiaute. Com "Pronto", gere a ECD da controladora em Livros Fiscais &amp; ECD › Gerar arquivo ECD: o Bloco K entra sozinho.</p>
+      <Msg texto={msg} />
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="font-semibold">Ano da ECD<input data-campo="consolidacao-blocok-ano" type="number" min="2000" max="2100" className={campo} value={ano} onChange={(e) => setAno(Number(e.target.value) || ano)} /></label>
+        <button type="button" data-campo="consolidacao-blocok-gerar" className={azul} onClick={() => void gerar()}>Gerar Bloco K</button>
+        <button type="button" data-campo="consolidacao-blocok-mapear" className={claro} disabled={!podeGravar} onClick={() => void mapear({ automatico: true })}>Mapear automático</button>
+        {r?.ok && <button type="button" data-campo="consolidacao-blocok-baixar" className={claro} onClick={baixar}>Baixar só o Bloco K (conferir)</button>}
+      </div>
+      {d?.grupo && !d.grupo.consolidado && <p className="rounded border border-amber-300 bg-amber-50 p-2 text-amber-950">Este grupo não tem investimento da controladora nas outras empresas (mesmo dono). O Bloco K é da controladora obrigada às demonstrações consolidadas (Lei 6.404/1976, arts. 249 e 275). Se for o caso, informe a conta de investimento de cada empresa acima.</p>}
+      {r?.ok && <p role="status" className="rounded bg-emerald-100 p-2 text-emerald-950"><strong>Pronto:</strong> {r.resumo.linhas} linhas · {r.resumo.empresas} empresas · {r.resumo.contasK300} contas com saldo · {r.resumo.eliminacoes} eliminação(ões) · eliminado {reais(r.resumo.totalEliminado)}. Entra sozinho na ECD da controladora.</p>}
+      {r && !r.ok && r.erros.length > 0 && <div role="alert" className="rounded border border-rose-300 bg-rose-50 p-2 text-rose-900"><p className="font-bold">Falta para o Bloco K ficar pronto:</p><ul className="list-disc pl-4">{r.erros.slice(0, 12).map((e: string) => <li key={e}>{e}</li>)}</ul></div>}
+      {r?.avisos?.length ? <ul className="list-disc pl-4 text-amber-900">{r.avisos.slice(0, 10).map((a: string) => <li key={a}>{a}</li>)}</ul> : null}
+      {r?.semMapeamento?.length > 0 && (
+        <div className="overflow-x-auto"><p className="font-semibold">Contas com saldo sem lugar no plano consolidado ({r.semMapeamento.length}) — escolha a conta da controladora e clique Usar:</p>
+          <table className="w-full border-collapse"><tbody>{r.semMapeamento.slice(0, 40).map((c: any) => { const k = `${c.cnpj}|${c.conta}`; const v = esc[k] ?? c.sugestao?.conta ?? ""; return (
+            <tr key={k} className="border-b"><td className="p-1">{c.nome}<br /><strong>{c.conta}</strong> {c.descricao} <span className="text-slate-500">({reais(Math.abs(c.saldo))})</span></td>
+              <td className="p-1"><select className={campo} value={v} onChange={(e) => setEsc({ ...esc, [k]: e.target.value })}><option value="">Escolha…</option>{opcoes}</select>{c.sugestao ? <span className="text-[10px] text-slate-500">sugestão: {c.sugestao.motivo}</span> : null}</td>
+              <td className="p-1"><button type="button" className={claro} disabled={!podeGravar || !v} onClick={() => void mapear({ cnpj: c.cnpj, conta: c.conta, destino: v })}>Usar</button></td></tr>); })}</tbody></table>
+          {r.semMapeamento.length > 40 && <p className="text-slate-500">E mais {r.semMapeamento.length - 40}; resolva estas primeiro.</p>}
+        </div>
+      )}
+      {precisaNc && <label className="block font-semibold">Conta do PL consolidado para os não controladores<select className={campo} value={cfg.contaNaoControladores || ""} disabled={!podeGravar} onChange={(e) => void mapear({ contaNaoControladores: e.target.value })}><option value="">Escolha…</option>{opcoes}</select></label>}
+      {temLnr && <div className="grid gap-2 sm:grid-cols-3"><p className="font-semibold sm:col-span-3">Lucro não realizado nos estoques (informado na configuração do grupo)</p>
+        <label className="font-semibold">Empresa com o estoque<select className={campo} value={cfg.lnr?.cnpj || ""} onChange={(e) => void mapear({ lnr: { ...(cfg.lnr || {}), cnpj: e.target.value } })} disabled={!podeGravar}><option value="">—</option>{empresasGrupo.map((c) => <option key={c} value={c}>{nomeEmp(c)}</option>)}</select></label>
+        <label className="font-semibold">Conta de estoque (consolidada)<select className={campo} value={cfg.lnr?.contaEstoque || ""} onChange={(e) => void mapear({ lnr: { ...(cfg.lnr || {}), contaEstoque: e.target.value } })} disabled={!podeGravar}><option value="">—</option>{opcoes}</select></label>
+        <label className="font-semibold">Conta de custo (consolidada)<select className={campo} value={cfg.lnr?.contaCusto || ""} onChange={(e) => void mapear({ lnr: { ...(cfg.lnr || {}), contaCusto: e.target.value } })} disabled={!podeGravar}><option value="">—</option>{opcoes}</select></label>
+      </div>}
+      <details className="rounded border border-slate-200 bg-white p-2"><summary className="cursor-pointer font-semibold">Eventos societários do ano (K110/K115) — opcional ({(cfg.eventos || []).length})</summary>
+        <ul className="list-disc pl-4">{(cfg.eventos || []).map((x: any, i: number) => <li key={i}>{nomeEmp(x.cnpj)}: {EVENTOS_K.find((e) => e[0] === x.evento)?.[1]} em {br(x.data)} — {x.participantes.map((p: any) => `${nomeEmp(p.cnpj)} (${p.condicao === 1 ? "sucessora" : p.condicao === 2 ? "adquirente" : "alienante"}, ${(p.percentualBp / 100).toFixed(2)}%)`).join("; ")} <button type="button" className="text-rose-700 underline" disabled={!podeGravar} onClick={() => void mapear({ eventos: (cfg.eventos || []).filter((_: any, j: number) => j !== i) })}>tirar</button></li>)}</ul>
+        <div className="mt-1 grid gap-2 sm:grid-cols-3">
+          <label className="font-semibold">Empresa do evento<select className={campo} value={ev.cnpj} onChange={(e) => setEv({ ...ev, cnpj: e.target.value })}><option value="">—</option>{empresasGrupo.map((c) => <option key={c} value={c}>{nomeEmp(c)}</option>)}</select></label>
+          <label className="font-semibold">Evento<select className={campo} value={ev.evento} onChange={(e) => setEv({ ...ev, evento: e.target.value })}>{EVENTOS_K.map(([n, t]) => <option key={n} value={n}>{n} – {t}</option>)}</select></label>
+          <label className="font-semibold">Data<input type="date" className={campo} value={ev.data} onChange={(e) => setEv({ ...ev, data: e.target.value })} /></label>
+          <label className="font-semibold">Empresa participante<select className={campo} value={ev.participante} onChange={(e) => setEv({ ...ev, participante: e.target.value })}><option value="">—</option>{empresasGrupo.map((c) => <option key={c} value={c}>{nomeEmp(c)}</option>)}</select></label>
+          <label className="font-semibold">Condição<select className={campo} value={ev.condicao} onChange={(e) => setEv({ ...ev, condicao: e.target.value })}><option value="1">1 – Sucessora</option><option value="2">2 – Adquirente</option><option value="3">3 – Alienante</option></select></label>
+          <label className="font-semibold">Percentual (%)<input className={campo} value={ev.percentual} onChange={(e) => setEv({ ...ev, percentual: e.target.value })} /></label>
+        </div>
+        <button type="button" className={`${claro} mt-1`} disabled={!podeGravar || !ev.cnpj || !ev.data || !ev.participante} onClick={() => void mapear({ eventos: [...(cfg.eventos || []), { cnpj: ev.cnpj, evento: Number(ev.evento), data: ev.data, participantes: [{ cnpj: ev.participante, condicao: Number(ev.condicao), percentual: ev.percentual }] }] })}>+ Evento</button>
+      </details>
+      {r?.k300?.length > 0 && <details className="overflow-x-auto rounded border border-slate-200 bg-white p-2"><summary className="cursor-pointer font-semibold">Saldos consolidados (K300): aglutinado − eliminado = consolidado</summary>
+        <table className="w-full border-collapse"><thead><tr className="border-b text-left"><th className="p-1">Conta</th><th className="p-1 text-right">Aglutinado</th><th className="p-1 text-right">Eliminado</th><th className="p-1 text-right">Consolidado</th></tr></thead>
+          <tbody>{r.k300.map((x: any) => <tr key={x.conta} className="border-b"><td className="p-1">{x.conta} {x.descricao}</td><td className="p-1 text-right">{reais(x.ag)}</td><td className="p-1 text-right">{x.el ? reais(x.el) : "—"}</td><td className="p-1 text-right font-semibold">{reais(x.cs)}</td></tr>)}</tbody></table>
+        <p className="text-[10px] text-slate-500">Devedor positivo, credor negativo.</p></details>}
+      {d && <details className="text-[11px] text-slate-600"><summary>Regras do Bloco K e o que está a confirmar</summary><p className="mt-1">{d.fonte}</p><ul className="list-disc pl-4">{(d.aConfirmar || []).map((t: string) => <li key={t}>{t}</li>)}</ul></details>}
+    </div>
+  );
+};
+
 // ================================================================================================ CONSOLIDAÇÃO
 export const ConsolidacaoPainel: React.FC<{ podeGravar: boolean }> = ({ podeGravar }) => {
   const { pedir, dialogo } = useExclusaoDuasEtapas();
@@ -191,7 +278,9 @@ export const ConsolidacaoPainel: React.FC<{ podeGravar: boolean }> = ({ podeGrav
   };
   const consolidar = async () => { if (!sel) return; const r = await api("GET", `/api/contabil/grupos/${encodeURIComponent(sel)}/consolidar?ate=${ate}`); if (!r.ok) return setMsg(String(r.corpo?.motivo || "")); setRes(r.corpo); setMsg(""); };
   const salvar = async () => {
-    const corpo = { ...g, membros: g.membros.map((m: any) => ({ ...m, ...(m.participacao ? { participacao: m.participacao } : {}) })) };
+    // o Bloco K tem gravação própria (quadro "Bloco K da ECD"): não manda a cópia antiga para não desfazer o mapeamento
+    const { blocoK: _blocoK, ...semBlocoK } = g;
+    const corpo = { ...semBlocoK, membros: g.membros.map((m: any) => ({ ...m, ...(m.participacao ? { participacao: m.participacao } : {}) })) };
     const r = await api("POST", "/api/contabil/grupos", corpo); setMsg(String(r.corpo?.mensagem || r.corpo?.motivo || "")); if (r.ok) { await carregar(); setSel(r.corpo.grupo.id); setG(r.corpo.grupo); }
   };
   const excluir = async () => { const x = grupos.find((y) => y.id === sel); if (!x) return; if (await pedir({ titulo: "Excluir este grupo?", oQue: x.nome, consequencias: ["Só a configuração da consolidação sai.", "As empresas e os lançamentos continuam como estão."], rotuloFinal: "Sim, excluir" })) { const r = await api("DELETE", `/api/contabil/grupos/${encodeURIComponent(sel)}`); setMsg(String(r.corpo?.mensagem || r.corpo?.motivo || "")); setSel(""); setG({ nome: "", controladora: "", membros: [], intercompanhia: [] }); setRes(null); await carregar(); } };
@@ -228,6 +317,7 @@ export const ConsolidacaoPainel: React.FC<{ podeGravar: boolean }> = ({ podeGrav
             {c.avisos.length ? <ul className="mt-2 list-disc pl-4 text-amber-900">{c.avisos.map((a: string) => <li key={a}>{a}</li>)}</ul> : null}</div>
         </div>
       )}
+      {sel && <BlocoKQuadro key={sel} grupoId={sel} podeGravar={podeGravar} nomeEmp={nomeEmp} empresasGrupo={todos} temLnr={Boolean(grupos.find((y) => y.id === sel)?.lucroNaoRealizadoCentavos)} onGravado={() => void carregar()} />}
       <details data-campo="consolidacao-config" className="rounded-lg border border-slate-200 p-2" open={!sel}><summary className="cursor-pointer font-bold text-blue-800">{sel ? "Empresas e contas intercompanhia do grupo" : "Criar grupo"}</summary>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           <label className="font-semibold">Nome do grupo<input className={campo} value={g.nome} onChange={(e) => setG({ ...g, nome: e.target.value })} /></label>

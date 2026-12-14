@@ -4,6 +4,7 @@
 import { cnpjDe, erroApi, ok, q, type Ferramenta } from './agenteMotor';
 import { FONTE_MOEDA, A_CONFIRMAR_MOEDA, MOEDAS_COMUNS, taxaTexto } from '../utils/moedaEstrangeira';
 import { FONTE_CONSOLIDACAO, A_CONFIRMAR_CONSOLIDACAO } from '../utils/consolidacao';
+import { FONTE_BLOCO_K, A_CONFIRMAR_BLOCO_K } from '../utils/blocoKEcd';
 import { nomeMes, pctTexto } from '../utils/orcamento';
 
 const reais = (c: number) => (Number(c || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -12,7 +13,9 @@ const ONDE = {
   orcamento: `${TELA} › Orçamento (previsto x realizado)`,
   moeda: `${TELA} › Moeda estrangeira e variação cambial`,
   consolidacao: `${TELA} › Consolidação do grupo`,
+  blocok: `${TELA} › Consolidação do grupo › escolha o grupo › quadro "Bloco K da ECD"`,
 };
+const ONDE_ECD = 'Livros Fiscais & ECD › empresa controladora › Gerar arquivo ECD › Baixar arquivo ECD';
 const MESES: Record<string, string> = { janeiro: '01', fevereiro: '02', marco: '03', abril: '04', maio: '05', junho: '06', julho: '07', agosto: '08', setembro: '09', outubro: '10', novembro: '11', dezembro: '12' };
 /** "novembro", "11", "11/2026", "2026-11" → { ano?, mes } */
 export function mesDoTexto(v: unknown): { ano?: number; mes: string } | null {
@@ -28,6 +31,7 @@ const dataISO = (v: unknown): string | null => { const s = String(v ?? '').trim(
 export const REGRAS_GESTAO_AVANCADA = {
   orcamento: `Orçamento previsto x realizado (${ONDE.orcamento}): a Murad monta o orçamento do ano por empresa a partir do REALIZADO dos últimos 12 meses completos (lançamentos aprovados nas contas de resultado), mês a mês, com ajuste em % no geral, por conta ou digitando o valor de uma conta num mês (o que a pessoa digita nunca é recalculado). O robô monta sozinho o orçamento do ano corrente (se a empresa ainda não tem) e, de novembro em diante, o do ano seguinte, e todo mês compara o previsto com o realizado e avisa os desvios relevantes (padrão: a partir de 10% e R$ 1.000,00 — parâmetro do escritório, não é lei). Relatório para o cliente: Imprimir/PDF e WhatsApp. É ferramenta gerencial, não obrigação legal.`,
   moeda: `Moeda estrangeira (${ONDE.moeda}): cada direito (ex.: cliente no exterior) ou obrigação (ex.: fornecedor/empréstimo no exterior) é convertido pela PTAX do Banco Central da data (CPC 02, item 21); se não houver cotação no dia, usa a última publicada antes. No fim de cada mês o saldo em aberto é convertido pela PTAX de fechamento do último dia do mês com cotação (CPC 02, item 23; Receita: taxa de compra e de venda do último dia do mês) e a diferença vira variação cambial ATIVA (receita financeira) ou PASSIVA (despesa financeira); na liquidação também (CPC 02, item 28). Os lançamentos ficam pendentes de aprovação. Regra fiscal: Lei 9.718/1998, art. 9º (é receita/despesa financeira) e MP 2.158-35/2001, art. 30: regra = regime de CAIXA (tributa só na liquidação); opção pelo regime de COMPETÊNCIA vale para o ano todo, feita em janeiro; mudança no ano só se o dólar variar mais de 10% no mês (Decreto 8.451/2015, art. 1º), valendo do mês seguinte. A confirmar: ${A_CONFIRMAR_MOEDA.join(' ')} Fonte: ${FONTE_MOEDA}`,
+  blocok: `Bloco K da ECD (${ONDE.blocok}): é a escrituração consolidada do grupo (conglomerado econômico) que vai DENTRO da ECD da empresa consolidadora (a controladora), com o registro 0000 campo 20 (IND_ESC_CONS) = S. Quem entrega: a controladora obrigada às demonstrações consolidadas (Lei 6.404/1976, arts. 249 e 275; CPC 36 (R3)). Registros: K001/K030 (abertura e período), K100 (empresas do grupo: país, código, raiz do CNPJ, participação e consolidação), K110/K115 (eventos societários: aquisição, alienação, fusão, cisão, incorporação, extinção, constituição), K200/K210 (plano de contas consolidado = plano da controladora, e o mapeamento das contas de cada empresa para ele), K300 (saldo de cada conta: aglutinado, eliminado e consolidado — consolidado = aglutinado − eliminado), K310/K315 (de qual empresa é a parcela eliminada e a contrapartida; somam zero) e K990. O sistema monta tudo pela consolidação cadastrada: soma os saldos de 31/12 de todas as empresas pelo mapeamento, elimina os pares intercompanhia, o investimento contra o PL da controlada (com a equivalência e os não controladores) e o lucro não realizado nos estoques, e confere a estrutura pelas regras do manual. Como fazer: 1) em ${ONDE.consolidacao}, escolha o grupo; 2) no quadro "Bloco K da ECD", clique "Mapear automático" (o robô também faz sozinho) e mapeie à mão só as contas que sobrarem; 3) se a participação for menor que 100%, escolha a conta dos não controladores; 4) com "Pronto", vá em ${ONDE_ECD}: o Bloco K entra sozinho no arquivo. O robô do Bloco K faz o mapeamento seguro e confere de 6 em 6 horas. O Murad não transmite a ECD (é pelo PGE do Sped). A confirmar: ${A_CONFIRMAR_BLOCO_K.join(' ')} Fonte: ${FONTE_BLOCO_K}`,
   consolidacao: `Consolidação (${ONDE.consolidacao}): soma balanço e DRE das empresas do grupo (CPC 36 (R3), B86(a)), elimina o investimento da controladora contra a parte dela no PL da controlada (B86(b)) e elimina integralmente os saldos e os resultados entre as empresas — as contas intercompanhia que a pessoa informa (a Murad sugere pela descrição das contas) (B86(c)); mostra a participação dos não controladores separada no PL (item 22) e no lucro (B94). Grupo sem investimento entre as empresas (só mesmo dono) sai como demonstração combinada gerencial. Diferença entre os dois lados de um par intercompanhia e entre investimento e PL viram aviso "a conciliar/a conferir". A confirmar: ${A_CONFIRMAR_CONSOLIDACAO.join(' ')} Fonte: ${FONTE_CONSOLIDACAO}`,
 };
 
@@ -37,16 +41,17 @@ GESTÃO AVANÇADA (${TELA}): ORÇAMENTO, MOEDA ESTRANGEIRA e CONSOLIDAÇÃO.
 - Empresa pelo nome ("empresa X"): ache o CNPJ com listar_empresas antes.
 - "monta o orçamento de 2027 da empresa X": montar_orcamento (cartão; se já existir, ofereça refazer pelo realizado mantendo o que foi digitado). Ajuste ("põe 5% a mais", "aluguel de março 3 mil"): ajustar_orcamento (cartão). "como está o realizado x orçado?": ver_orcamento (diga receitas, despesas e resultado do mês e do acumulado e os desvios relevantes). "manda o orçamento x realizado para o cliente": enviar_orcamento_whatsapp (o botão do WhatsApp aparece para a pessoa enviar); PDF: diga para clicar em Imprimir / PDF na tela.
 - Moeda: "qual a PTAX do dólar de ontem": cotacao_ptax. "lança a exportação de US$ 10 mil": lancar_moeda_estrangeira (cartão; a taxa vem sozinha da PTAX; com a conta de contrapartida já prepara o lançamento para aprovação). Recebeu/pagou: liquidar_moeda_estrangeira (cartão). "faz a variação cambial de novembro": fechar_variacao_cambial (cartão; prepara os lançamentos para aprovação). Situação, pendências e regime: ver_moeda_estrangeira. Regime caixa/competência e contas de variação: configurar_moeda_estrangeira (cartão).
+- "explica o Bloco K" / "o que é o Bloco K da ECD": regras_gestao_avancada com assunto blocok (explique o que é, quem entrega, onde clicar e o passo a passo). "gera o Bloco K do grupo X" / "faz o Bloco K de 2026": gerar_bloco_k (monta e confere; se faltar mapeamento, ofereça mapear_bloco_k com automatico=true e depois gere de novo; diga que o bloco entra sozinho na ECD da controladora em ${ONDE_ECD}). Mapear uma conta ("a conta 1.1.05 da Beta vai na 1.1.02"), escolher a conta dos não controladores: mapear_bloco_k (cartão).
 - "consolida o grupo X": consolidar_grupo (balanço e DRE consolidados, eliminações e avisos). Criar/alterar grupo: listar_grupos e criar_grupo_empresas (cartão). Contas intercompanhia: sugerir_contas_intercompanhia e confirme com a pessoa antes de gravar.
 - Os lançamentos que estas ferramentas preparam ficam PENDENTES DE APROVAÇÃO; aprovar é com a pessoa (tela Aprovar lançamentos). Nunca invente regra: o que está "a confirmar" fica dito assim.`;
 
 export const FERRAMENTAS_GESTAO_AVANCADA: Ferramenta[] = [
   {
     tipo: 'leitura',
-    declaracao: { name: 'regras_gestao_avancada', description: 'REGRAS e COMO FUNCIONA o orçamento previsto x realizado, a moeda estrangeira (PTAX do Banco Central, variação cambial ativa/passiva, regime de caixa ou competência) e a consolidação de grupo de empresas (eliminações, não controladores), com a fonte e onde clicar. Só lê.', parameters: { type: 'OBJECT', properties: { assunto: { type: 'STRING', description: 'orcamento, moeda ou consolidacao.' } }, required: ['assunto'] } },
+    declaracao: { name: 'regras_gestao_avancada', description: 'REGRAS e COMO FUNCIONA o orçamento previsto x realizado, a moeda estrangeira (PTAX do Banco Central, variação cambial ativa/passiva, regime de caixa ou competência) e a consolidação de grupo de empresas (eliminações, não controladores), com a fonte e onde clicar. Só lê.', parameters: { type: 'OBJECT', properties: { assunto: { type: 'STRING', description: 'orcamento, moeda, consolidacao ou blocok (Bloco K da ECD).' } }, required: ['assunto'] } },
     async executar(_ctx, args) {
       const a = String(args.assunto || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-      const k = /consolid|grupo/.test(a) ? 'consolidacao' : /moeda|cambi|ptax|dolar|euro/.test(a) ? 'moeda' : 'orcamento';
+      const k = /bloco ?k|k100|k200|k300|conglomerad|ecd consolid/.test(a) ? 'blocok' : /consolid|grupo/.test(a) ? 'consolidacao' : /moeda|cambi|ptax|dolar|euro/.test(a) ? 'moeda' : 'orcamento';
       return { regra: REGRAS_GESTAO_AVANCADA[k], ondeClicar: ONDE[k] };
     },
   },
@@ -211,5 +216,42 @@ export const FERRAMENTAS_GESTAO_AVANCADA: Ferramenta[] = [
       const c = r.corpo.consolidado; const b = c.balanco, d = c.dre;
       return { grupo: g.nome, tipo: c.tipo, competencia: c.competencia, empresas: c.colunas.map((x: any) => x.nome), balanco: { ativoTotal: reais(b.ativoTotal), passivoCirculante: reais(b.passivoCirculante), passivoNaoCirculante: reais(b.passivoNaoCirculante), plControladores: reais(b.plControladores), naoControladores: reais(b.naoControladores), diferencaInvestimentoAConferir: reais(b.diferencaInvestimento) }, dre: { receitaLiquida: reais(d.receitaLiquida), lucroBruto: reais(d.lucroBruto), lucroLiquido: reais(d.lucroLiquido), atribuidoControladores: reais(d.atribuidoControladores), atribuidoNaoControladores: reais(d.atribuidoNaoControladores) }, eliminacoes: c.eliminacoes.map((e: any) => `${e.descricao}: ${reais(e.valorCentavos)}${e.divergenciaCentavos ? ` (diferença a conciliar ${reais(e.divergenciaCentavos)})` : ''}`), avisos: c.avisos, relatorio: `Para imprimir/PDF: ${ONDE.consolidacao} › Consolidar › Imprimir / PDF.`, fonte: c.fonte };
     },
+  },
+  // ------------------------------------------------------------------ Bloco K da ECD
+  {
+    tipo: 'leitura',
+    declaracao: { name: 'gerar_bloco_k', description: 'GERA e CONFERE o BLOCO K da ECD (escrituração consolidada do grupo/conglomerado) do ano: empresas (K100), plano consolidado e mapeamento (K200/K210), saldos aglutinado/eliminado/consolidado (K300) e eliminações (K310/K315). Diz o que falta (conta sem mapeamento, eliminação que não fecha). Use para "gera o Bloco K do grupo X". Só lê.', parameters: { type: 'OBJECT', properties: { grupo: { type: 'STRING', description: 'id ou nome do grupo.' }, ano: { type: 'NUMBER', description: 'Ano-calendário da ECD. Padrão: ano anterior.' } }, required: ['grupo'] } },
+    async executar(ctx, args) {
+      const l = await ctx.chamarApi('GET', '/api/contabil/grupos'); if (!ok(l)) return erroApi(l);
+      const busca = String(args.grupo || '').toLowerCase(); const g = (l.corpo.grupos || []).find((x: any) => x.id === args.grupo || String(x.nome).toLowerCase().includes(busca));
+      if (!g) return { erro: 'Grupo não encontrado. Use listar_grupos ou crie o grupo (criar_grupo_empresas).' };
+      const ano = Number(args.ano) || 0;
+      const r = await ctx.chamarApi('GET', `/api/contabil/grupos/${q(g.id)}/bloco-k${ano ? `?ano=${ano}` : ''}`); if (!ok(r)) return erroApi(r);
+      const x = r.corpo.resultado;
+      return {
+        grupo: g.nome, ano: r.corpo.ano, pronto: x.ok, linhas: x.resumo.linhas, empresas: x.empresas.map((e: any) => `${e.empCod} ${e.nome} (${(e.perPartBp / 100).toFixed(2)}%)`),
+        pendencias: x.erros.slice(0, 10), avisos: x.avisos.slice(0, 10),
+        contasSemMapeamento: x.semMapeamento.slice(0, 15).map((c: any) => `${c.nome} conta ${c.conta} "${c.descricao}" (${reais(Math.abs(c.saldo))})${c.sugestao ? ` → sugestão ${c.sugestao.conta} (${c.sugestao.motivo})` : ' → sem sugestão'}`),
+        eliminacoes: x.eliminacoes.map((e: any) => e.descricao), totalEliminado: reais(x.resumo.totalEliminado),
+        ...(r.corpo.grupo.consolidado ? {} : { observacao: 'Este grupo não tem investimento da controladora nas outras empresas (soma de empresas do mesmo dono): o Bloco K é da controladora obrigada às demonstrações consolidadas (Lei 6.404/1976, arts. 249 e 275).' }),
+        instrucao: x.ok ? `Pronto. Diga que o Bloco K entra sozinho na ECD da controladora em ${ONDE_ECD} (o 0000 sai com IND_ESC_CONS = S) e que dá para baixar só o Bloco K para conferir em ${ONDE.blocok} › Baixar só o Bloco K.` : (x.semMapeamento.some((c: any) => c.sugestao) ? 'Ofereça mapear_bloco_k com automatico=true (aplica só as sugestões seguras) e gere de novo; as que ficarem sem sugestão a pessoa escolhe, ou diga qual conta e use mapear_bloco_k com cnpj, conta e destino.' : 'Diga as pendências e onde resolver.'),
+        tela: ONDE.blocok, fonte: r.corpo.fonte,
+      };
+    },
+  },
+  {
+    tipo: 'acao',
+    declaracao: { name: 'mapear_bloco_k', description: 'MAPEIA as contas das empresas do grupo para o PLANO CONSOLIDADO do Bloco K (plano da controladora): automático (só as sugestões seguras, sem trocar o que existe) ou uma conta à mão; também escolhe a conta do PL consolidado para os não controladores. Vira cartão.', parameters: { type: 'OBJECT', properties: { grupo: { type: 'STRING' }, automatico: { type: 'BOOLEAN' }, cnpj: { type: 'STRING', description: 'Empresa da conta (para mapear uma conta).' }, conta: { type: 'STRING', description: 'Conta da empresa.' }, destino: { type: 'STRING', description: 'Conta do plano consolidado (vazio tira o mapeamento).' }, contaNaoControladores: { type: 'STRING' } }, required: ['grupo'] } },
+    async preparar(ctx, args) {
+      const l = await ctx.chamarApi('GET', '/api/contabil/grupos'); if (!ok(l)) return erroApi(l);
+      const busca = String(args.grupo || '').toLowerCase(); const g = (l.corpo.grupos || []).find((x: any) => x.id === args.grupo || String(x.nome).toLowerCase().includes(busca));
+      if (!g) return { erro: 'Grupo não encontrado. Use listar_grupos.' };
+      const cnpj = args.cnpj ? cnpjDe(args.cnpj) : '';
+      if (args.cnpj && !cnpj) return { erro: 'CNPJ da empresa inválido (use listar_empresas).' };
+      const params: Record<string, unknown> = { id: g.id, ...(args.automatico === true ? { automatico: true } : {}), ...(cnpj && args.conta ? { cnpj, conta: String(args.conta), destino: String(args.destino ?? '') } : {}), ...(args.contaNaoControladores !== undefined ? { contaNaoControladores: String(args.contaNaoControladores) } : {}) };
+      if (Object.keys(params).length === 1) return { erro: 'Diga o que fazer: automatico, uma conta (cnpj, conta e destino) ou a conta dos não controladores.' };
+      return { cnpj: g.controladora, params, titulo: `Bloco K do grupo ${g.nome}`, descricao: [params.automatico ? 'Mapear automático: só as contas sem mapeamento que têm correspondente certo no plano da controladora (o que já está mapeado não muda).' : '', params.conta ? `Conta ${params.conta} da empresa ${cnpj} → ${params.destino || '(tirar o mapeamento)'} no plano consolidado.` : '', params.contaNaoControladores !== undefined ? `Não controladores na conta ${params.contaNaoControladores || '(nenhuma)'}.` : ''].filter(Boolean), resumo: `Bloco K ${g.nome}` };
+    },
+    async executar(ctx, params) { const { id, ...corpo } = params as any; const r = await ctx.chamarApi('POST', `/api/contabil/grupos/${q(String(id || ''))}/bloco-k/mapear`, corpo); return ok(r) ? { sucesso: true, mensagem: String(r.corpo?.mensagem || 'Gravado.') } : { sucesso: false, mensagem: erroApi(r).erro }; },
   },
 ];

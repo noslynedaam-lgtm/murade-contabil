@@ -24,6 +24,7 @@ import {
 } from "../utils/moedaEstrangeira";
 import { A_CONFIRMAR_CONSOLIDACAO, consolidarGrupo, FONTE_CONSOLIDACAO, htmlRelatorioConsolidado, sugerirContasIntercompanhia, type DadosEmpresa, type GrupoEmpresas, type MembroGrupo, type ParIntercompanhia } from "../utils/consolidacao";
 import { mesAnteriorDe } from "../utils/demonstracoesAvancadas";
+import { A_CONFIRMAR_BLOCO_K, FONTE_BLOCO_K, montarBlocoK, sugerirMapeamentoBlocoK, type ConfigBlocoK } from "../utils/blocoKEcd";
 
 type Mw = (req: express.Request, res: express.Response, next: express.NextFunction) => unknown;
 const hojeBR = (agora = new Date()) => new Date(agora.getTime() - 3 * 3600_000).toISOString().slice(0, 10);
@@ -53,7 +54,7 @@ const ajustesDe = (p: Record<string, any>): Record<string, string> | undefined =
 const nomeDe = (p: Record<string, any> | null, cnpj: string) => String(p?.empresa?.nomeFantasia || p?.empresa?.razaoSocial || cnpj);
 
 // ------------------------------------------------------------------------------------------------ achados dos robôs
-export type AchadoGestao = { chave: string; tipo: "orcamento" | "moeda" | "consolidacao" | "ptax"; cnpj?: string; tenant?: string; nivel: "aviso" | "atencao" | "urgente"; texto: string; verificadoEm: string };
+export type AchadoGestao = { chave: string; tipo: "orcamento" | "moeda" | "consolidacao" | "ptax" | "blocok"; cnpj?: string; tenant?: string; nivel: "aviso" | "atencao" | "urgente"; texto: string; verificadoEm: string };
 const achados = new Map<string, AchadoGestao>();
 export const achadosGestaoAvancada = (filtro: { cnpjs?: string[]; tenant?: string; tipo?: AchadoGestao["tipo"] } = {}) => [...achados.values()].filter((a) =>
   (!filtro.tipo || a.tipo === filtro.tipo) && (a.tipo === "ptax" || (a.cnpj ? (!filtro.cnpjs || filtro.cnpjs.includes(a.cnpj)) : (!filtro.tenant || a.tenant === filtro.tenant))));
@@ -233,6 +234,36 @@ async function dadosDoGrupo(g: GrupoEmpresas, ws: AcessoWorkspaces, permitidos?:
   }
   return m;
 }
+/** Só os campos conhecidos da configuração do Bloco K (mapeamento das contas, não controladores, lucro não realizado, eventos). */
+export function sanitizarConfigBlocoK(b: any): ConfigBlocoK {
+  const cnpj = (v: unknown) => normalizarCnpjAcesso(v);
+  const txt = (v: unknown, n = 60) => String(v ?? "").trim().slice(0, n);
+  const out: ConfigBlocoK = {};
+  if (b?.mapa && typeof b.mapa === "object") {
+    const mapa: Record<string, Record<string, string>> = {};
+    for (const [c, m] of Object.entries(b.mapa as Record<string, any>)) {
+      if (!m || typeof m !== "object") continue;
+      const lim = Object.fromEntries(Object.entries(m).map(([k, v]) => [txt(k), txt(v)]).filter(([k, v]) => k && v));
+      if (Object.keys(lim).length) mapa[cnpj(c)] = lim;
+    }
+    if (Object.keys(mapa).length) out.mapa = mapa;
+  }
+  if (b?.manuais && typeof b.manuais === "object") {
+    const man = Object.fromEntries(Object.entries(b.manuais as Record<string, any>).map(([c, l]) => [cnpj(c), (Array.isArray(l) ? l : []).map((x) => txt(x)).filter(Boolean)]).filter(([, l]) => (l as string[]).length));
+    if (Object.keys(man).length) out.manuais = man;
+  }
+  if (txt(b?.contaNaoControladores)) out.contaNaoControladores = txt(b.contaNaoControladores);
+  if (b?.lnr && cnpj(b.lnr.cnpj) && txt(b.lnr.contaEstoque) && txt(b.lnr.contaCusto)) out.lnr = { cnpj: cnpj(b.lnr.cnpj), contaEstoque: txt(b.lnr.contaEstoque), contaCusto: txt(b.lnr.contaCusto) };
+  if (Array.isArray(b?.eventos) && b.eventos.length) out.eventos = b.eventos.slice(0, 50).map((e: any) => ({
+    cnpj: cnpj(e?.cnpj), evento: Number(e?.evento), data: txt(e?.data, 10),
+    participantes: (Array.isArray(e?.participantes) ? e.participantes : []).slice(0, 20).map((p: any) => ({ cnpj: cnpj(p?.cnpj), condicao: Number(p?.condicao), percentualBp: Number.isInteger(p?.percentualBp) ? p.percentualBp : (pctParaBp(p?.percentual) ?? 10000) })),
+  }));
+  if (b?.participacaoBp && typeof b.participacaoBp === "object") {
+    const pp = Object.fromEntries(Object.entries(b.participacaoBp as Record<string, any>).map(([c, v]) => [cnpj(c), Number(v)]).filter(([, v]) => Number.isInteger(v) && (v as number) > 0 && (v as number) <= 10000));
+    if (Object.keys(pp).length) out.participacaoBp = pp;
+  }
+  return out;
+}
 export function validarGrupo(x: any, permitidos: string[]): GrupoEmpresas {
   const cnpj = (v: unknown) => normalizarCnpjAcesso(v);
   const membros: MembroGrupo[] = (Array.isArray(x?.membros) ? x.membros : []).map((m: any) => ({
@@ -244,6 +275,7 @@ export function validarGrupo(x: any, permitidos: string[]): GrupoEmpresas {
     id: String(x?.id || "").slice(0, 80), nome: String(x?.nome || "").trim().slice(0, 120), controladora: cnpj(x?.controladora), membros,
     intercompanhia: (Array.isArray(x?.intercompanhia) ? x.intercompanhia : []).map((p: any, i: number): ParIntercompanhia => ({ id: String(p?.id || `IC-${i + 1}`).slice(0, 60), descricao: String(p?.descricao || "").trim().slice(0, 160), tipo: p?.tipo === "resultado" ? "resultado" : "saldo", a: { cnpj: cnpj(p?.a?.cnpj), conta: String(p?.a?.conta || "").trim() }, b: { cnpj: cnpj(p?.b?.cnpj), conta: String(p?.b?.conta || "").trim() } })),
     ...(Number.isSafeInteger(x?.lucroNaoRealizadoCentavos) && x.lucroNaoRealizadoCentavos > 0 ? { lucroNaoRealizadoCentavos: x.lucroNaoRealizadoCentavos, lucroNaoRealizadoNota: String(x?.lucroNaoRealizadoNota || "").slice(0, 200) } : {}),
+    ...(x?.blocoK && typeof x.blocoK === "object" ? { blocoK: sanitizarConfigBlocoK(x.blocoK) } : {}),
   };
   const erros: string[] = [];
   if (!g.id) erros.push("identificação"); if (!g.nome) erros.push("nome do grupo");
@@ -273,6 +305,59 @@ export async function roboConsolidacao(q: Consultar, agora = new Date(), ws: Ace
   }
   trocarAchados("consolidacao", lista);
   return `${grupos} grupo(s) de empresas consolidado(s) até ${ate.slice(5)}/${ate.slice(0, 4)}; ${lista.filter((a) => a.nivel === "urgente").length} divergência(s) urgente(s); ${lista.length} aviso(s); ${falhas} falha(s).`;
+}
+
+// ================================================================================================ BLOCO K DA ECD
+/** Preenche só o mapeamento que está VAZIO (nunca troca o que existe nem o que a pessoa ajustou à mão). Puro. */
+export function mapearAutomaticoBlocoK(g: GrupoEmpresas, dados: Map<string, DadosEmpresa>): { config: ConfigBlocoK; aplicados: number; detalhe: string[] } {
+  const ctl = dados.get(g.controladora); const cfg: ConfigBlocoK = JSON.parse(JSON.stringify(g.blocoK || {}));
+  if (!ctl) return { config: cfg, aplicados: 0, detalhe: [] };
+  let aplicados = 0; const detalhe: string[] = [];
+  for (const m of g.membros) {
+    if (m.cnpj === g.controladora) continue; const d = dados.get(m.cnpj); if (!d) continue;
+    const atual = cfg.mapa?.[m.cnpj] || {}; const manuais = new Set(cfg.manuais?.[m.cnpj] || []);
+    const sug = sugerirMapeamentoBlocoK(ctl.contas, d.contas, atual);
+    const novos = Object.entries(sug).filter(([conta]) => !manuais.has(conta) && !atual[conta]);
+    if (!novos.length) continue;
+    cfg.mapa = { ...(cfg.mapa || {}), [m.cnpj]: { ...atual, ...Object.fromEntries(novos.map(([conta, v]) => [conta, v.conta])) } };
+    aplicados += novos.length; detalhe.push(`${d.nome}: ${novos.length} conta(s)`);
+  }
+  return { config: cfg, aplicados, detalhe };
+}
+const anoPadraoBlocoK = (agora = new Date()) => Number(hojeBR(agora).slice(0, 4)) - 1;
+/** Grupo com investimento da controladora em alguma empresa = demonstração consolidada (o Bloco K é dela). */
+export const grupoConsolidado = (g: GrupoEmpresas) => g.membros.some((m) => m.cnpj !== g.controladora && m.contaInvestimento);
+
+export async function roboBlocoK(q: Consultar, agora = new Date(), ws: AcessoWorkspaces = workspacesPadrao): Promise<string> {
+  const hoje = hojeBR(agora); const anoAtual = Number(hoje.slice(0, 4));
+  const anos = [anoAtual - 1, ...(hoje.slice(5, 7) === "12" ? [anoAtual] : [])]; // ECD do ano anterior; em dezembro já confere o fechamento do ano
+  const lista: AchadoGestao[] = []; let grupos = 0, prontos = 0, mapeadas = 0, falhas = 0;
+  for (const { tenant, grupo } of await todosGrupos(q)) {
+    if (!grupoConsolidado(grupo)) continue;
+    grupos++;
+    try {
+      const dados = await dadosDoGrupo(grupo, ws);
+      const auto = mapearAutomaticoBlocoK(grupo, dados);
+      let g = grupo;
+      if (auto.aplicados) {
+        const fresco = await lerGrupo(q, tenant, grupo.id); // relê para não perder o que a pessoa acabou de gravar
+        if (fresco) {
+          const refeito = mapearAutomaticoBlocoK(fresco, dados);
+          if (refeito.aplicados) { g = { ...fresco, blocoK: refeito.config, atualizadoPor: "Murad (robô do Bloco K)" }; await gravarGrupo(q, tenant, g); mapeadas += refeito.aplicados; }
+          else g = fresco;
+        }
+      }
+      for (const ano of anos) {
+        const r = montarBlocoK({ grupo: g, dados, ano });
+        const rot = `Grupo ${g.nome} — Bloco K ${ano}`;
+        if (r.ok) { prontos++; lista.push({ chave: `${g.id}:${ano}:ok`, tipo: "blocok", tenant, nivel: "aviso", texto: `${rot}: pronto (${r.resumo.linhas} linhas, ${r.resumo.empresas} empresas, ${r.resumo.eliminacoes} eliminação(ões)). Entra sozinho na ECD da controladora em Livros Fiscais & ECD › Gerar arquivo ECD.`, verificadoEm: agora.toISOString() }); }
+        r.erros.slice(0, 5).forEach((t, i) => lista.push({ chave: `${g.id}:${ano}:e${i}`, tipo: "blocok", tenant, nivel: "urgente", texto: `${rot}: ${t}`, verificadoEm: agora.toISOString() }));
+        r.avisos.filter((t) => /não fecha|não foi encerrado/.test(t)).slice(0, 5).forEach((t, i) => lista.push({ chave: `${g.id}:${ano}:a${i}`, tipo: "blocok", tenant, nivel: "atencao", texto: `${rot}: ${t}`, verificadoEm: agora.toISOString() }));
+      }
+    } catch (e: any) { falhas++; console.error(`Robô do Bloco K falhou para o grupo ${grupo.id}:`, e?.message || e); }
+  }
+  trocarAchados("blocok", lista);
+  return `${grupos} grupo(s) consolidado(s) conferido(s) (ano ${anos.join(" e ")}); ${prontos} Bloco(s) K pronto(s); ${mapeadas} conta(s) mapeada(s) sozinha(s) para o plano consolidado; ${lista.filter((a) => a.nivel === "urgente").length} pendência(s); ${falhas} falha(s).`;
 }
 
 // ================================================================================================ ROTAS
@@ -465,7 +550,7 @@ export function registrarRotasGestaoAvancada(app: express.Express, deps: { exigi
   };
   app.get("/api/contabil/grupos", sessaoMw, async (req, res) => {
     const a = sessaoGrupo(req, res); if (!a) return;
-    try { return res.json({ sucesso: true, grupos: await listarGrupos(q, a.tenant), avisos: achadosGestaoAvancada({ tenant: a.tenant, tipo: "consolidacao" }), fonte: FONTE_CONSOLIDACAO, aConfirmar: A_CONFIRMAR_CONSOLIDACAO }); }
+    try { return res.json({ sucesso: true, grupos: await listarGrupos(q, a.tenant), avisos: [...achadosGestaoAvancada({ tenant: a.tenant, tipo: "consolidacao" }), ...achadosGestaoAvancada({ tenant: a.tenant, tipo: "blocok" }).filter((x) => x.nivel !== "aviso")], fonte: FONTE_CONSOLIDACAO, aConfirmar: A_CONFIRMAR_CONSOLIDACAO }); }
     catch (e) { return erro(res, e, "Não foi possível ler os grupos."); }
   });
   app.post("/api/contabil/grupos", origem, sessaoMw, async (req, res) => {
@@ -490,6 +575,53 @@ export function registrarRotasGestaoAvancada(app: express.Express, deps: { exigi
       const dados = await dadosDoGrupo(g, ws, a.cnpjs);
       return res.json({ sucesso: true, sugestoes: sugerirContasIntercompanhia([...dados.values()]), contas: Object.fromEntries([...dados.values()].map((d) => [d.cnpj, d.contas.filter((c) => c.tipo === "analitica").map((c) => ({ codigo: c.codigo, descricao: c.descricao }))])) });
     } catch (e) { return erro(res, e, "Não foi possível sugerir as contas."); }
+  });
+  // ---------- BLOCO K DA ECD (escrituração consolidada; vai dentro da ECD da controladora)
+  app.get("/api/contabil/grupos/:id/bloco-k", sessaoMw, async (req, res) => {
+    const a = sessaoGrupo(req, res); if (!a) return;
+    try {
+      const g = await lerGrupo(q, a.tenant, String(req.params.id)); if (!g) return res.status(404).json({ sucesso: false, motivo: "Grupo não encontrado." });
+      const ano = anoDe(req.query.ano, anoPadraoBlocoK());
+      let naturezaPorGrupo: Record<string, any> = {};
+      try { const n = JSON.parse(String(req.query.naturezas || "{}")); if (n && typeof n === "object" && !Array.isArray(n)) naturezaPorGrupo = Object.fromEntries(Object.entries(n).filter(([, v]) => /^(01|02|03|04|05|09)$/.test(String(v)))); } catch { /* sem naturezas manuais */ }
+      const dados = await dadosDoGrupo(g, ws, a.cnpjs);
+      const r = montarBlocoK({ grupo: g, dados, ano, naturezaPorGrupo });
+      const ctl = dados.get(g.controladora);
+      return res.json({ sucesso: true, ano, grupo: { id: g.id, nome: g.nome, controladora: g.controladora, consolidado: grupoConsolidado(g) }, resultado: r,
+        contasConsolidadas: (ctl?.contas || []).filter((c) => c.tipo === "analitica").map((c) => ({ codigo: c.codigo, descricao: c.descricao })),
+        config: g.blocoK || {}, avisosRobo: achadosGestaoAvancada({ tenant: a.tenant, tipo: "blocok" }).filter((x) => x.chave.startsWith(`${g.id}:`)), nomeArquivo: `bloco-k-${g.id}-${ano}.txt`, fonte: FONTE_BLOCO_K, aConfirmar: A_CONFIRMAR_BLOCO_K });
+    } catch (e) { return erro(res, e, "Não foi possível montar o Bloco K."); }
+  });
+  app.post("/api/contabil/grupos/:id/bloco-k/mapear", origem, sessaoMw, async (req, res) => {
+    const a = sessaoGrupo(req, res); if (!a) return;
+    try {
+      const g = await lerGrupo(q, a.tenant, String(req.params.id)); if (!g) return res.status(404).json({ sucesso: false, motivo: "Grupo não encontrado." });
+      const b = req.body || {}; let cfg: ConfigBlocoK = JSON.parse(JSON.stringify(g.blocoK || {})); const feitos: string[] = [];
+      const dados = await dadosDoGrupo(g, ws, a.cnpjs);
+      const ctl = dados.get(g.controladora); const analitica = (c: unknown) => !!ctl?.contas.some((x) => x.codigo === String(c) && x.tipo === "analitica");
+      if (b.automatico === true) { const r = mapearAutomaticoBlocoK({ ...g, blocoK: cfg }, dados); cfg = r.config; feitos.push(r.aplicados ? `${r.aplicados} conta(s) mapeada(s) pela sugestão (${r.detalhe.join("; ")})` : "nenhuma conta nova para mapear pela sugestão"); }
+      if (b.cnpj && b.conta !== undefined) {
+        const cnpj = normalizarCnpjAcesso(b.cnpj); const conta = String(b.conta).trim(); const destino = String(b.destino ?? "").trim();
+        if (cnpj === g.controladora || !g.membros.some((m) => m.cnpj === cnpj)) throw Object.assign(new Error("Escolha uma empresa do grupo (a controladora já usa o próprio plano)."), { status: 422 });
+        if (!dados.get(cnpj)?.contas.some((x) => x.codigo === conta && x.tipo === "analitica")) throw Object.assign(new Error(`A conta ${conta} não é analítica no plano da empresa.`), { status: 422 });
+        if (destino && !analitica(destino)) throw Object.assign(new Error(`A conta ${destino} não é analítica no plano da controladora (plano consolidado).`), { status: 422 });
+        const m = { ...(cfg.mapa?.[cnpj] || {}) }; if (destino) m[conta] = destino; else delete m[conta];
+        cfg.mapa = { ...(cfg.mapa || {}), [cnpj]: m };
+        cfg.manuais = { ...(cfg.manuais || {}), [cnpj]: [...new Set([...(cfg.manuais?.[cnpj] || []), conta])] };
+        feitos.push(destino ? `conta ${conta} → ${destino}` : `mapeamento da conta ${conta} retirado`);
+      }
+      if (b.contaNaoControladores !== undefined) { const c = String(b.contaNaoControladores || "").trim(); if (c && !analitica(c)) throw Object.assign(new Error(`A conta ${c} não é analítica no plano da controladora.`), { status: 422 }); if (c) cfg.contaNaoControladores = c; else delete cfg.contaNaoControladores; feitos.push(c ? `não controladores na conta ${c}` : "conta de não controladores retirada"); }
+      if (b.lnr !== undefined) {
+        const l = sanitizarConfigBlocoK({ lnr: b.lnr }).lnr;
+        if (l && (!analitica(l.contaEstoque) || !analitica(l.contaCusto) || !g.membros.some((m) => m.cnpj === l.cnpj))) throw Object.assign(new Error("Lucro não realizado: escolha uma empresa do grupo e contas analíticas do plano consolidado."), { status: 422 });
+        if (l) cfg.lnr = l; else delete cfg.lnr; feitos.push(l ? "lucro não realizado nos estoques configurado" : "configuração do lucro não realizado retirada");
+      }
+      if (b.eventos !== undefined) { const ev = sanitizarConfigBlocoK({ eventos: b.eventos }).eventos; if (ev?.length) cfg.eventos = ev; else delete cfg.eventos; feitos.push(`${ev?.length || 0} evento(s) societário(s)`); }
+      if (!feitos.length) return res.status(422).json({ sucesso: false, motivo: "Nada para gravar." });
+      const salvo: GrupoEmpresas = { ...g, blocoK: sanitizarConfigBlocoK(cfg), atualizadoPor: a.sessao.login };
+      await gravarGrupo(q, a.tenant, salvo);
+      return res.json({ sucesso: true, grupo: salvo, mensagem: `Bloco K do grupo ${g.nome}: ${feitos.join("; ")}.` });
+    } catch (e) { return erro(res, e, "Não foi possível gravar o mapeamento do Bloco K."); }
   });
   app.get("/api/contabil/grupos/:id/consolidar", sessaoMw, async (req, res) => {
     const a = sessaoGrupo(req, res); if (!a) return;
