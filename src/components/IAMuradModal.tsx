@@ -514,7 +514,7 @@ export const IAMuradModal = forwardRef<AssistenteHandle, IAMuradModalProps>(({
             <button type="button" onClick={(e) => { e.stopPropagation(); fecharAviso(); }} aria-label="Fechar o aviso" title="Fechar" className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-sm font-bold text-slate-700 hover:bg-slate-200">✕</button>
           </div>
         )}
-        <div data-piloto-ignorar="1" className="fixed bottom-3 right-3 z-40 flex items-center gap-1.5" id="btn-ia-flutuante">
+        <div data-piloto-ignorar="1" className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] right-3 z-40 flex items-center gap-1.5" id="btn-ia-flutuante">
           <BotaoPararAgente compacto />
           <button
             type="button"
