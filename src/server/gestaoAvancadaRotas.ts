@@ -120,6 +120,7 @@ export async function roboPtax(q: Consultar, buscar: typeof fetch = fetch, agora
     try { const de = desde < somarDias(hoje, -3650) ? somarDias(hoje, -3650) : desde; total += (await garantirCotacoes(q, moeda, de, hoje, buscar)).length; }
     catch (e: any) { falhas.push(`${moeda}: ${e?.message || e}`); }
   }
+  if (falhas.length) console.warn(`[Robô da PTAX] falha ao buscar no Banco Central: ${falhas.join("; ")}`);
   trocarAchados("ptax", falhas.length ? [{ chave: "bcb", tipo: "ptax", nivel: "atencao", texto: `Não consegui buscar a PTAX no Banco Central (${falhas.join("; ")}). Tento de novo na próxima rodada; enquanto isso, informe a taxa na operação.`, verificadoEm: agora.toISOString() }] : []);
   return `${moedas.size} moeda(s) conferida(s) (${[...moedas.keys()].join(", ")}); ${total} cotação(ões) PTAX guardada(s) no período; ${falhas.length} falha(s).`;
 }
