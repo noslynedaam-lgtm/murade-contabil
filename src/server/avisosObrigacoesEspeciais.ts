@@ -73,6 +73,7 @@ export function prepararAvisoCelularEspeciais(q: Consultar): Promise<void> {
   pronta ??= q(`CREATE TABLE IF NOT EXISTS contabil_especiais_aviso_celular (tenant text NOT NULL, chave text NOT NULL, dia date NOT NULL, tipo text NOT NULL, titulo text NOT NULL,
       destinatarios int NOT NULL DEFAULT 0, com_aparelho int NOT NULL DEFAULT 0, enviados int NOT NULL DEFAULT 0, manual boolean NOT NULL DEFAULT false,
       em timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (tenant, chave, dia))`)
+    .then(() => q(`CREATE TABLE IF NOT EXISTS contabil_especiais_aviso_trava (id int PRIMARY KEY, ate timestamptz NOT NULL)`))
     .then(() => undefined).catch((e) => { pronta = null; throw e; });
   return pronta;
 }
@@ -86,7 +87,7 @@ export interface DepsAvisoEspecial {
   /** Logins que desligaram cada tipo (alertaUrgenteContabil.quemDesligou). */
   desligados: () => Promise<Map<string, string[]>>;
 }
-export interface ResumoAvisoEspecial { importantes: number; jaAvisadosHoje: number; novos: number; pessoasAvisadas: number; semAparelho: number; falhas: number; erros: string[] }
+export interface ResumoAvisoEspecial { emAndamento?: boolean; importantes: number; jaAvisadosHoje: number; novos: number; pessoasAvisadas: number; semAparelho: number; falhas: number; erros: string[] }
 
 /**
  * Robô (e botão "Avisar no celular agora"): manda os avisos importantes ainda não entregues hoje. `manual` só dispensa o horário
@@ -97,6 +98,14 @@ export async function enviarAvisosCelularEspeciais(q: Consultar, achados: Achado
   const imp = achados.filter(avisoImportante);
   const r: ResumoAvisoEspecial = { importantes: imp.length, jaAvisadosHoje: 0, novos: 0, pessoasAvisadas: 0, semAparelho: 0, falhas: 0, erros: [] };
   if (!imp.length || (!manual && horaSP < HORA_INICIO_AVISO_ESPECIAIS)) return r;
+  // Trava no banco: com duas instâncias do servidor no ar (troca de versão), só uma manda por vez — nunca aviso em dobro.
+  const trava = await q(`INSERT INTO contabil_especiais_aviso_trava (id, ate) VALUES (1, now() + interval '5 minutes')
+    ON CONFLICT (id) DO UPDATE SET ate = EXCLUDED.ate WHERE contabil_especiais_aviso_trava.ate < now() RETURNING 1`);
+  if (!trava.rows.length) { r.emAndamento = true; return r; }
+  try { return await enviarComTrava(q, imp, deps, hoje, manual, r); }
+  finally { await q(`UPDATE contabil_especiais_aviso_trava SET ate = now() WHERE id = 1`).catch(() => undefined); }
+}
+async function enviarComTrava(q: Consultar, imp: AchadoParaAviso[], deps: DepsAvisoEspecial, hoje: string, manual: boolean, r: ResumoAvisoEspecial): Promise<ResumoAvisoEspecial> {
   const desligou = await deps.desligados().catch(() => new Map<string, string[]>());
   const porTenant = new Map<string, AchadoParaAviso[]>();
   for (const a of imp) porTenant.set(a.tenant, [...(porTenant.get(a.tenant) ?? []), a]);
@@ -137,7 +146,7 @@ export async function enviarAvisosCelularEspeciais(q: Consultar, achados: Achado
   }
   return r;
 }
-export const textoResumoAvisoEspecial = (r: ResumoAvisoEspecial) =>
+export const textoResumoAvisoEspecial = (r: ResumoAvisoEspecial) => r.emAndamento ? "Outro envio dos avisos no celular está em andamento agora; nada foi repetido. Tente de novo em alguns minutos." :
   `${r.importantes} aviso(s) importante(s) de carnê-leão, LCDPR e SCP; ${r.novos} entregue(s) agora no celular; ${r.jaAvisadosHoje} já avisado(s) hoje; ${r.semAparelho} sem aparelho ativado no escritório; ${r.falhas} falha(s).`;
 
 export interface ConferenciaAvisoEspecial { semEnvio: string[]; semAparelho: string[]; falhaEntrega: string[] }

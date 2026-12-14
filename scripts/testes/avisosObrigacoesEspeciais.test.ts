@@ -152,6 +152,14 @@ test('aviso no celular no banco: uma vez por dia por aviso, cada escritório só
     await enviarAvisosCelularEspeciais(q, muitos, deps, '2026-11-29', 9);
     assert.deepEqual(enviados.map((e) => e.carga.tag), ['especiais-resumo', 'especiais-resumo']);
 
+    // Outra instância enviando agora: não manda nada (sem aviso em dobro); depois a trava é liberada.
+    await q(`UPDATE contabil_especiais_aviso_trava SET ate = now() + interval '1 minute' WHERE id = 1`);
+    enviados.length = 0;
+    const ocupado = await enviarAvisosCelularEspeciais(q, [achado({ chave: 'tr:venc:2026-10', texto: 'Trava: DARF vence' })], deps, '2026-11-30', 9);
+    assert.equal(ocupado.emAndamento, true); assert.equal(enviados.length, 0);
+    await q(`UPDATE contabil_especiais_aviso_trava SET ate = now() - interval '1 second' WHERE id = 1`);
+    assert.equal((await enviarAvisosCelularEspeciais(q, [achado({ chave: 'tr:venc:2026-10', texto: 'Trava: DARF vence' })], deps, '2026-11-30', 9)).novos, 1);
+
     // Conferidor: antes das 10h não cobra; aviso sem registro hoje = robô parado; sem aparelho = informação.
     const novo = achado({ chave: 'zz:venc:2026-10', texto: 'Zé: DARF vence' });
     assert.deepEqual(await conferirAvisosCelularEspeciais(q, [novo], '2026-11-27', 9), { semEnvio: [], semAparelho: [], falhaEntrega: [] });
