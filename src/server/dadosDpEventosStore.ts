@@ -6,16 +6,18 @@
 import { cnpjContabilValido, normalizarCnpjAcesso } from "./authContabil";
 import { obterPoolDP, ErroValidacaoResumoDP, ErroConflitoResumoDP } from "./dadosDpStore";
 
-export type TipoEventoDP = "decimo" | "rescisao" | "ferias";
+export type TipoEventoDP = "decimo" | "rescisao" | "ferias" | "beneficios";
 
 const camposMonetariosPorTipo: Record<TipoEventoDP, readonly string[]> = {
   decimo: ["bruto", "descontosINSS", "inssPatronal", "descontosIRRF", "fgts"],
   rescisao: ["bruto", "descontosINSS", "inssPatronal", "descontosIRRF", "fgts", "multaFgts"],
   // Férias: bruto = férias + 1/3 + abono + 1/3 do abono; INSS e IRRF só sobre o que tem incidência; FGTS só sobre férias + 1/3.
   ferias: ["bruto", "descontosINSS", "inssPatronal", "descontosIRRF", "fgts"],
+  // Benefícios comprados (pedido de VT e VR/VA marcado como comprado no DP): só os totais do mês, sem funcionário.
+  beneficios: ["valeTransporte", "valeAlimentacao"],
 };
 // INSS patronal pode não estar apurado (mesma regra do resumo mensal); os demais são obrigatórios.
-const camposOpcionaisPorTipo: Record<TipoEventoDP, readonly string[]> = { decimo: ["inssPatronal"], rescisao: ["inssPatronal"], ferias: ["inssPatronal"] };
+const camposOpcionaisPorTipo: Record<TipoEventoDP, readonly string[]> = { decimo: ["inssPatronal"], rescisao: ["inssPatronal"], ferias: ["inssPatronal"], beneficios: [] };
 
 const arred = (v: number) => Math.round((v + Number.EPSILON) * 100) / 100;
 const canonico = (r: Record<string, unknown>) => JSON.stringify(Object.fromEntries(Object.entries(r).sort(([a], [b]) => a.localeCompare(b))));
@@ -27,7 +29,7 @@ export function normalizarEventoDPContrato(cnpj: string, body: any) {
   if (Object.keys(body).some((c) => !envelope.has(c))) throw new ErroValidacaoResumoDP("O contrato não aceita dados pessoais ou campos adicionais no envelope.");
   if (body.versaoContrato !== 1) throw new ErroValidacaoResumoDP("Versão do contrato não suportada.");
   if (normalizarCnpjAcesso(body.cnpj) !== cnpj) throw new ErroValidacaoResumoDP("O CNPJ do envio não corresponde à empresa solicitada.");
-  if (body.tipo !== "decimo" && body.tipo !== "rescisao" && body.tipo !== "ferias") throw new ErroValidacaoResumoDP("Tipo de evento inválido.");
+  if (body.tipo !== "decimo" && body.tipo !== "rescisao" && body.tipo !== "ferias" && body.tipo !== "beneficios") throw new ErroValidacaoResumoDP("Tipo de evento inválido.");
   const tipo = body.tipo as TipoEventoDP;
   if (typeof body.referencia !== "string" || !/^[0-9a-f]{8,64}$/i.test(body.referencia) || /\d{11}/.test(body.referencia)) {
     throw new ErroValidacaoResumoDP("Referência do evento inválida ou contém dado que parece pessoal.");
@@ -78,7 +80,7 @@ async function inicializar(): Promise<void> {
       );
       -- A tabela nasceu só com 13º e rescisão; troca a trava para aceitar também férias (idempotente).
       ALTER TABLE murade_eventos_dp_origem DROP CONSTRAINT IF EXISTS murade_eventos_dp_origem_tipo_check;
-      ALTER TABLE murade_eventos_dp_origem ADD CONSTRAINT murade_eventos_dp_origem_tipo_check CHECK (tipo IN ('decimo','rescisao','ferias'));`).then(() => undefined).catch((e) => { inicializacao = null; throw e; });
+      ALTER TABLE murade_eventos_dp_origem ADD CONSTRAINT murade_eventos_dp_origem_tipo_check CHECK (tipo IN ('decimo','rescisao','ferias','beneficios'));`).then(() => undefined).catch((e) => { inicializacao = null; throw e; });
   }
   await inicializacao;
 }

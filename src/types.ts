@@ -302,6 +302,8 @@ export type OrigemMapeadaContabil =
   | "dp_provisao_13"
   | "dp_provisao_encargos"
   | "dp_ferias"
+  | "dp_beneficio_vt"
+  | "dp_beneficio_va"
   | "fiscal_difal_consumo"
   | "fiscal_difal_ativo"
   | "fiscal_irpj_presumido"
@@ -358,7 +360,7 @@ export interface PreLancamentoContabil {
   referenciaOrigem: string;
   competencia: string;
   data: string;
-  origem: "DP — Folha" | "DP — INSS" | "DP — INSS patronal" | "DP — IRRF" | "DP — FGTS" | "DP — Multa FGTS rescisória" | "DP — Salário-família" | "DP — Faltas e DSR" | "DP — Desconto de vale-transporte" | "DP — Pensão alimentícia" | "DP — Adiantamento" | "DP — Provisão de férias" | "DP — Provisão de 13º" | "DP — Encargos sobre provisões" | "DP — Férias" | "Fiscal — Entrada" | "Fiscal — Saída" | "Fiscal — DIFAL (uso/consumo)" | "Fiscal — DIFAL (ativo imobilizado)" | "Fiscal — IRPJ Presumido" | "Fiscal — CSLL Presumido" | "Fiscal — PIS Presumido" | "Fiscal — COFINS Presumido" | "Fiscal — DAS Simples (provisão)" | "Fiscal — DAS Simples (pagamento)" | "Fiscal — DAS Simples (multa e juros)";
+  origem: "DP — Folha" | "DP — INSS" | "DP — INSS patronal" | "DP — IRRF" | "DP — FGTS" | "DP — Multa FGTS rescisória" | "DP — Salário-família" | "DP — Faltas e DSR" | "DP — Desconto de vale-transporte" | "DP — Pensão alimentícia" | "DP — Adiantamento" | "DP — Provisão de férias" | "DP — Provisão de 13º" | "DP — Encargos sobre provisões" | "DP — Férias" | "DP — Vale-transporte comprado" | "DP — Vale-refeição/alimentação comprado" | "Fiscal — Entrada" | "Fiscal — Saída" | "Fiscal — DIFAL (uso/consumo)" | "Fiscal — DIFAL (ativo imobilizado)" | "Fiscal — IRPJ Presumido" | "Fiscal — CSLL Presumido" | "Fiscal — PIS Presumido" | "Fiscal — COFINS Presumido" | "Fiscal — DAS Simples (provisão)" | "Fiscal — DAS Simples (pagamento)" | "Fiscal — DAS Simples (multa e juros)";
   contaDebitoCodigo: string;
   contaCreditoCodigo: string;
   valor: number;

@@ -474,7 +474,7 @@ export function gerarRascunhosFolha(cnpj: string, folhas: ResumoFolha[], contas:
  */
 export function gerarRascunhosEventosDP(cnpj: string, eventos: EventoDPLido[], contas: Registro[], mapeamentos: Registro[], agora: string): RascunhoAutomaticoContabil[] {
   const contasAnaliticas = new Set(contas.filter((conta) => conta?.tipo === "analitica").map((conta) => conta.codigo));
-  const titulos: Record<TipoEventoDP, string> = { decimo: "13º salário", rescisao: "Rescisão", ferias: "Férias" };
+  const titulos: Record<TipoEventoDP, string> = { decimo: "13º salário", rescisao: "Rescisão", ferias: "Férias", beneficios: "Benefícios comprados (VT e VR)" };
   const origens = [
     { campo: "bruto", origem: "DP — Folha" as const },
     { campo: "descontosINSS", origem: "DP — INSS" as const },
@@ -482,6 +482,9 @@ export function gerarRascunhosEventosDP(cnpj: string, eventos: EventoDPLido[], c
     { campo: "descontosIRRF", origem: "DP — IRRF" as const },
     { campo: "fgts", origem: "DP — FGTS" as const },
     { campo: "multaFgts", origem: "DP — Multa FGTS rescisória" as const, opcional: true },
+    // Benefícios comprados: só existem no evento "beneficios" (os campos acima não existem nele, e estes não existem nos outros).
+    { campo: "valeTransporte", origem: "DP — Vale-transporte comprado" as const, opcional: true },
+    { campo: "valeAlimentacao", origem: "DP — Vale-refeição/alimentação comprado" as const, opcional: true },
   ];
   const candidatos: RascunhoAutomaticoContabil[] = [];
   for (const evento of eventos) {

@@ -25,6 +25,8 @@ export const ORIGENS = [
   { id: "dp_provisao_13", rotulo: "DP — Provisão de 13º" },
   { id: "dp_provisao_encargos", rotulo: "DP — Encargos sobre provisões" },
   { id: "dp_ferias", rotulo: "DP — Férias" },
+  { id: "dp_beneficio_vt", rotulo: "DP — Vale-transporte comprado" },
+  { id: "dp_beneficio_va", rotulo: "DP — Vale-refeição/alimentação comprado" },
   { id: "fiscal_difal_consumo", rotulo: "Fiscal — DIFAL (uso/consumo)" },
   { id: "fiscal_difal_ativo", rotulo: "Fiscal — DIFAL (ativo imobilizado)" },
   { id: "fiscal_irpj_presumido", rotulo: "Fiscal — IRPJ Presumido" },
@@ -188,7 +190,7 @@ export function conciliarResumoFolhaDP(v: Record<string, unknown>): { ok: true }
 
 // ---------------------------------------------------------------- referências
 // DP mensal:    DP:<cnpj>:AAAA-MM:<campo>                       (campo da folha ou do pró-labore)
-// DP evento:    DP:<cnpj>:decimo|rescisao|ferias:<referência>:<campo>  (13º, rescisão e férias pagos)
+// DP evento:    DP:<cnpj>:decimo|rescisao|ferias|beneficios:<referência>:<campo>  (13º, rescisão e férias pagos; VT/VR comprados)
 // Fiscal nota:  FISCAL:<cnpj>:AAAA-MM:Entrada|Saida:<chave>
 // Fiscal apur.: FISCAL:<cnpj>:AAAA-MM:APURACAO:<TRIBUTO>:<referência>
 const CAMPO_DP_MENSAL: Record<string, IdOrigem> = {
@@ -199,6 +201,7 @@ const CAMPO_DP_MENSAL: Record<string, IdOrigem> = {
 };
 const CAMPO_DP_EVENTO: Record<string, IdOrigem> = {
   bruto: "dp_folha_bruta", descontosINSS: "dp_descontos_inss", inssPatronal: "dp_inss_patronal", descontosIRRF: "dp_descontos_irrf", fgts: "dp_fgts", multaFgts: "dp_multa_fgts_rescisoria",
+  valeTransporte: "dp_beneficio_vt", valeAlimentacao: "dp_beneficio_va",
 };
 const COMP = /^\d{4}-(0[1-9]|1[0-2])$/;
 const CNPJ = /^[A-Z0-9]{12}\d{2}$/;
@@ -211,7 +214,7 @@ export function origemDaReferencia(referencia: string): OrigemDaReferencia | nul
   const monta = (id: IdOrigem | undefined, competencia: string | null): OrigemDaReferencia | null => (id ? { id, rotulo: ID_PARA_ROTULO[id], competencia, sistema: p[0] as "DP" | "FISCAL" } : null);
   if (p[0] === "DP") {
     if (COMP.test(p[2])) return p.length === 4 ? monta(CAMPO_DP_MENSAL[p[3]], p[2]) : null;
-    if ((p[2] === "decimo" || p[2] === "rescisao" || p[2] === "ferias") && p.length >= 5 && p[3]) {
+    if ((p[2] === "decimo" || p[2] === "rescisao" || p[2] === "ferias" || p[2] === "beneficios") && p.length >= 5 && p[3]) {
       const campo = p[p.length - 1];
       // O bruto das férias tem conta própria: é pago contra a provisão de férias (quando a empresa provisiona), não contra a despesa de folha.
       if (p[2] === "ferias" && campo === "bruto") return monta("dp_ferias", null);
