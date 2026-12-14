@@ -35,6 +35,8 @@ OBRIGAÇÕES ESPECIAIS (${TELA}): LCDPR, carnê-leão (clientes PESSOA FÍSICA d
 - "calcula o carnê-leão de novembro do cliente X": calcular_carne_leao (cpf + competência). Diga base, imposto, redução, DARF 0190 e vencimento; o código de barras sai grátis no Sicalc Web ou no Carnê-Leão Web (o sistema não emite DARF pelo Serpro). Lançar recebimento/pagamento: lancar_carne_leao (cartão). Pagou: registrar_pagamento_carne_leao (cartão).
 - "monta o LCDPR do produtor X": montar_lcdpr (traz as notas do produtor achadas nas empresas do escritório como sugestão e diz o que falta para o arquivo). O arquivo sai pronto na tela (botão Baixar arquivo LCDPR) e é transmitido pela pessoa no e-CAC com certificado. Lançar no livro: lancar_lcdpr (cartão).
 - "abre a SCP da empresa X": abrir_scp (cartão; cadastra a SCP como empresa do escritório se ainda não estiver e vincula ao sócio ostensivo). "gera a ECD da SCP": ecd_da_scp — diga exatamente: selecione a empresa da SCP no topo › Livros Fiscais & ECD › Gerar ECD; o arquivo sai com TIP_ECD 2 e COD_SCP sozinho (a ECF igual). Distribuição de lucros: distribuir_lucros_scp (cartão).
+- AGENDA dos clientes pessoa física (e das SCP): "o que vence esta semana dos clientes pessoa física?", "o que vence este mês do carnê-leão?", "tem DARF vencido?": agenda_vencimentos_pessoa_fisica (dias = 7 para "esta semana", 30 para "este mês"; vencidos sem pagamento sempre aparecem). Liste por data: obrigação, cliente, vencimento e valor; diga que a tela é ${TELA} › bloco "Próximos vencimentos". Se não houver nada, diga que não vence nada no período.
+- AVISO NO CELULAR: o robô manda sozinho, de 2 em 2 horas a partir das 8h, uma vez por dia por aviso (DARF do carnê-leão vencendo em até 5 dias ou vencido, LCDPR com prazo chegando ou pendência, ECD da SCP perto do prazo), para quem tocou em "Ativar avisos neste aparelho" no Início do Contábil. "manda os avisos para o celular agora": avisar_celular_obrigacoes_especiais (cartão). Desligar por tipo: Configurações › Meus alertas de vencimento no celular.
 - Nunca invente regra: o que está "a confirmar" fica dito assim.`;
 
 export const FERRAMENTAS_OBRIGACOES_ESPECIAIS: Ferramenta[] = [
@@ -55,6 +57,35 @@ export const FERRAMENTAS_OBRIGACOES_ESPECIAIS: Ferramenta[] = [
       const busca = String(args.nome || '').toLowerCase();
       return { clientes: (r.corpo.clientes || []).filter((c: any) => !busca || String(c.nome).toLowerCase().includes(busca)).slice(0, 40).map((c: any) => ({ cpf: c.cpf, nome: c.nome, carneLeaoMensal: Boolean(c.carneLeaoMensal), produtorRural: Boolean(c.produtorRural) })), avisos: (r.corpo.avisos || []).slice(0, 15).map((a: any) => a.texto), tela: TELA };
     },
+  },
+  {
+    tipo: 'leitura',
+    declaracao: { name: 'agenda_vencimentos_pessoa_fisica', description: 'AGENDA DE VENCIMENTOS dos clientes PESSOA FÍSICA do escritório (DARF 0190 do carnê-leão, entrega do LCDPR) e das SCP (ECD/ECF próprias): o que vence nos próximos N dias e os DARF vencidos sem pagamento. Para "o que vence esta semana dos clientes pessoa física?". Só lê.', parameters: { type: 'OBJECT', properties: { dias: { type: 'NUMBER', description: 'Quantos dias adiante (7 = esta semana, 30 = este mês). Padrão 7.' } } } },
+    async executar(ctx, args) {
+      const dias = Math.min(400, Math.max(1, Math.round(Number(args.dias) || 7)));
+      const r = await ctx.chamarApi('GET', `/api/contabil/obrigacoes-especiais/agenda?dias=${dias}`);
+      if (!ok(r)) return erroApi(r);
+      const itens: any[] = r.corpo.itens || [];
+      const comData = itens.filter((i) => i.vencimento);
+      const ate = new Date(Date.parse(`${r.corpo.hoje}T00:00:00Z`) + dias * 86_400_000).toISOString().slice(0, 10);
+      return {
+        periodo: `de hoje (${br(r.corpo.hoje)}) até ${br(ate)}`,
+        vencidos: comData.filter((i) => i.situacao === 'vencido').map((i) => i.texto),
+        noPeriodo: comData.filter((i) => i.situacao !== 'vencido').map((i) => i.texto),
+        semDataOficial: itens.filter((i) => !i.vencimento).map((i) => i.texto),
+        nada: !comData.length,
+        tela: `${TELA} › Próximos vencimentos`,
+        avisosNoCelularHoje: (r.corpo.avisosCelularHoje || []).filter((x: any) => x.enviados > 0).length,
+      };
+    },
+  },
+  {
+    tipo: 'acao',
+    declaracao: { name: 'avisar_celular_obrigacoes_especiais', description: 'Manda AGORA para o celular da equipe os avisos importantes de carnê-leão, LCDPR e SCP que ainda não foram hoje (no máximo uma vez por dia por aviso). Vira cartão.', parameters: { type: 'OBJECT', properties: {} } },
+    async preparar() {
+      return { cnpj: '', params: {}, titulo: 'Avisar no celular agora (carnê-leão, LCDPR e SCP)', descricao: ['Manda os avisos importantes que ainda não foram hoje para quem ativou o aviso no aparelho.', 'O que já foi hoje não vai de novo.'], resumo: 'Aviso no celular — obrigações especiais' };
+    },
+    async executar(ctx) { const r = await ctx.chamarApi('POST', '/api/contabil/obrigacoes-especiais/avisar-celular', {}); return ok(r) ? { sucesso: true, mensagem: String(r.corpo?.mensagem || 'Feito.') } : { sucesso: false, mensagem: erroApi(r).erro }; },
   },
   {
     tipo: 'acao',

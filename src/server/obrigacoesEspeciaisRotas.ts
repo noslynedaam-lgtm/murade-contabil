@@ -17,6 +17,12 @@ import {
 import { conferirArquivoLcdpr, cpfValidoLcdpr, FONTE_LCDPR, gerarArquivoLcdpr, LIMITE_OBRIGATORIEDADE_LCDPR_CENTAVOS, prazoLcdpr, resumoLcdpr, TIPOS_DOC, TIPOS_LANC, type LancamentoLcdpr, type ProdutorLcdpr } from "../utils/lcdpr";
 import { avisoDividendosMes, dividirLucroScp, FONTE_SCP, validarCadastroScp, type CadastroScp, type DistribuicaoScp, type VinculoScpEscrituracao } from "../utils/scp";
 import { ultimoDiaUtilDoMes } from "../utils/prazosFederaisContabil";
+import {
+  avisosCelularHoje, enviarAvisosCelularEspeciais, equipeDoEscritorio, horaBrasilia, montarAgendaEspeciais, textoItemAgenda, textoResumoAvisoEspecial,
+  type DepsAvisoEspecial, type EntradaAgenda, type ItemAgenda,
+} from "./avisosObrigacoesEspeciais";
+import { destinatariosDaEmpresa, enviarAoUsuario } from "./avisoAparelhoContabil";
+import { quemDesligou } from "./alertaUrgenteContabil";
 
 type Mw = (req: express.Request, res: express.Response, next: express.NextFunction) => unknown;
 const hojeBR = (agora = new Date()) => new Date(agora.getTime() - 3 * 3600_000).toISOString().slice(0, 10);
@@ -173,9 +179,61 @@ export async function roboScp(q: Consultar, agora = new Date()): Promise<string>
   return `${total} SCP ativa(s); ${lista.length} aviso(s).`;
 }
 
+// ------------------------------------------------------------------------------------------------ aviso no celular e agenda
+/** Transporte real do aviso no celular: aparelhos ativados no próprio Contábil (VAPID), cada escritório só a sua equipe. */
+export function depsAvisoEspeciaisReais(q: Consultar): DepsAvisoEspecial {
+  return {
+    destinatarios: (tenant) => (tenant.startsWith("cnpj:") ? destinatariosDaEmpresa(q, tenant.slice(5)) : equipeDoEscritorio(q, tenant)),
+    enviarUsuario: (userId, carga) => enviarAoUsuario(q, userId, carga),
+    desligados: () => quemDesligou(q),
+  };
+}
+/** Robô do aviso no celular das obrigações especiais (usa os achados dos robôs do carnê-leão, do LCDPR e das SCP). */
+export async function roboAvisoCelularEspeciais(q: Consultar, deps: DepsAvisoEspecial = depsAvisoEspeciaisReais(q), agora = new Date()): Promise<string> {
+  return textoResumoAvisoEspecial(await enviarAvisosCelularEspeciais(q, achadosObrigacoesEspeciais(), deps, hojeBR(agora), horaBrasilia(agora)));
+}
+/** Dados da agenda do escritório: clientes PF do tenant e SCP das empresas que a pessoa enxerga. */
+export async function entradaAgendaDoEscritorio(q: Consultar, tenant: string, cnpjs: string[], hoje: string): Promise<EntradaAgenda> {
+  const ano = Number(hoje.slice(0, 4)); const clientes: EntradaAgenda["clientes"] = [];
+  for (const c of await listarClientesPF(q, tenant)) {
+    const carneLeao = (await listarLancamentosPF<LancamentoCL>(q, tenant, c.cpf, "carne_leao")).filter((l) => Number(l.data.slice(0, 4)) >= ano - 1);
+    const lcdpr: Record<number, LancamentoLcdpr[]> = {};
+    if (c.produtorRural) for (const a of [ano - 1, ano]) lcdpr[a] = await listarLancamentosPF<LancamentoLcdpr>(q, tenant, c.cpf, "lcdpr", a);
+    clientes.push({ cliente: c, carneLeao, lcdpr });
+  }
+  const meus = new Set(cnpjs.map((x) => String(x).trim().toUpperCase()));
+  const scps = (await todasScp(q)).filter((s) => meus.has(String(s.cnpjOstensivo).trim().toUpperCase()) || meus.has(String(s.cnpjScp).trim().toUpperCase()));
+  return { clientes, scps };
+}
+export async function agendaDoEscritorio(q: Consultar, tenant: string, cnpjs: string[], hoje: string, dias: number): Promise<ItemAgenda[]> {
+  return montarAgendaEspeciais(await entradaAgendaDoEscritorio(q, tenant, cnpjs, hoje), hoje, dias);
+}
+const tenantsDaSessao = (s: SessaoContabil) => [tenantDe(s), ...s.cnpjs.map((c) => `cnpj:${String(c).trim()}`)];
+
 // ------------------------------------------------------------------------------------------------ rotas
-export function registrarRotasObrigacoesEspeciais(app: express.Express, deps: { exigirOrigemNavegador: Mw; exigirSessaoContabil: Mw; consultar: Consultar }): void {
+export function registrarRotasObrigacoesEspeciais(app: express.Express, deps: { exigirOrigemNavegador: Mw; exigirSessaoContabil: Mw; consultar: Consultar; avisoCelular?: DepsAvisoEspecial }): void {
   const { exigirOrigemNavegador: origem, exigirSessaoContabil: sessaoMw, consultar: q } = deps;
+
+  // ---------- agenda de vencimentos (carnê-leão, LCDPR e SCP do escritório) e aviso no celular
+  app.get("/api/contabil/obrigacoes-especiais/agenda", sessaoMw, async (req, res) => {
+    const a = sessaoPF(req, res, false); if (!a) return;
+    try {
+      const hoje = hojeBR(); const dias = Math.min(400, Math.max(1, Number(req.query.dias) || 60));
+      const itens = await agendaDoEscritorio(q, a.tenant, a.sessao.cnpjs, hoje, dias);
+      const celular = await avisosCelularHoje(q, tenantsDaSessao(a.sessao), hoje).catch(() => []);
+      return res.json({ sucesso: true, hoje, dias, itens: itens.map((i) => ({ ...i, texto: textoItemAgenda(i) })), avisosCelularHoje: celular });
+    } catch (e) { return erro(res, e, "Não foi possível montar a agenda de vencimentos."); }
+  });
+  app.post("/api/contabil/obrigacoes-especiais/avisar-celular", origem, sessaoMw, async (req, res) => {
+    const a = sessaoPF(req, res, false); if (!a) return;
+    try {
+      const meus = new Set(tenantsDaSessao(a.sessao));
+      const r = await enviarAvisosCelularEspeciais(q, achadosObrigacoesEspeciais().filter((x) => meus.has(x.tenant)), deps.avisoCelular || depsAvisoEspeciaisReais(q), hojeBR(), horaBrasilia(), true);
+      const msg = !r.importantes ? "Nenhum aviso importante agora (DARF do carnê-leão vencendo, LCDPR com prazo ou pendência, ECD da SCP perto do prazo)."
+        : `${textoResumoAvisoEspecial(r)}${r.semAparelho ? " Para receber, toque em \"Ativar avisos neste aparelho\" no Início do Murad Contábil, no celular." : ""}`;
+      return res.json({ sucesso: true, resumo: r, mensagem: msg });
+    } catch (e) { return erro(res, e, "Não foi possível mandar os avisos agora."); }
+  });
 
   // ---------- clientes pessoa física
   app.get("/api/contabil/pf", sessaoMw, async (req, res) => {

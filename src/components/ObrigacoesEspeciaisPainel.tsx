@@ -37,11 +37,46 @@ export const ObrigacoesEspeciaisPainel: React.FC<{ empresa: EmpresaDados }> = ({
     <section data-campo="obrigacoes-especiais" className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 text-xs shadow-xs">
       <h3 className="text-sm font-bold text-slate-900">Obrigações especiais</h3>
       <p className="text-slate-600">Carnê-leão e LCDPR são de clientes pessoa física do escritório (por CPF). A SCP usa a empresa escolhida no topo. Os robôs calculam, trazem as notas e avisam; transmitir e pagar é sempre com você.</p>
+      <ProximosVencimentos />
       <div className="flex flex-wrap gap-2">{aba("carne-leao", "Carnê-leão (pessoa física)")}{aba("lcdpr", "LCDPR (produtor rural)")}{aba("scp", "SCP (conta de participação)")}</div>
       {secao === "carne-leao" && <CarneLeao />}
       {secao === "lcdpr" && <Lcdpr />}
       {secao === "scp" && <Scp empresa={empresa} />}
     </section>
+  );
+};
+
+// ------------------------------------------------------------------------------------------------ Próximos vencimentos
+// Agenda do escritório para quem não tem empresa (clientes pessoa física) + SCP: DARF 0190 do carnê-leão, entrega do LCDPR e ECD/ECF
+// da SCP. Vencidos sem pagamento sempre aparecem. "Avisar no celular agora" manda o que ainda não foi hoje (uma vez por dia por aviso).
+const COR_SITUACAO: Record<string, string> = { vencido: "border-red-300 bg-red-50 text-red-900", hoje: "border-red-300 bg-red-50 text-red-900", semana: "border-amber-300 bg-amber-50 text-amber-950", proximo: "border-slate-200 bg-white", a_confirmar: "border-slate-200 bg-slate-50 text-slate-600" };
+const ROTULO_SITUACAO: Record<string, string> = { vencido: "Vencido", hoje: "Vence hoje", semana: "Esta semana", proximo: "Próximo", a_confirmar: "Data a confirmar" };
+export const ProximosVencimentos: React.FC = () => {
+  const [dias, setDias] = useState(30); const [itens, setItens] = useState<any[] | null>(null); const [celular, setCelular] = useState<any[]>([]); const [msg, setMsg] = useState(""); const [enviando, setEnviando] = useState(false);
+  const carregar = useCallback(async () => { const r = await api("GET", `/api/contabil/obrigacoes-especiais/agenda?dias=${dias}`); if (r.ok) { setItens(r.corpo.itens || []); setCelular(r.corpo.avisosCelularHoje || []); } else { setItens([]); setMsg(String(r.corpo?.motivo || "")); } }, [dias]);
+  useEffect(() => { void carregar(); }, [carregar]);
+  const avisar = async () => { setEnviando(true); const r = await api("POST", "/api/contabil/obrigacoes-especiais/avisar-celular", {}); setEnviando(false); setMsg(String(r.corpo?.mensagem || r.corpo?.motivo || "")); await carregar(); };
+  const entreguesHoje = celular.filter((c) => c.enviados > 0).length;
+  return (
+    <div data-campo="especiais-proximos-vencimentos" className="space-y-2 rounded-lg border border-blue-200 bg-blue-50/40 p-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="font-bold text-slate-900">Próximos vencimentos (pessoa física e SCP)</h4>
+        <div className="flex flex-wrap items-center gap-2">
+          <select aria-label="Período" data-campo="especiais-agenda-dias" className="rounded border border-slate-300 px-2 py-2 text-xs" value={dias} onChange={(e) => setDias(Number(e.target.value))}><option value={7}>Próximos 7 dias</option><option value={30}>Próximos 30 dias</option><option value={90}>Próximos 90 dias</option><option value={366}>Próximos 12 meses</option></select>
+          <button type="button" data-campo="especiais-avisar-celular" disabled={enviando} onClick={() => void avisar()} className={`${botao} border-blue-700 bg-white text-blue-800`}>{enviando ? "Enviando…" : "Avisar no celular agora"}</button>
+        </div>
+      </div>
+      <p className="text-[11px] text-slate-600">Junta o carnê-leão e o LCDPR dos clientes pessoa física do escritório e a ECD/ECF das SCP. Os DARF vencidos sem pagamento registrado aparecem sempre. O robô avisa sozinho no celular (uma vez por dia por aviso) quem tocou em “Ativar avisos neste aparelho” no Início.{entreguesHoje ? ` Hoje já foram ${entreguesHoje} aviso(s) para o celular.` : ""}</p>
+      {itens === null ? <p className="text-slate-500">Carregando…</p> : !itens.length ? <p className="text-slate-600">Nada vence no período.</p> : (
+        <ul className="space-y-1">{itens.slice(0, 60).map((i, n) => (
+          <li key={`${i.tipo}-${i.documento}-${i.obrigacao}-${n}`} className={`rounded-md border p-2 ${COR_SITUACAO[i.situacao] || ""}`}>
+            <div className="flex flex-wrap items-baseline justify-between gap-1"><strong>{i.obrigacao}</strong><span className="text-[11px] font-bold uppercase">{ROTULO_SITUACAO[i.situacao]}{i.vencimento ? ` · ${br(i.vencimento)}` : ""}</span></div>
+            <p>{i.quem}{i.valorCentavos ? <> · <strong>{reais(i.valorCentavos)}</strong></> : null}</p>
+            <p className="text-[11px] text-slate-600">{i.detalhe} Onde: {i.ondeClicar}. Fonte: {i.fonte}</p>
+          </li>))}</ul>
+      )}
+      {msg && <p role="status" className="text-slate-700">{msg}</p>}
+    </div>
   );
 };
 

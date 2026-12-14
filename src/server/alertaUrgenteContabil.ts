@@ -18,12 +18,16 @@ import { analisarObrigatoriedadeECD } from "../services/ecdService";
 import { estimativaMultaDeclaracaoLR, vencimentoEcd, vencimentoEcf, type BasesMultaDeclaracao, type Obrigacao, type TipoObrigacao } from "./centralLucroReal";
 import { mesesDaContabilidade, type Consultar } from "./lucroRealApuracao";
 
-export type TipoUrgenteContabil = "CONTABIL_ECD" | "CONTABIL_ECF" | "CONTABIL_IRPJ_CSLL" | "CONTABIL_JCP";
+export type TipoUrgenteContabil = "CONTABIL_ECD" | "CONTABIL_ECF" | "CONTABIL_IRPJ_CSLL" | "CONTABIL_JCP" | "CONTABIL_CARNE_LEAO" | "CONTABIL_LCDPR" | "CONTABIL_SCP";
 export const TIPOS_URGENTE_CONTABIL: Array<{ tipo: TipoUrgenteContabil; nome: string }> = [
   { tipo: "CONTABIL_ECD", nome: "ECD (Escrituração Contábil Digital)" },
   { tipo: "CONTABIL_ECF", nome: "ECF (com e-Lalur e e-Lacs)" },
   { tipo: "CONTABIL_IRPJ_CSLL", nome: "IRPJ e CSLL do Lucro Real (DARF 2362, 2484, trimestrais e ajuste anual)" },
   { tipo: "CONTABIL_JCP", nome: "IRRF sobre JCP (DARF 5706)" },
+  // Obrigações especiais (avisosObrigacoesEspeciais.ts): só pelo aviso do próprio Contábil, uma vez por dia por aviso.
+  { tipo: "CONTABIL_CARNE_LEAO", nome: "Carnê-leão dos clientes pessoa física (DARF 0190 vencendo ou vencido)" },
+  { tipo: "CONTABIL_LCDPR", nome: "LCDPR do produtor rural (prazo chegando ou pendência)" },
+  { tipo: "CONTABIL_SCP", nome: "SCP (ECD própria perto do prazo)" },
 ];
 const TIPO_DA_OBRIGACAO: Partial<Record<TipoObrigacao, TipoUrgenteContabil>> = { irpj: "CONTABIL_IRPJ_CSLL", csll: "CONTABIL_IRPJ_CSLL", irrf_jcp: "CONTABIL_JCP", ecd: "CONTABIL_ECD", ecf: "CONTABIL_ECF" };
 export const tipoUrgenteDaObrigacao = (t: string): TipoUrgenteContabil | null => TIPO_DA_OBRIGACAO[t as TipoObrigacao] ?? null;

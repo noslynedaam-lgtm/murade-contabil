@@ -158,6 +158,9 @@ export const CAMPOS_CONTABIL: CampoMapa[] = [
   // Competência das telas com período
   { chave: 'balancete-competencia', tela: 'balancete', rotulo: 'Competência do balancete', arquivo: 'src/components/tabs/BalanceteTab.tsx', tipo: 'selecao' },
   { chave: 'gestao-periodo', tela: 'gestao-contabil', rotulo: 'Competência da gestão contábil', arquivo: 'src/components/tabs/GestaoContabilTab.tsx', tipo: 'selecao' },
+  // Obrigações especiais › Próximos vencimentos (pessoa física e SCP)
+  { chave: 'especiais-agenda-dias', tela: 'modulos-finais', rotulo: 'Período dos próximos vencimentos (pessoa física e SCP)', arquivo: 'src/components/ObrigacoesEspeciaisPainel.tsx', tipo: 'selecao' },
+  { chave: 'especiais-avisar-celular', tela: 'modulos-finais', rotulo: 'Avisar no celular agora (carnê-leão, LCDPR e SCP)', arquivo: 'src/components/ObrigacoesEspeciaisPainel.tsx', tipo: 'botao' },
 ];
 
 /** Seções que o piloto sabe achar pelo texto do título (mesmos textos da busca global). */
@@ -167,6 +170,7 @@ export const SECOES_CONTABIL: SecaoMapa[] = [
   { chave: 'consolidacao', tela: 'gestao-contabil', texto: 'Consolidação do grupo', arquivo: 'src/components/tabs/GestaoContabilTab.tsx' },
   { chave: 'bloco-k-ecd', tela: 'gestao-contabil', texto: 'Bloco K da ECD', arquivo: 'src/components/GestaoAvancadaPainel.tsx' },
   { chave: 'obrigacoes-especiais', tela: 'modulos-finais', texto: 'Obrigações especiais', arquivo: 'src/components/ObrigacoesEspeciaisPainel.tsx' },
+  { chave: 'proximos-vencimentos-pf', tela: 'modulos-finais', texto: 'Próximos vencimentos (pessoa física e SCP)', arquivo: 'src/components/ObrigacoesEspeciaisPainel.tsx' },
   { chave: 'carne-leao', tela: 'modulos-finais', texto: 'Carnê-leão (pessoa física)', arquivo: 'src/components/ObrigacoesEspeciaisPainel.tsx' },
   { chave: 'lcdpr', tela: 'modulos-finais', texto: 'LCDPR (produtor rural)', arquivo: 'src/components/ObrigacoesEspeciaisPainel.tsx' },
   { chave: 'scp', tela: 'modulos-finais', texto: 'SCP (conta de participação)', arquivo: 'src/components/ObrigacoesEspeciaisPainel.tsx' },
