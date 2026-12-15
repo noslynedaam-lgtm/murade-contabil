@@ -1,4 +1,5 @@
 import { useExclusaoDuasEtapas } from "./ConfirmaExclusaoDuasEtapas";
+import { seguro } from "../utils/buscaSegura";
 import { AvisosPrazoGuarda } from "./AvisosPrazoGuarda";
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { UserPlus, X, LogOut, KeyRound, ShieldCheck } from "lucide-react";
@@ -191,7 +192,7 @@ export const ContabilAccessGate: React.FC<{ children: React.ReactNode }> = ({ ch
   };
   const revogar = async (usuario: string) => {
     if (!await pedir({ titulo: 'Revogar o acesso?', oQue: `o acesso de ${usuario} à empresa ${cnpjUsuarios}`, consequencias: ['A pessoa deixa de ver esta empresa no sistema.', 'Os dados contábeis da empresa são preservados e a conta dela não é apagada.'], rotuloFinal: 'Sim, revogar o acesso', irreversivel: false, comoVoltar: 'Para devolver o acesso, gere um convite novo ou vincule a conta de novo.' })) return;
-    const response = await fetch(`/api/auth/users/${encodeURIComponent(usuario)}?cnpj=${encodeURIComponent(cnpjUsuarios)}`, { method: "DELETE", credentials: "include" });
+    const response = await seguro.fetch(`/api/auth/users/${encodeURIComponent(usuario)}?cnpj=${encodeURIComponent(cnpjUsuarios)}`, { method: "DELETE", credentials: "include" });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || data.sucesso !== true) { setErroConvite(data.motivo || "Não foi possível revogar o acesso."); return; }
     setUsuarios((prev) => prev.filter((item) => item.login !== usuario));

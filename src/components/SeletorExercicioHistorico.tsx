@@ -3,6 +3,7 @@
 // consulta (lançamentos do ano + saldo transportado até o ano anterior). Também guarda exercícios antigos e traz o último de
 // volta — cada um com segunda confirmação. Faixa pequena (não fixa), para não ocupar a tela do celular.
 import React, { useEffect, useState } from "react";
+import { seguro } from "../utils/buscaSegura";
 import type { LancamentoContabil } from "../types";
 
 export interface ConsultaHistorico { ano: number; lancamentos: LancamentoContabil[]; doAno: number }
@@ -37,7 +38,7 @@ export function SeletorExercicioHistorico({ cnpj, ateCompetencia, consulta, onCo
     if (!valor) { onConsulta(null); return; }
     setCarregando(true);
     try {
-      const r = await fetch(`/api/workspaces/${encodeURIComponent(cnpj)}/historico/ano/${encodeURIComponent(valor)}`, { credentials: "include", cache: "no-store" });
+      const r = await seguro.fetch(`/api/workspaces/${encodeURIComponent(cnpj)}/historico/ano/${encodeURIComponent(valor)}`, { credentials: "include", cache: "no-store" });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.sucesso) { aviso(j.motivo || "Não foi possível abrir este exercício agora."); return; }
       onConsulta({ ano: Number(valor), lancamentos: j.lancamentos || [], doAno: Number(j.doAno || 0) });
@@ -49,7 +50,7 @@ export function SeletorExercicioHistorico({ cnpj, ateCompetencia, consulta, onCo
     setOcupado(true);
     try {
       const url = confirmar.tipo === "guardar" ? "guardar" : "trazer-de-volta";
-      const r = await fetch(`/api/workspaces/${encodeURIComponent(cnpj)}/historico/${url}`, {
+      const r = await seguro.fetch(`/api/workspaces/${encodeURIComponent(cnpj)}/historico/${url}`, {
         method: "POST", credentials: "include", headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(confirmar.tipo === "guardar" ? { ateAno: confirmar.ateAno, confirmado: true } : { confirmado: true }),
       });

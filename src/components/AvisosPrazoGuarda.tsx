@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { seguro } from "../utils/buscaSegura";
 
 /** Avisos do Robô do Prazo de Guarda (só CNPJ e data) para o administrador, com "Manter guardado" para processo ou parcelamento. */
 export const AvisosPrazoGuarda: React.FC = () => {
@@ -11,7 +12,7 @@ export const AvisosPrazoGuarda: React.FC = () => {
   useEffect(() => { void carregar(); }, [carregar]);
   if (!avisos.length) return null;
   const manter = async (cnpj: string, sim: boolean) => {
-    const r = await fetch(`/api/arquivo-morto/${cnpj}/manter`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ manter: sim, motivo: motivo[cnpj] || "" }) });
+    const r = await seguro.fetch(`/api/arquivo-morto/${cnpj}/manter`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ manter: sim, motivo: motivo[cnpj] || "" }) });
     const d = await r.json().catch(() => ({})); setMsg(r.ok && d.sucesso ? (sim ? "Marcado para manter guardado." : "Marca retirada.") : d.motivo || "Não foi possível salvar."); await carregar();
   };
   return (

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { seguro } from "../utils/buscaSegura";
 import { perguntarNaTela } from "../utils/dialogoNaTela";
 import { useExclusaoDuasEtapas } from "./ConfirmaExclusaoDuasEtapas";
 import { FaixaUrgenteContabil } from "./FaixaUrgenteContabil";
@@ -31,7 +32,7 @@ export const CentralLucroRealPainel: React.FC<{ cnpj: string; ano: number }> = (
   useEffect(() => { void carregar(); void carregarExtras(); }, [carregar, carregarExtras]);
   const post = async (url: string, corpo: any, ok: string) => {
     setOcupado(true); setMsg("");
-    try { const r = await fetch(url, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) }); const j = await r.json().catch(() => ({})); setMsg(r.ok && j.sucesso ? ok : j.motivo || "Não foi possível."); if (j.obrigacoes) setD(j); else await carregar(); }
+    try { const r = await seguro.fetch(url, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) }); const j = await r.json().catch(() => ({})); setMsg(r.ok && j.sucesso ? ok : j.motivo || "Não foi possível."); if (j.obrigacoes) setD(j); else await carregar(); }
     finally { setOcupado(false); void carregarExtras(); }
   };
   if (!d) return null;

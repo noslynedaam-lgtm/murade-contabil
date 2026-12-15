@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { seguro } from '../utils/buscaSegura';
 import { ShieldCheck } from 'lucide-react';
 
 type Estado = { disponivel: boolean; ativo: boolean; emergenciaRestantes: number; obrigatorio: boolean };
@@ -14,7 +15,7 @@ type Props = {
 };
 
 async function chamar(metodo: 'GET' | 'POST', caminho: string, corpo?: unknown): Promise<{ ok: boolean; dados: any }> {
-  const resposta = await fetch(caminho, { method: metodo, credentials: 'include', cache: 'no-store', headers: corpo === undefined ? undefined : { 'Content-Type': 'application/json' }, body: corpo === undefined ? undefined : JSON.stringify(corpo) });
+  const resposta = await seguro.fetch(caminho, { method: metodo, credentials: 'include', cache: 'no-store', headers: corpo === undefined ? undefined : { 'Content-Type': 'application/json' }, body: corpo === undefined ? undefined : JSON.stringify(corpo) });
   return { ok: resposta.ok, dados: await resposta.json().catch(() => ({})) };
 }
 

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { seguro } from "../utils/buscaSegura";
 import { useExclusaoDuasEtapas } from "./ConfirmaExclusaoDuasEtapas";
 import { useContabilAuth } from "./ContabilAccessGate";
 
@@ -27,7 +28,7 @@ export const DocumentosGuardadosPainel: React.FC<{ cnpj: string }> = ({ cnpj }) 
     setMsg(null); setAndamento({ etapa: 1, texto: "Abrindo o arquivo guardado (cifrado)…" });
     await new Promise((x) => setTimeout(x, 200));
     setAndamento({ etapa: 2, texto: "Devolvendo os registros para a empresa…" });
-    const r = await fetch(`/api/arquivo-morto/${limpo}/recuperar`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirmar: true }) });
+    const r = await seguro.fetch(`/api/arquivo-morto/${limpo}/recuperar`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirmar: true }) });
     const d = await r.json().catch(() => ({}));
     setAndamento({ etapa: 3, texto: "Conferindo…" });
     await carregar(); setAndamento(null);

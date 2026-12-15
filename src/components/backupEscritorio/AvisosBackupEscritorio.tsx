@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { seguro } from '../../utils/buscaSegura';
 import { estadoPasta, liberarPasta, sincronizarPasta } from './pastaBackup';
 
 /**
@@ -58,7 +59,7 @@ export function AvisosBackupEscritorio({ api, sistema, aoAbrirBackup }: { api: s
   const fazerAgora = async () => {
     setFazendo(true);
     try {
-      const r = await fetch(`${api}/executar`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'completo' }) });
+      const r = await seguro.fetch(`${api}/executar`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'completo' }) });
       const d = await r.json().catch(() => ({}));
       setAviso(null);
       setToast(r.ok && d?.sucesso ? 'Backup iniciado. O resultado aparece na tela Backup.' : String(d?.motivo || 'Não foi possível iniciar o backup agora.'));
