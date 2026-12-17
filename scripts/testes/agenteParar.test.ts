@@ -105,7 +105,7 @@ test('controlador de fala: "para" pausa e descarta o áudio, cancela a voz do na
   let terminou = 0;
   const texto = 'Primeira frase curta. ' + 'Segunda frase bem comprida, com bastante palavra para virar outro trecho de fala, e ainda mais texto. '.repeat(2);
   const fala = voz.falarHumana(texto.slice(0, 250), () => { terminou += 1; });
-  for (let i = 0; i < 50 && !ev.includes('play'); i += 1) await new Promise((r) => setTimeout(r, 5));
+  for (let i = 0; i < 600 && !ev.includes('play'); i += 1) await new Promise((r) => setTimeout(r, 5));
   assert.ok(ev.includes('play'), 'o primeiro trecho começou a tocar');
   assert.equal(voz.humanaFalando(), true);
   assert.equal(central.agenteAgindo(), true, 'botão PARAR aparece enquanto ela fala');

@@ -8,7 +8,7 @@ export function paraCentavos(texto: string | number | undefined | null): number 
   let s = String(texto ?? "").trim().replace(/\s/g, "").replace(/^R\$/i, "");
   if (!s) return null;
   if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
-  else if ((s.match(/\./g) || []).length > 1) s = s.replace(/\./g, "");
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ""); // "1.500" = mil e quinhentos
   const m = /^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(s);
   if (!m) return null;
   const v = Number(m[2]) * 100 + Number((m[3] || "").padEnd(2, "0") || 0);

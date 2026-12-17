@@ -16,6 +16,7 @@ import { saldosParteB, type ComplementosEcfAno, type ContaParteB, type EstabY540
 import { confirmarNaTela, perguntarNaTela } from "../../utils/dialogoNaTela";
 import { useExclusaoDuasEtapas } from "../ConfirmaExclusaoDuasEtapas";
 import { CampoData, CampoMes } from '../CampoData';
+import { CampoReais } from '../CampoReais';
 import { FONTES_DVA, LINHAS_DVA, ROTULO_DVA, calcularDva, linhasDaDva, resumoDva } from "../../utils/dva";
 
 type Aba = "dfc" | "dmpl" | "dva" | "notas" | "indices" | "cliente" | "classificacao" | "ecf" | "painel";
@@ -188,8 +189,6 @@ export const DemonstracoesTab: React.FC<Props> = ({ empresa, contas, lancamentos
     onAtualizarEmpresa({ ecfComplementos: { ...(empresa.ecfComplementos || {}), [String(ano)]: rascunhoEcf } });
     setMsg({ erro: false, texto: `Bloco Y e Parte B de ${ano} salvos. Eles entram no arquivo da ECF (tela Livros Fiscais & ECD) e são conferidos lá.` });
   };
-  const reais = (c?: number) => (c ? (c / 100).toFixed(2) : "");
-  const centavos = (v: string) => Math.round(Number(String(v).replace(/\./g, "").replace(",", ".")) * 100) || 0;
   const setSocio = (i: number, p: Partial<SocioY600>) => setRascunhoEcf((r) => ({ ...r, y600: r.y600.map((s, k) => (k === i ? { ...s, ...p } : s)) }));
   const setEstab = (i: number, p: Partial<EstabY540>) => setRascunhoEcf((r) => ({ ...r, y540: r.y540.map((s, k) => (k === i ? { ...s, ...p } : s)) }));
   const setContaB = (i: number, p: Partial<ContaParteB>) => setRascunhoEcf((r) => ({ ...r, parteB: r.parteB.map((s, k) => (k === i ? { ...s, ...p } : s)) }));
@@ -464,11 +463,11 @@ export const DemonstracoesTab: React.FC<Props> = ({ empresa, contas, lancamentos
             <label>Saída (só se no ano)<CampoData className={campo} value={s.dtFim || ""} onChange={(e) => setSocio(i, { dtFim: e.target.value || undefined })} /></label>
             <label>% capital total<input type="number" step="0.0001" className={campo} value={s.percCapTot} onChange={(e) => setSocio(i, { percCapTot: Number(e.target.value) })} /></label>
             <label>% capital votante<input type="number" step="0.0001" className={campo} value={s.percCapVot} onChange={(e) => setSocio(i, { percCapVot: Number(e.target.value) })} /></label>
-            <label>Pró-labore/aluguel (R$)<input inputMode="decimal" className={campo} value={reais(s.remTrabCentavos)} onChange={(e) => setSocio(i, { remTrabCentavos: centavos(e.target.value) })} /></label>
-            <label>Lucros/dividendos (R$)<input inputMode="decimal" className={campo} value={reais(s.lucDivCentavos)} onChange={(e) => setSocio(i, { lucDivCentavos: centavos(e.target.value) })} /></label>
-            <label>Juros s/ capital (R$)<input inputMode="decimal" className={campo} value={reais(s.jurCapCentavos)} onChange={(e) => setSocio(i, { jurCapCentavos: centavos(e.target.value) })} /></label>
-            <label>Demais rendimentos (R$)<input inputMode="decimal" className={campo} value={reais(s.demRendCentavos)} onChange={(e) => setSocio(i, { demRendCentavos: centavos(e.target.value) })} /></label>
-            <label>IR retido (R$)<input inputMode="decimal" className={campo} value={reais(s.irRetCentavos)} onChange={(e) => setSocio(i, { irRetCentavos: centavos(e.target.value) })} /></label>
+            <label>Pró-labore/aluguel (R$)<CampoReais className={campo} zeroVazio valor={s.remTrabCentavos} onChange={(n) => setSocio(i, { remTrabCentavos: n ?? 0 })} /></label>
+            <label>Lucros/dividendos (R$)<CampoReais className={campo} zeroVazio valor={s.lucDivCentavos} onChange={(n) => setSocio(i, { lucDivCentavos: n ?? 0 })} /></label>
+            <label>Juros s/ capital (R$)<CampoReais className={campo} zeroVazio valor={s.jurCapCentavos} onChange={(n) => setSocio(i, { jurCapCentavos: n ?? 0 })} /></label>
+            <label>Demais rendimentos (R$)<CampoReais className={campo} zeroVazio valor={s.demRendCentavos} onChange={(n) => setSocio(i, { demRendCentavos: n ?? 0 })} /></label>
+            <label>IR retido (R$)<CampoReais className={campo} zeroVazio valor={s.irRetCentavos} onChange={(n) => setSocio(i, { irRetCentavos: n ?? 0 })} /></label>
             <div className="flex items-end"><button type="button" className={botaoClaro} onClick={() => void remover(rascunhoEcf.y600, i, `o sócio ${s.nome || i + 1}`, (n) => setRascunhoEcf((r) => ({ ...r, y600: n })))}>Tirar</button></div>
           </div>)}
         </div>
@@ -477,7 +476,7 @@ export const DemonstracoesTab: React.FC<Props> = ({ empresa, contas, lancamentos
           <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-bold">Y540 — Receita de vendas por estabelecimento e CNAE (quando for o caso) ({rascunhoEcf.y540.length})</p><button type="button" className={botaoClaro} onClick={() => setRascunhoEcf((r) => ({ ...r, y540: [...r.y540, { cnpjEstab: empresa.cnpj || "", receitaCentavos: 0, cnae: String(empresa.cnae || "").replace(/\D/g, "") }] }))}>+ Estabelecimento</button></div>
           {rascunhoEcf.y540.map((e, i) => <div key={i} className="mt-2 grid gap-1.5 sm:grid-cols-4 text-[11px]">
             <label>CNPJ do estabelecimento<input className={campo} value={e.cnpjEstab} onChange={(ev) => setEstab(i, { cnpjEstab: ev.target.value })} /></label>
-            <label>Receita de vendas (R$)<input inputMode="decimal" className={campo} value={reais(e.receitaCentavos)} onChange={(ev) => setEstab(i, { receitaCentavos: centavos(ev.target.value) })} /></label>
+            <label>Receita de vendas (R$)<CampoReais className={campo} zeroVazio valor={e.receitaCentavos} onChange={(n) => setEstab(i, { receitaCentavos: n ?? 0 })} /></label>
             <label>CNAE (7 dígitos)<input className={campo} value={e.cnae} onChange={(ev) => setEstab(i, { cnae: ev.target.value.replace(/\D/g, "").slice(0, 7) })} /></label>
             <div className="flex items-end"><button type="button" className={botaoClaro} onClick={() => void remover(rascunhoEcf.y540, i, "o estabelecimento", (n) => setRascunhoEcf((r) => ({ ...r, y540: n })))}>Tirar</button></div>
           </div>)}
@@ -492,7 +491,7 @@ export const DemonstracoesTab: React.FC<Props> = ({ empresa, contas, lancamentos
               <label>Tributo<select className={campo} value={c.tributo} onChange={(e) => setContaB(i, { tributo: e.target.value as "I" | "C" })}><option value="I">IRPJ (e-Lalur)</option><option value="C">CSLL (e-Lacs)</option></select></label>
               <label>Criada em<CampoData className={campo} value={c.dtAp} onChange={(e) => setContaB(i, { dtAp: e.target.value })} /></label>
               <label>Código padrão (COD_PB_RFB)<input className={campo} maxLength={6} value={c.codPbRfb} onChange={(e) => setContaB(i, { codPbRfb: e.target.value })} /></label>
-              <label>Saldo inicial declarado (R$)<input inputMode="decimal" className={campo} value={reais(c.saldoInicialCentavos)} onChange={(e) => setContaB(i, { saldoInicialCentavos: centavos(e.target.value) })} /></label>
+              <label>Saldo inicial declarado (R$)<CampoReais className={campo} zeroVazio valor={c.saldoInicialCentavos} onChange={(n) => setContaB(i, { saldoInicialCentavos: n ?? 0 })} /></label>
               <label>D/C do saldo inicial<select className={campo} value={c.indSaldoInicial} onChange={(e) => setContaB(i, { indSaldoInicial: e.target.value as "D" | "C" })}><option value="D">D</option><option value="C">C</option></select></label>
             </div>
             {sd && <p className="rounded bg-slate-50 p-1.5">Saldo inicial usado: <strong>{moedaContabil(Math.abs(sd.inicial))} {sd.inicial < 0 ? "D" : "C"}</strong> ({sd.origemInicial === "ano_anterior" ? `veio do saldo final de ${ano - 1}` : sd.origemInicial === "zero_criada_no_ano" ? "zero: conta criada neste ano" : "declarado"}) · Parte A {moedaContabil(Math.abs(sd.parteA))} {sd.parteA < 0 ? "D" : "C"} · Parte B {moedaContabil(Math.abs(sd.parteB))} {sd.parteB < 0 ? "D" : "C"} · <strong>Saldo final {moedaContabil(Math.abs(sd.final))} {sd.final < 0 ? "D" : "C"}</strong> (vai para {ano + 1})</p>}
@@ -500,14 +499,14 @@ export const DemonstracoesTab: React.FC<Props> = ({ empresa, contas, lancamentos
             {c.vinculos.map((v, k) => <div key={k} className="grid gap-1.5 sm:grid-cols-5">
               <select aria-label="Registro" className={campo} value={v.registro} onChange={(e) => setContaB(i, { vinculos: c.vinculos.map((x, j) => (j === k ? { ...x, registro: e.target.value as "M300" | "M350" } : x)) })}><option value="M300">M300 (IRPJ)</option><option value="M350">M350 (CSLL)</option></select>
               <input aria-label="Código da tabela dinâmica" placeholder="código (ex.: 93.01)" className={campo} value={v.codigo} onChange={(e) => setContaB(i, { vinculos: c.vinculos.map((x, j) => (j === k ? { ...x, codigo: e.target.value } : x)) })} />
-              <input aria-label="Valor" inputMode="decimal" placeholder="valor" className={campo} value={reais(v.valorCentavos)} onChange={(e) => setContaB(i, { vinculos: c.vinculos.map((x, j) => (j === k ? { ...x, valorCentavos: centavos(e.target.value) } : x)) })} />
+              <CampoReais rotulo="Valor" placeholder="valor" className={campo} zeroVazio valor={v.valorCentavos} onChange={(n) => setContaB(i, { vinculos: c.vinculos.map((x, j) => (j === k ? { ...x, valorCentavos: n ?? 0 } : x)) })} />
               <select aria-label="D/C" className={campo} value={v.indicador} onChange={(e) => setContaB(i, { vinculos: c.vinculos.map((x, j) => (j === k ? { ...x, indicador: e.target.value as "D" | "C" } : x)) })}><option value="D">D</option><option value="C">C</option></select>
               <button type="button" className={botaoClaro} onClick={() => setContaB(i, { vinculos: c.vinculos.filter((_x, j) => j !== k) })}>Tirar</button>
             </div>)}
             <button type="button" className={botaoClaro} onClick={() => setContaB(i, { vinculos: [...c.vinculos, { registro: c.tributo === "C" ? "M350" : "M300", codigo: "", valorCentavos: 0, indicador: "C" }] })}>+ Vínculo com a Parte A</button>
             <p className="font-semibold">Lançamentos só na Parte B (M410)</p>
             {c.lancamentos.map((l, k) => <div key={k} className="grid gap-1.5 sm:grid-cols-6">
-              <input aria-label="Valor" inputMode="decimal" placeholder="valor" className={campo} value={reais(l.valorCentavos)} onChange={(e) => setContaB(i, { lancamentos: c.lancamentos.map((x, j) => (j === k ? { ...x, valorCentavos: centavos(e.target.value) } : x)) })} />
+              <CampoReais rotulo="Valor" placeholder="valor" className={campo} zeroVazio valor={l.valorCentavos} onChange={(n) => setContaB(i, { lancamentos: c.lancamentos.map((x, j) => (j === k ? { ...x, valorCentavos: n ?? 0 } : x)) })} />
               <select aria-label="Crédito ou débito" className={campo} value={l.indicador} onChange={(e) => setContaB(i, { lancamentos: c.lancamentos.map((x, j) => (j === k ? { ...x, indicador: e.target.value as "CR" | "DB" } : x)) })}><option value="CR">Crédito</option><option value="DB">Débito</option></select>
               <input aria-label="Contrapartida" placeholder="conta contrapartida" className={campo} value={l.contrapartida || ""} onChange={(e) => setContaB(i, { lancamentos: c.lancamentos.map((x, j) => (j === k ? { ...x, contrapartida: e.target.value || undefined } : x)) })} />
               <input aria-label="Histórico" placeholder="histórico" className={`${campo} sm:col-span-2`} value={l.historico} onChange={(e) => setContaB(i, { lancamentos: c.lancamentos.map((x, j) => (j === k ? { ...x, historico: e.target.value } : x)) })} />

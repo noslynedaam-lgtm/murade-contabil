@@ -42,7 +42,7 @@ interface Props {
 type Secao = "comparativo" | "centros" | "imobilizado" | "extrato" | "provisoes" | "dlpa" | "fechamento" | "titulos" | "cartoes" | "regimes" | "orcamento" | "moeda" | "consolidacao";
 const mesAtual = () => new Date().toISOString().slice(0, 7);
 const pct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${v.toLocaleString("pt-BR")}%`);
-const reais = (s: string) => { const n = Number(String(s).replace(/\./g, "").replace(",", ".")); return Number.isFinite(n) ? Math.round(n * 100) : NaN; };
+const reais = (s: string) => { const n = Number(String(s).replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".")); return Number.isFinite(n) ? Math.round(n * 100) : NaN; };
 
 export const GestaoContabilTab: React.FC<Props> = (p) => {
   const [secao, setSecao] = useState<Secao>("comparativo");

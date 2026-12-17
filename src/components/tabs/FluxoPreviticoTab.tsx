@@ -66,7 +66,7 @@ export const FluxoPreviticoTab: React.FC<FluxoPreviticoTabProps> = ({
     const limpo = texto.replace(/[^0-9,.]/g, "");
     if (!limpo) return 0;
     // Substituir pontos de milhar e converter vírgula decimal
-    const normalizado = limpo.replace(/\./g, "").replace(",", ".");
+    const normalizado = limpo.replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
     const num = parseFloat(normalizado) || 0;
     return isNeg ? -Math.abs(num) : Math.abs(num);
   };

@@ -92,7 +92,7 @@ export const AprovacoesTab: React.FC<AprovacoesTabProps> = ({ lancamentos, empre
             ) : (
               <div className="mt-3 flex gap-2">
                 <button type="button" data-campo="aprovacao-aprovar" disabled={!workspacePersistido} onClick={() => { setRejeitando(null); setAprovando(l.id); }} className="flex min-h-12 flex-1 items-center justify-center gap-1 rounded-lg bg-emerald-600 px-3 text-sm font-bold text-white disabled:opacity-40"><CheckCircle2 size={18} />Aprovar</button>
-                <button type="button" disabled={!workspacePersistido} onClick={() => { setAprovando(null); setRejeitando(l.id); }} className="flex min-h-12 items-center justify-center gap-1 rounded-lg border border-rose-300 bg-white px-4 text-sm font-bold text-rose-800 disabled:opacity-40"><XCircle size={18} />Rejeitar</button>
+                <button type="button" disabled={!workspacePersistido} onClick={() => { setAprovando(null); setMotivo(""); setRejeitando(l.id); }} className="flex min-h-12 items-center justify-center gap-1 rounded-lg border border-rose-300 bg-white px-4 text-sm font-bold text-rose-800 disabled:opacity-40"><XCircle size={18} />Rejeitar</button>
               </div>
             )}
           </li>

@@ -47,7 +47,7 @@ export function converter(valorMoeda: number, taxa4: number): number {
   const neg = p < 0n; const a = neg ? -p : p; const q = a / 10000n, r = a % 10000n;
   const v = Number(r * 2n >= 10000n ? q + 1n : q); return v === 0 ? 0 : neg ? -v : v;
 }
-export const taxaDeNumero = (v: unknown): number | null => { const n = typeof v === "number" ? v : Number(String(v ?? "").replace(/\./g, "").replace(",", ".")); return Number.isFinite(n) && n > 0 ? Math.round(n * 10000) : null; };
+export const taxaDeNumero = (v: unknown): number | null => { const n = typeof v === "number" ? v : Number((String(v ?? "").includes(",") ? String(v).replace(/\./g, "") : String(v ?? "")).replace(",", ".")); return Number.isFinite(n) && n > 0 ? Math.round(n * 10000) : null; };
 export const taxaTexto = (t4?: number) => (t4 ? (t4 / 10000).toFixed(4).replace(".", ",") : "—");
 
 // ------------------------------------------------------------------------------------------------ PTAX (Banco Central)

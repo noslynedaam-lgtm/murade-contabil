@@ -114,7 +114,7 @@ export function SegurancaConta({ sistema, aoMudar, obrigatorio = false, aoFechar
               <p className="font-semibold">Para desligar, confirme sua senha e um código.</p>
               <input required type="password" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Sua senha" className="w-full rounded-lg border p-2" />
               <input required inputMode="numeric" autoComplete="one-time-code" value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="Código de 6 dígitos" className="w-full rounded-lg border p-2" />
-              <div className="flex gap-2"><button disabled={ocupado} className="flex-1 rounded-lg bg-red-700 px-3 py-2 font-bold text-white disabled:opacity-60">Desligar</button><button type="button" onClick={() => setDesligando(false)} className="flex-1 rounded-lg bg-slate-200 px-3 py-2 font-semibold">Cancelar</button></div>
+              <div className="flex gap-2"><button disabled={ocupado} className="flex-1 rounded-lg bg-red-700 px-3 py-2 font-bold text-white disabled:opacity-60">Desligar</button><button type="button" onClick={() => { setDesligando(false); setSenha(''); setCodigo(''); setErro(''); }} className="flex-1 rounded-lg bg-slate-200 px-3 py-2 font-semibold">Cancelar</button></div>
             </form>}
       </div>}
 

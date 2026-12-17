@@ -41,7 +41,7 @@ export const EcfPresumidoPainel: React.FC<Props> = ({ empresaRegime, cnpj, ano, 
 
   const ehPresumido = /presumido/i.test(empresaRegime || "");
   const atividade = ATIVIDADES.find((a) => a.id === f.ativ) || ATIVIDADES[0];
-  const num = (s: string) => { const v = Number(String(s).replace(/\./g, "").replace(",", ".")); return Number.isFinite(v) ? v : 0; };
+  const num = (s: string) => { const v = Number(String(s).replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".")); return Number.isFinite(v) ? v : 0; };
 
   const calculo = useMemo(() => {
     const entradas = PERIODOS.map((p, i) => {
