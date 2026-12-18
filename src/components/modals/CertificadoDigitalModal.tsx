@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { EmpresaDados } from "../../types";
 import { useExclusaoDuasEtapas } from "../ConfirmaExclusaoDuasEtapas";
+// (17/12/2026) Senha de certificado/segredo: campo de texto mascarado, para o navegador NÃO oferecer "salvar senha" e trocar o login.
+const SEGREDO = { WebkitTextSecurity: 'disc' } as unknown as import('react').CSSProperties;
 
 interface CertificadoDigitalModalProps {
   empresa: EmpresaDados;
@@ -288,12 +290,11 @@ export const CertificadoDigitalModal: React.FC<CertificadoDigitalModalProps> = (
               </label>
               <div className="relative">
                 <input
-                  type={mostrarSenha ? "text" : "password"}
+                  type="text" style={mostrarSenha ? undefined : SEGREDO}
                   value={senha}
                   onChange={(e) => setSenha(e.target.value)}
                   placeholder="Digite o PIN / Senha..."
-                  className="w-full px-3 py-2 pr-9 border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:border-blue-600 text-xs font-mono"
-                />
+                  className="w-full px-3 py-2 pr-9 border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:border-blue-600 text-xs font-mono" autoComplete="off" spellCheck={false} data-lpignore="true" data-1p-ignore="true" data-form-type="other" />
                 <button
                   type="button"
                   onClick={() => setMostrarSenha(!mostrarSenha)}

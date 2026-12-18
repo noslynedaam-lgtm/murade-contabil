@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { perguntar, perguntarDuasVezes } from './perguntaNaTela';
 import { escolherPasta, esquecerPasta, estadoPasta, liberarPasta, pastaSuportada, sincronizarPasta, type EstadoPasta } from './pastaBackup';
 import { CampoData } from '../CampoData';
+// (17/12/2026) Senha de certificado/segredo: campo de texto mascarado, para o navegador NÃO oferecer "salvar senha" e trocar o login.
+const SEGREDO = { WebkitTextSecurity: 'disc' } as unknown as import('react').CSSProperties;
 
 // Tela "Backup" do escritório — igual nos três sistemas Murade (muda só o endereço da API e o nome do sistema).
 // Tudo aqui é do escritório de quem está logado; o servidor filtra pelo escritório em cada consulta.
@@ -296,7 +298,7 @@ function Destino({ api, sistema, cfg, admin, ocupado, salvar, recarregar }: { ap
             <label className="text-xs">Nome do bucket<br /><input className={entrada} value={f.bucket} onChange={(e) => setF({ ...f, bucket: e.target.value.trim() })} /></label>
             <label className="text-xs">Pasta dentro do bucket<br /><input className={entrada} value={f.pasta} onChange={(e) => setF({ ...f, pasta: e.target.value })} /></label>
             <label className="text-xs">Chave de acesso (Key ID / Access Key){cfg.nuvem ? ' — deixe vazio para manter' : ''}<br /><input className={entrada} autoComplete="off" value={f.chaveAcesso} onChange={(e) => setF({ ...f, chaveAcesso: e.target.value.trim() })} /></label>
-            <label className="text-xs sm:col-span-2">Chave secreta (Application Key / Secret Key){cfg.nuvem ? ' — deixe vazio para manter' : ''}<br /><input className={entrada} type="password" autoComplete="new-password" value={f.chaveSecreta} onChange={(e) => setF({ ...f, chaveSecreta: e.target.value.trim() })} /></label>
+            <label className="text-xs sm:col-span-2">Chave secreta (Application Key / Secret Key){cfg.nuvem ? ' — deixe vazio para manter' : ''}<br /><input className={entrada} type="text" style={SEGREDO} value={f.chaveSecreta} onChange={(e) => setF({ ...f, chaveSecreta: e.target.value.trim() })} autoComplete="off" spellCheck={false} data-lpignore="true" data-1p-ignore="true" data-form-type="other" /></label>
             <div className="flex flex-wrap gap-2 sm:col-span-2">
               <Botao disabled={testando || ocupado} onClick={() => void nuvem('testar')}>{testando ? 'Testando…' : 'Testar'}</Botao>
               <Botao forte disabled={testando || ocupado} onClick={() => void nuvem('gravar')}>Testar e gravar</Botao>
