@@ -45,6 +45,13 @@ export function PainelEscritorios() {
     try { const d = await chamar(`/api/auth/tenants/${encodeURIComponent(loginAlvo)}/reenviar`, {}); setLink(d.conviteUrl); }
     catch (c) { setMsg(c instanceof Error ? c.message : 'Não foi possível reenviar.'); }
   };
+  // (17/12/2026) Link de nova senha para qualquer usuário (escritório ou equipe): a pessoa cria a senha dela; o dono não fica sabendo.
+  const [loginSenha, setLoginSenha] = useState('');
+  const novaSenhaUsuario = async (ev: React.FormEvent) => {
+    ev.preventDefault(); setMsg(''); setLink(''); setConta(null);
+    try { const d = await chamar(`/api/auth/dono/usuarios/${encodeURIComponent(loginSenha.trim().toLowerCase())}/nova-senha`, {}); setLink(d.conviteUrl); setLoginSenha(''); }
+    catch (c) { setMsg(c instanceof Error ? c.message : 'Não foi possível gerar o link.'); }
+  };
   const definirLimite = async (e: Escritorio) => {
     const atual = e.max_usuarios == null ? '' : String(e.max_usuarios);
     const resp = window.prompt(`Quantos usuários o escritório ${e.login} contratou (dono incluso)? Deixe vazio para sem limite.`, atual);
@@ -70,6 +77,11 @@ export function PainelEscritorios() {
         <input required value={login} onChange={(e) => setLogin(e.target.value)} placeholder="Usuário (e-mail) do dono do escritório" className="min-w-0 flex-1 rounded-lg border p-2" />
         <button className="rounded-lg bg-slate-800 px-3 text-white">Gerar convite do escritório</button>
       </form>
+      <form onSubmit={novaSenhaUsuario} className="mt-2 flex flex-wrap gap-2" aria-label="Link de nova senha para um usuário">
+        <input required type="email" value={loginSenha} onChange={(e) => setLoginSenha(e.target.value)} placeholder="E-mail de quem esqueceu a senha (escritório ou equipe)" className="min-w-0 basis-full rounded-lg border p-2 sm:basis-0 sm:flex-1" />
+        <button className="flex-1 rounded-lg border border-slate-800 px-3 py-2 text-slate-900 sm:flex-none">Gerar link de nova senha</button>
+      </form>
+      <p className="mt-1 text-xs text-slate-600">A própria pessoa abre o link e cria a senha dela (vale 24 horas, uma vez). Você não fica sabendo a senha. A senha antiga continua valendo até ela criar a nova.</p>
       {link && <div className="mt-2 break-all rounded-lg border border-green-300 bg-green-50 p-3 text-sm"><strong>Link de uso único:</strong> <a className="text-blue-800 underline" href={link}>{link}</a> <button type="button" className="ml-2 rounded bg-green-800 px-2 py-1 text-white" onClick={() => void navigator.clipboard.writeText(link)}>Copiar</button></div>}
       {msg && <p role="alert" className="mt-2 text-sm text-red-700">{msg}</p>}
       {conta && <div className="mt-2 rounded-lg border border-red-300 bg-red-50 p-3 text-sm">{conta.ehVoce ? <p>Esta é a sua própria conta; use outro e-mail para o escritório.</p> : conta.escritorio ? <><p>Este e-mail já é dono de um escritório. Para mandar o acesso de novo para ele, use o botão <strong>Reenviar</strong> na lista de escritórios abaixo (não apaga nada). Só use <strong>Excluir</strong> se quiser apagar o escritório inteiro.</p><button type="button" onClick={() => void reenviar(conta.login)} className="mt-2 rounded bg-slate-800 px-3 py-1.5 font-semibold text-white">Reenviar o acesso deste escritório</button></> : <><p>Esta conta já existe e tem acesso a <strong>{conta.empresas}</strong> empresa(s). Para cadastrar este e-mail como escritório, apague a conta antiga primeiro.</p><button type="button" onClick={() => void excluirConta(conta)} className="mt-2 rounded bg-red-700 px-3 py-1.5 font-semibold text-white">Excluir esta conta e liberar o e-mail</button></>}</div>}

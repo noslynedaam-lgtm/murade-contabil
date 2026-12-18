@@ -778,6 +778,26 @@ export async function reenviarAcessoEscritorioContabil(req: Request, res: Respon
   } catch (error) { console.error('Falha ao reenviar acesso do escritório Contábil:', error); res.status(503).json({ sucesso: false, motivo: 'Não foi possível reenviar o acesso agora.' }); }
 }
 
+/** (17/12/2026, dono) Link de nova senha para QUALQUER usuário (administrador de escritório ou alguém da equipe), gerado pelo dono do
+ *  sistema. O próprio usuário abre o link e cria a senha dele: o dono nunca fica sabendo a senha. Vale 24 h, uma vez. */
+export async function novaSenhaPeloDonoContabil(req: Request, res: Response): Promise<void> {
+  const sess = (req as Request & { sessaoContabil?: SessaoContabil }).sessaoContabil; const login = String(req.params.login || '').trim().toLowerCase();
+  if (!sess?.donoSistema) { res.status(403).json({ sucesso: false, motivo: 'Somente o dono do sistema gera este link.' }); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login) || login.length > 120) { res.status(400).json({ sucesso: false, motivo: 'Digite o e-mail (usuário) da pessoa.' }); return; }
+  try {
+    const conta = await obterBanco().query('SELECT id, disabled FROM contabil_auth_users WHERE login=$1 AND id<>$2', [login, sess.userId]);
+    if (!conta.rowCount) { res.status(404).json({ sucesso: false, motivo: 'Não existe usuário com este e-mail no Murad Contábil. Confira o e-mail ou gere um convite.' }); return; }
+    if (conta.rows[0].disabled) { res.status(409).json({ sucesso: false, motivo: 'Este usuário está bloqueado. Libere antes de gerar o link.' }); return; }
+    const base = process.env.PUBLIC_APP_URL?.trim() || process.env.RENDER_EXTERNAL_URL?.trim() || `${req.protocol}://${req.get('host')}`;
+    await obterBanco().query(`CREATE TABLE IF NOT EXISTS contabil_auth_senha_resets (token_hash char(64) PRIMARY KEY, user_id uuid NOT NULL, expires_at timestamptz NOT NULL, created_at timestamptz NOT NULL DEFAULT now())`);
+    const token = crypto.randomBytes(32).toString('base64url');
+    await obterBanco().query('DELETE FROM contabil_auth_senha_resets WHERE user_id=$1', [conta.rows[0].id]);
+    await obterBanco().query(`INSERT INTO contabil_auth_senha_resets(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '24 hours')`, [hashTokenContabil(token), conta.rows[0].id]);
+    const u = new URL('/', base); u.hash = new URLSearchParams({ convite: token, login }).toString();
+    res.setHeader('Cache-Control', 'no-store'); res.status(201).json({ sucesso: true, conviteUrl: u.toString(), login, expiraEmHoras: 24, tipo: 'nova_senha' });
+  } catch (error) { console.error('Falha ao gerar link de nova senha (dono):', error); res.status(503).json({ sucesso: false, motivo: 'Não foi possível gerar o link agora.' }); }
+}
+
 export async function listarEscritoriosContabil(req: Request, res: Response): Promise<void> {
   const sessao = (req as Request & { sessaoContabil?: SessaoContabil }).sessaoContabil;
   if (!sessao?.donoSistema) { res.status(403).json({ sucesso: false, motivo: 'Somente o dono do sistema consulta os escritórios.' }); return; }
