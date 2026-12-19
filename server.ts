@@ -36,6 +36,7 @@ import { registrarRotasLucroReal } from "./src/server/lucroRealRotas";
 import { rodarRoboLucroReal, listarApuracoesReal, listarPagamentosReal } from "./src/server/lucroRealApuracao";
 import { registrarRotasDarfSerproLucroReal, pedirDarfAoFiscal, conferirDarfsSerpro } from "./src/server/darfSerproLucroReal";
 import { acessoEmpresa } from "./src/server/escrituracaoRotas";
+import { registrarRotasGestao } from "./src/server/gestaoFinanceiro";
 import { periodoBloqueado } from "./src/server/centralLucroReal";
 import { ErroValidacaoApuracaoFiscal, apuracoesStoreConfigurado, gravarApuracoesFiscais, lerApuracoesFiscais, verificarEstadoStoreApuracoes } from "./src/server/apuracoesFiscaisStore";
 import { dpStoreConfigurado, ErroConflitoResumoDP, ErroValidacaoResumoDP, gravarResumoDP, lerResumosDP, verificarEstadoStoreDP } from "./src/server/dadosDpStore";
@@ -1642,6 +1643,14 @@ const reconciliacaoRascunhosStatus: {
   // Escrituração avançada: várias partidas, histórico e lançamento padrão, encerramento, Livro Caixa e conciliação bancária.
   // Extrato importado: na hora, confere os movimentos com as guias do aplicativo do cliente no Fiscal (baixa pelo extrato; ver baixaGuiasFiscal.ts).
   registrarRotasEscrituracao(app, { exigirOrigemNavegador, exigirSessaoContabil, consultar: (sql, params) => consultaBancoContabil(sql, params), aoImportarExtrato: (cnpj) => { setTimeout(() => void enviarExtratoParaBaixa((sql, params) => consultaBancoContabil(sql, params), { cnpjs: [cnpj] }).catch((e) => console.error("Falha na baixa das guias pelo extrato:", e?.message || e)), 1_000).unref(); } });
+  // Murad Gestão → Contábil: financeiro do cliente entra no extrato da conciliação (ver src/server/gestaoFinanceiro.ts).
+  registrarRotasGestao(app, {
+    exigirOrigemNavegador, exigirSessaoContabil, consultar: (sql, params) => consultaBancoContabil(sql, params),
+    autorizado: (cnpj) => verificarCnpjAutorizadoContabil(cnpj),
+    analiticas: async (cnpj) => { const p: any = await lerWorkspaceInternoContabil(cnpj); return p ? new Set((Array.isArray(p.contas) ? p.contas : []).filter((c: any) => c?.tipo === "analitica").map((c: any) => String(c.codigo))) : null; },
+    acesso: (req, res, escrever) => { const a = acessoEmpresa(req, res, escrever); return a ? { cnpj: a.cnpj, login: a.sessao.login } : null; },
+    aoGravar: (cnpj) => { setTimeout(() => void enviarExtratoParaBaixa((sql, params) => consultaBancoContabil(sql, params), { cnpjs: [cnpj] }).catch((e) => console.error("Falha na baixa das guias pelo extrato:", e?.message || e)), 1_000).unref(); },
+  });
   // Ler foto ou PDF de documento (recibo, boleto pago, nota de despesa, comprovante) → pré-lançamento para conferir (Lançamentos › Ler documento).
   // A IA só transcreve (modelo completo, temperatura 0); o servidor confere e o que não der para confiar fica em branco.
   const lerDocumentoComGemini = (): LerComIA | null => {
