@@ -11,6 +11,7 @@ import { moedaContabil } from "../utils/livrosContabeis";
 import { useExclusaoDuasEtapas } from "./ConfirmaExclusaoDuasEtapas";
 import { useRevisor } from "./RevisorPainel";
 import { revisarConciliacaoLancar } from "../utils/revisorContabil";
+import { ContasGestaoPainel } from "./ContasGestaoPainel";
 
 type Rota = RotaEscrituracao;
 type ConferenciaPdf = { saldoInicialCentavos: number | null; saldoFinalCentavos: number | null; entradasCentavos: number; saidasCentavos: number; calculadoCentavos: number | null; bate: boolean; saldosConferidos: number; saldoInicialCalculado?: boolean };
@@ -196,6 +197,8 @@ export const ConciliacaoBancariaPainel: React.FC<{ contas: ContaPlano[]; lancame
         </div>}
         {resumo.length > 0 && <ul className="mt-2 flex flex-wrap gap-2">{resumo.map((r) => <li key={r.contaBanco} className="rounded border px-2 py-1"><strong>{nome(r.contaBanco)}</strong>: {r.pendentes} pendente(s) ({r.comSugestao} com sugestão), {r.conciliados} conciliado(s), {r.lancados} lançado(s)</li>)}</ul>}
       </section>
+
+      <ContasGestaoPainel analiticas={analiticas} podeGravar={podeGravar} onRota={onRota} aoLigar={() => void carregar()} />
 
       {banco && <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
         <h3 className="mb-2 text-sm font-bold text-slate-900">Movimentos sem conciliação ({pendentes.length}) — {periodo.split("-").reverse().join("/")}</h3>
