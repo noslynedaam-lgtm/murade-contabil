@@ -19,6 +19,13 @@ export const ContasGestaoPainel: React.FC<{ analiticas: ContaPlano[]; podeGravar
     if (!r.ok) setMsg({ ok: false, texto: String(r.corpo?.motivo || "Não foi possível ler as contas do Murad Gestão agora.") });
   }, []);
   useEffect(() => { void carregar(); }, [carregar]);
+  if (contas && !contas.length && msg && !msg.ok) return ( // a leitura falhou: o quadro diz o motivo em vez de sumir
+    <section data-campo="contas-gestao" className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+      <h3 className="mb-1 text-sm font-bold text-slate-900">Contas do Murad Gestão</h3>
+      <p className="mb-2 text-rose-800" role="alert">{msg.texto}</p>
+      <button type="button" onClick={() => { setMsg(null); setContas(null); void carregar(); }} className="min-h-10 rounded border border-slate-300 px-3 py-1.5 font-bold">Tentar de novo</button>
+    </section>
+  );
   if (!contas || !contas.length) return null; // empresa que não usa o Murad Gestão: nada aparece
   const nome = (codigo: string | null) => { const c = analiticas.find((a) => a.codigo === codigo); return c ? `${c.codigo} — ${c.nome}` : String(codigo || ""); };
   const ligar = async (g: ContaGestao) => {

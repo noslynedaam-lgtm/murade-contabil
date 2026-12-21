@@ -49,3 +49,23 @@ test('Contas do Murad Gestão: empresa sem Gestão não mostra nada', async () =
   assert.equal(container.innerHTML, '');
   cleanup();
 });
+
+test('Contas do Murad Gestão: leitura que falha mostra o motivo e tenta de novo; ligar sem resposta não fica calado', async () => {
+  const React = await import('react');
+  const { render, screen, fireEvent, cleanup } = await import('@testing-library/react');
+  const { ContasGestaoPainel } = await import('../../src/components/ContasGestaoPainel');
+  let falhar = true;
+  const onRota = async (metodo: string) => {
+    if (metodo === 'POST') return { ok: false, corpo: { motivo: 'Sem resposta do servidor.' } };
+    return falhar ? { ok: false, corpo: { motivo: 'Banco fora do ar.' } } : { ok: true, corpo: { contas: [{ contaGestao: '7', nome: 'Caixa da loja', contaBanco: null, ligadaPor: null, ligadaEm: null, recebidoEm: '2026-12-19T11:00:00Z', esperando: 1 }] } };
+  };
+  render(React.createElement(ContasGestaoPainel, { analiticas, podeGravar: true, onRota: onRota as any }));
+  await screen.findByText('Banco fora do ar.');
+  falhar = false;
+  fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+  await screen.findByText('Caixa da loja');
+  fireEvent.change(screen.getByLabelText('Conta do plano para Caixa da loja'), { target: { value: '1.1.1.02' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Ligar' }));
+  await screen.findByText('Sem resposta do servidor.');
+  cleanup();
+});
