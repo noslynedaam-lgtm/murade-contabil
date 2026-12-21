@@ -1,6 +1,7 @@
 // Ferramentas da Agente IA do Murade Contábil. Cada ferramenta chama uma rota que já existe, com a
 // sessão do próprio usuário, então escopo por empresa, perfil "somente leitura" e as travas de
 // conferência/fechamento continuam valendo. A Agente nunca grava lançamento definitivo por conta própria.
+import { textoDaLeiParaAgente, trechosDaLegislacao } from './legislacaoGuardada';
 import { contarEmpresas, textoContagemEmpresas } from '../utils/contagemEmpresas';
 import { FERRAMENTAS_CONFERE, INSTRUCAO_CONFERE } from './agenteConfere';
 import { FERRAMENTAS_CADASTRO_EMPRESA_CONTABIL, INSTRUCAO_CADASTRO_EMPRESA } from './agenteCadastroEmpresaContabil';
@@ -253,6 +254,7 @@ const FERRAMENTAS: Ferramenta[] = [
     async executar(ctx, args) {
       const pergunta = typeof args.pergunta === 'string' ? args.pergunta.trim().slice(0, 3900) : '';
       if (!pergunta) return { erro: 'Informe a pergunta.' };
+      const lei = trechosDaLegislacao(pergunta).then(textoDaLeiParaAgente); // 57 i2 do plano do Gestão: texto oficial guardado, junto da resposta
       // 1) Consultor Murade (quando configurado e no ar); 2) senão, a consulta de sempre.
       // O Consultor é parte do adicional pago por escritório: só com a liberação (senão, a consulta de sempre).
       const lib = consultorConfigurado(opcoesConsultorParaTeste.atual) ? await liberacaoDoConsultor(ctx) : { liberado: false, escritorio: null };
@@ -270,7 +272,7 @@ const FERRAMENTAS: Ferramenta[] = [
         }
         const c = await perguntarAoConsultor({ pergunta, contextoEmpresa, ferramentasDisponiveis: ctx.kit.ferramentas.map((f) => ({ nome: f.declaracao.name, descricao: f.declaracao.description })), usuario: ctx.login, escritorio: lib.escritorio || undefined }, opcoesConsultorParaTeste.atual);
         if (c) return {
-          fonte: 'Consultor Murad', resposta: c.resposta, fontesOficiais: c.fontes, linksOficiais: linksParaAgente(pergunta), confianca: c.confianca, encaminharContador: c.encaminharContador || undefined, motivoEncaminhamento: c.motivoEncaminhamento,
+          fonte: 'Consultor Murad', resposta: c.resposta, fontesOficiais: c.fontes, linksOficiais: linksParaAgente(pergunta), confianca: c.confianca, ...(await lei), encaminharContador: c.encaminharContador || undefined, motivoEncaminhamento: c.motivoEncaminhamento,
           avisoResponsabilidade: c.avisoResponsabilidade, acoesSugeridas: c.acoesSugeridas.length ? c.acoesSugeridas : undefined, divergencia: c.divergencia, recusado: c.recusado,
           instrucao: [
             'Responda com a orientação, cite as fontes oficiais (título) e diga o aviso de responsabilidade em uma frase.',
@@ -282,7 +284,7 @@ const FERRAMENTAS: Ferramenta[] = [
       }
       const r = await ctx.chamarApi('POST', '/api/ai/chat', { message: pergunta, module: 'contabil' });
       if (r.status < 200 || r.status >= 300 || typeof r.corpo?.reply !== 'string') return erroApi(r);
-      return { resposta: r.corpo.reply, fontesOficiais: r.corpo.sources || [], linksOficiais: linksParaAgente(pergunta) };
+      return { resposta: r.corpo.reply, fontesOficiais: r.corpo.sources || [], linksOficiais: linksParaAgente(pergunta), ...(await lei) };
     },
   },
   {
