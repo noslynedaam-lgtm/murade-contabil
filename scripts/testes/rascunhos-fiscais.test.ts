@@ -107,3 +107,22 @@ test("IRPJ e DIFAL geram referências e contas independentes mesmo na mesma comp
   assert.equal(r.length, 2);
   assert.notEqual(r[0].referenciaOrigem, r[1].referenciaOrigem);
 });
+
+import { diagnosticarNotaFiscal, valorCobradoNaNota } from "../../src/server/prepararRascunhosContabeis";
+import { notasDeSaidaPorMes } from "../../src/server/centralLucroReal";
+const xmlNota = (fin: string, tot = "") => `<nfeProc><NFe><infNFe><ide><finNFe>${fin}</finNFe></ide><total><ICMSTot><vNF>1000.00</vNF></ICMSTot>${tot ? `<vNFTot>${tot}</vNFTot>` : ""}</total></infNFe></NFe></nfeProc>`;
+test("nota de crédito e de débito (NT 2025.002, B25: 5 e 6) nunca vira compra nem venda sozinha", () => {
+  for (const fin of ["5", "6"]) for (const tipo of ["Entrada", "Saída"]) {
+    const d = nota({ tipo, cfop: tipo === "Entrada" ? "1102" : "5102", xmlOriginal: xmlNota(fin) });
+    assert.equal(diagnosticarNotaFiscal(cnpj, d, contas, mapeamentos, agora, true).motivo, "credito_ou_debito");
+    if (tipo === "Saída") assert.equal(notasDeSaidaPorMes([{ competencia: "2027-01", tipo, documento: d }]).size, 0);
+  }
+  assert.ok(diagnosticarNotaFiscal(cnpj, nota({ xmlOriginal: xmlNota("1") }), contas, mapeamentos, agora, true).rascunho);
+});
+test("de 2027 em diante a compra vale o que se paga (vNFTot, com IBS e CBS por fora); em 2026 vale o vNF; fora do Simples, separa à mão", () => {
+  const de2027 = nota({ dataEmissao: "16/01/2027", valorTotal: 1000, xmlOriginal: xmlNota("1", "1009.00") });
+  assert.equal(gerarRascunhosFiscal(cnpj, [de2027], contas, mapeamentos, agora, true)[0].valor, 1009);
+  assert.equal(diagnosticarNotaFiscal(cnpj, de2027, contas, mapeamentos, agora, false).motivo, "ibs_cbs_a_separar");
+  assert.equal(valorCobradoNaNota({ ...de2027, dataEmissao: "16/12/2026" }), 1000);
+  assert.equal(valorCobradoNaNota({ ...de2027, xmlOriginal: xmlNota("1", "1000.00") }), 1000);
+});

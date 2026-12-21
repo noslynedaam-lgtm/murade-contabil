@@ -109,7 +109,7 @@ export function rotuloDocumento(documento: Registro, referencia: string): string
 /** Por que uma nota do Fiscal não virou pré-lançamento (null = virou). Textos curtos para a pendência do contador. */
 export type MotivoSemRascunho =
   | "outra_empresa" | "nao_confirmada" | "cancelada" | "tipo" | "sem_data_ou_valor" | "sem_dados_tributarios" | "imposto_fora_do_simples"
-  | "sem_mapeamento" | "entrada_nao_compra" | "servico_tomado" | "sem_conta_servicos";
+  | "sem_mapeamento" | "credito_ou_debito" | "ibs_cbs_a_separar" | "entrada_nao_compra" | "servico_tomado" | "sem_conta_servicos";
 export const TEXTO_MOTIVO: Record<MotivoSemRascunho, string> = {
   outra_empresa: "a nota é de outro CNPJ",
   nao_confirmada: "a situação da nota não foi confirmada na SEFAZ (pode ter sido rejeitada ou cancelada)",
@@ -119,10 +119,30 @@ export const TEXTO_MOTIVO: Record<MotivoSemRascunho, string> = {
   sem_dados_tributarios: "o Fiscal ainda não leu os impostos da nota",
   imposto_fora_do_simples: "a empresa não é do Simples e a nota tem imposto destacado: lance com a separação dos impostos",
   sem_mapeamento: "falta mapear as contas de notas da empresa (Revisão das origens)",
+  credito_ou_debito: "nota de crédito ou de débito (juros, recusa, redução de valor, perda, adiantamento): não é compra nem venda; lance conforme o caso",
+  ibs_cbs_a_separar: "a empresa não é do Simples e a nota tem IBS/CBS cobrados por fora do preço: lance com a separação dos impostos",
   entrada_nao_compra: "entrada que não é compra para estoque (devolução, remessa, uso e consumo ou sem CFOP): classifique a conta",
   servico_tomado: "nota de serviço tomado (despesa): classifique a conta",
   sem_conta_servicos: "o plano não tem conta de receita de prestação de serviços no grupo da receita de vendas",
 };
+
+/** Finalidade 5 (crédito) ou 6 (débito): NT 2025.002-RTC v1.61, campo B25. Não é compra nem venda de mercadoria. */
+export function ehNotaCreditoOuDebito(documento: Registro): boolean {
+  return typeof documento?.xmlOriginal === "string" && /<(?:\w+:)?finNFe>\s*[56]\s*</.test(documento.xmlOriginal);
+}
+
+/**
+ * Quanto se paga (ou se recebe) pela nota. A partir de 2027 o fornecedor do regime normal cobra o IBS e a CBS por fora: o vNF não os tem e o
+ * total é o vNFTot (NT 2025.002-RTC v1.61, W34 e W60; NT 2026.008). Em 2026 os dois são só informativos e vale o vNF.
+ */
+export function valorCobradoNaNota(documento: Registro): number | null {
+  const vnf = valorNumerico(documento?.valorTotal);
+  if (vnf === null || typeof documento?.xmlOriginal !== "string") return vnf;
+  const data = dataCompetencia(documento.dataEmissao || documento.emissao);
+  if (!data || data.competencia < "2027-01") return vnf;
+  const total = /<(?:\w+:)?vNFTot>\s*(\d{1,13}(?:\.\d{1,2})?)\s*</.exec(documento.xmlOriginal)?.[1];
+  return total && Number(total) > vnf ? Number(total) : vnf;
+}
 
 export type DiagnosticoNota = { referenciaDocumento: string; competencia: string | null; tipo: string; valorCentavos: number | null; rascunho: RascunhoAutomaticoContabil | null; motivo: MotivoSemRascunho | null };
 
@@ -162,7 +182,7 @@ export function notasSemValorDoCnpj(cnpj: string, documentos: Registro[]): NotaS
 export function diagnosticarNotaFiscal(cnpj: string, documento: Registro, contas: Registro[], mapeamentos: Registro[], agora: string, simplesNacional = false, regras: RegrasIntegracaoContas | null = null): DiagnosticoNota {
   const referenciaDocumento = documentoDaReferencia(documento || {});
   const periodo = dataCompetencia(documento?.dataEmissao || documento?.emissao);
-  const valor = valorNumerico(documento?.valorTotal);
+  const valor = valorCobradoNaNota(documento || {});
   const base: DiagnosticoNota = { referenciaDocumento, competencia: periodo?.competencia ?? null, tipo: String(documento?.tipo || ""), valorCentavos: valor === null ? null : Math.round((valor + Number.EPSILON) * 100), rascunho: null, motivo: null };
   const fim = (motivo: MotivoSemRascunho): DiagnosticoNota => ({ ...base, motivo });
   if (!documento || documento.cnpjEmpresa?.toUpperCase().replace(/[^A-Z0-9]/g, "") !== cnpj) return fim("outra_empresa");
@@ -171,8 +191,10 @@ export function diagnosticarNotaFiscal(cnpj: string, documento: Registro, contas
   if (!fiscalAutorizado(documento)) return fim("nao_confirmada");
   if (!referenciaDocumento || referenciaDocumento.length > 128 || !periodo || valor === null || valor <= 0) return fim("sem_data_ou_valor");
   if (documento.dadosTributariosDisponiveis !== true) return fim("sem_dados_tributarios");
+  if (ehNotaCreditoOuDebito(documento)) return fim("credito_ou_debito");
   const tributarios = ["valorIcms", "valorIpi", "valorPis", "valorCofins", "valorIss"];
   if (!simplesNacional && tributarios.some((campo) => valorNumerico(documento[campo]) !== 0)) return fim("imposto_fora_do_simples");
+  if (!simplesNacional && valor !== valorNumerico(documento.valorTotal)) return fim("ibs_cbs_a_separar");
   const nfse = ehNfseDocumento(documento);
   if (documento.tipo === "Entrada" && nfse) return fim("servico_tomado");
   if (documento.tipo === "Entrada" && !entradaEhCompraParaEstoque(documento.cfop)) return fim("entrada_nao_compra");

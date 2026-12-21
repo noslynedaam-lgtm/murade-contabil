@@ -11,7 +11,7 @@
 // recoloca na fila do DP a folha que não chegou, prepara os pré-lançamentos que faltaram e completa o plano provisório só acrescentando.
 // Nada aqui aprova, lança em definitivo, estorna nem apaga lançamento.
 import { historicoRegimeGuardado, simplesNaCompetencia, type PeriodoRegime } from "./dadosBackupDoFiscalContabil";
-import { diagnosticarNotaFiscal, notaSemValor, notasSemLancamentoEmDobro, referenciaDaNotaFiscal, regimeSimplesNacional, TEXTO_MOTIVO, type MotivoSemRascunho } from "./prepararRascunhosContabeis";
+import { valorCobradoNaNota, diagnosticarNotaFiscal, notaSemValor, notasSemLancamentoEmDobro, referenciaDaNotaFiscal, regimeSimplesNacional, TEXTO_MOTIVO, type MotivoSemRascunho } from "./prepararRascunhosContabeis";
 import { ITENS_FOLHA_DP } from "../utils/origensContabeis";
 
 type Registro = Record<string, any>;
@@ -112,8 +112,9 @@ export function tabelaNotas(cnpj: string, documentos: Registro[], workspace: Reg
       continue;
     }
     soma(l.copia, valor);
-    if (lc || p?.status === "contabilizado") { soma(l.lancadas, valor); if (centavos((lc ?? p)?.valor) !== valor) l.valorDiferente += 1; continue; }
-    if (p) { soma(l.aConferir, valor); if (centavos(p.valor) !== valor) l.valorDiferente += 1; continue; }
+    const cobrado = centavos(valorCobradoNaNota(d) ?? d.valorTotal); // de 2027 em diante, com o IBS/CBS por fora
+    if (lc || p?.status === "contabilizado") { soma(l.lancadas, valor); if (centavos((lc ?? p)?.valor) !== cobrado) l.valorDiferente += 1; continue; }
+    if (p) { soma(l.aConferir, valor); if (centavos(p.valor) !== cobrado) l.valorDiferente += 1; continue; }
     let motivo: string | null;
     if (!naoMigradas.has(d)) motivo = "migrada";
     else {

@@ -281,6 +281,7 @@ export function notasDeSaidaPorMes(docs: Array<{ competencia: string; tipo: stri
     if (x.tipo !== "Saída") continue;
     const n = x.documento || {};
     if (/cancelad|denegad|substitu/i.test(String(n.statusSefaz || n.situacao || ""))) continue;
+    if (typeof n.xmlOriginal === "string" && /<(?:\w+:)?finNFe>\s*[56]\s*</.test(n.xmlOriginal)) continue; // nota de crédito ou débito não é venda
     const a = out.get(x.competencia) ?? { valorCentavos: 0, notas: 0, semValor: 0 };
     const tot = Number(n.valorTotal);
     if (!Number.isFinite(tot)) { a.semValor += 1; out.set(x.competencia, a); continue; }

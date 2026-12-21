@@ -18,6 +18,7 @@ const mes = (c: string) => c.replace(/(\d{4})-(\d{2})/, "$2/$1");
 const dataBR = (d: string) => d.replace(/(\d{4})-(\d{2})-(\d{2})/, "$3/$2/$1");
 const MOTIVOS: Record<string, string> = {
   nao_confirmada: "sem confirmação na SEFAZ", antes_do_periodo: "anterior a 09/2026 sem confirmação", sem_dados_tributarios: "Fiscal ainda sem o XML completo",
+  credito_ou_debito: "nota de crédito ou débito para classificar", ibs_cbs_a_separar: "IBS/CBS a separar",
   entrada_nao_compra: "entrada para classificar (devolução, remessa, uso)", servico_tomado: "serviço tomado para classificar", sem_mapeamento: "falta mapear a conta",
   sem_conta_servicos: "falta conta de receita de serviços", imposto_fora_do_simples: "imposto destacado fora do Simples", sem_data_ou_valor: "sem data ou valor",
   migrada: "já lançada pela migração", cancelada: "cancelada", tipo: "tipo desconhecido", outra_empresa: "outro CNPJ",
