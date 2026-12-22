@@ -51,6 +51,7 @@ export interface DadosReceitaCadastro {
   cnpj: string; razao_social: string; nome_fantasia: string; cnae_fiscal: string; cnae_fiscal_descricao: string; uf: string; municipio: string;
   bairro: string; descricao_tipo_de_logradouro: string; logradouro: string; numero: string; cep: string; descricao_situacao_cadastral: string;
   data_inicio_atividade: string; ddd_telefone_1: string; email: string; opcao_pelo_mei: boolean; opcao_pelo_simples: boolean; fonte: string;
+  /** da consulta pública dos cadastros estaduais (inscricoesEmpresa.ts), quando há uma só ativa na UF */ inscricao_estadual?: string;
 }
 
 export interface FichaEmpresa {
@@ -256,6 +257,11 @@ export function montarFicha(lidos: DadosLidos | null, receita: DadosReceitaCadas
   if (r) {
     daReceita('razaoSocial', r.razao_social);
     daReceita('nomeFantasia', r.nome_fantasia);
+    if (r.inscricao_estadual) {
+      const doDoc = campos.inscricaoEstadual.valor;
+      if (!doDoc) daReceita('inscricaoEstadual', r.inscricao_estadual);
+      else if (so(doDoc).replace(/^0+/, '') !== so(r.inscricao_estadual).replace(/^0+/, '')) campos.inscricaoEstadual = { ...campos.inscricaoEstadual, conferir: true, motivo: `No documento está "${doDoc}"; na consulta pública a ativa é "${r.inscricao_estadual}". Ficou a do documento: confira.` };
+    }
     const cnaeR = formatarCnae(r.cnae_fiscal);
     if (cnaeR) { daReceita('cnae', cnaeR); daReceita('cnaeDescricao', r.cnae_fiscal_descricao, false); }
     const tipo = String(r.descricao_tipo_de_logradouro || '').trim();

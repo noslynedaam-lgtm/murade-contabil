@@ -4,6 +4,7 @@ import { useEstadoIntegracoes, NOME_FISCAL, NOME_DP } from "../PainelIntegracoes
 import { textoOrigem } from "../../utils/integracaoTexto";
 import { EmpresaDados } from "../../types";
 import { CadastroPorDocumento, AvisosSincroniaCadastro, conferirEmpresaJaCadastrada } from "../CadastroPorDocumento";
+import { buscarInscricoes, recadoInscricoes, soSeVazio } from "../../services/inscricoesEmpresa";
 import type { FichaEmpresa } from "../../server/cadastroPorDocumento";
 import { CAMPOS_MAIS_DADOS, maisDadosDe, maisDadosParaSalvar } from "../../utils/maisDadosEmpresa";
 import {
@@ -587,6 +588,7 @@ export const EmpresaTab: React.FC<EmpresaTabProps> = ({
     showToast("🔄 Consultando base oficial da Receita Federal...");
 
     try {
+      const pedidoInscricoes = buscarInscricoes(rawCnpj);
       let dados: any = null;
       try {
         const resp = await fetch(`/api/receita/cnpj/${rawCnpj}`);
@@ -634,10 +636,12 @@ export const EmpresaTab: React.FC<EmpresaTabProps> = ({
         }
       }
 
+      const inscricoes = await pedidoInscricoes;
       // O formulário mudou de empresa enquanto a Receita respondia: não preenche nada com a resposta antiga.
       if (cnpjDoFormularioRef.current.toUpperCase().replace(/[^A-Z0-9]/g, "") !== rawCnpj) return;
       if (dados && dados.razaoSocial) {
         setCnpj(dados.cnpj || cnpj);
+        if (inscricoes) { setIe(soSeVazio(inscricoes.estadual)); setIm(soSeVazio(inscricoes.municipal)); }
         setRazaoSocial(dados.razaoSocial);
         setNomeFantasia(dados.nomeFantasia || dados.razaoSocial);
         setSituacaoCadastral(dados.situacao || "ATIVA");
@@ -661,7 +665,7 @@ export const EmpresaTab: React.FC<EmpresaTabProps> = ({
         if (dados.qsa) setQsaList(dados.qsa);
         setFonteDados(dados.fonte || "Receita Federal do Brasil");
 
-        showToast(`✅ DADOS OFICIAIS LOCALIZADOS!\n"${dados.razaoSocial}" importada da Receita Federal.`);
+        showToast(`✅ DADOS OFICIAIS LOCALIZADOS!\n"${dados.razaoSocial}" importada da Receita Federal. ${recadoInscricoes(inscricoes, ie, im)}`);
       } else {
         showToast("⚠️ CNPJ não localizado na base pública. Você pode preencher os campos manualmente.");
       }

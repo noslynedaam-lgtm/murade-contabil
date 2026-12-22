@@ -29,6 +29,7 @@ import { consultarOutrosSistemas, resultadoJaCadastrada, respostaExiste, aplicar
 import { contabilParaComum } from "./src/server/sincroniaCadastroContabil";
 import { lerAnexoDoPedidoAgente } from "./src/server/agenteCadastroEmpresa";
 import { consultarCnpjPublico } from "./src/server/consultaCnpjPublica";
+import { comInscricaoEstadual, consultarEstadual, montarInscricoes } from "./src/server/inscricoesEmpresa";
 import { receberCadastroNoContabil, criarEnvioContabilParaFiscal, rodarEnvioCadastroContabil, enfileirarCadastroContabil, cadastroMudou, conferirCadastroContabilFiscal, soVaziosContabil, PREFIXO_CONTABIL } from "./src/server/sincroniaCadastroContabil";
 import { listarDivergencias, dispensarDivergencia, marcarEmpresaNova, usarMarcaDeEmpresaNova } from "./src/server/sincroniaCadastroEmpresas";
 import { ErroValidacaoDocumentoFiscal, fiscalStoreConfigurado, gravarDocumentosFiscais, lerDocumentosFiscais, lerVersoesDocumentoFiscal, verificarEstadoStoreFiscal } from "./src/server/documentosFiscaisStore";
@@ -2281,6 +2282,14 @@ const reconciliacaoRascunhosStatus: {
     const outros = await consultarOutrosSistemas("contabil", cnpj, dono);
     return resultadoJaCadastrada("contabil", { existe: Boolean(local), nome: local?.razaoSocial }, outros);
   };
+  // Inscrição estadual (consulta pública gratuita) e municipal (só se o Fiscal ou o DP do mesmo escritório já tiver).
+  app.get("/api/empresas/inscricoes", exigirSessaoContabil, async (req, res) => {
+    res.setHeader("Cache-Control", "private, no-store");
+    const cnpj = normalizarCnpjAcesso(req.query?.cnpj);
+    if (!cnpjContabilValido(cnpj)) return res.status(400).json({ sucesso: false, motivo: "CNPJ inválido." });
+    const [estadual, ja] = await Promise.all([consultarEstadual(cnpj), jaCadastradaContabil(req, cnpj).catch(() => null)]);
+    return res.json({ sucesso: true, ...montarInscricoes(estadual, (ja?.outros || []).map((o) => o.dados)) });
+  });
   app.get("/api/empresas/ja-cadastrada", exigirSessaoContabil, async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     const cnpj = normalizarCnpjAcesso(req.query?.cnpj);
@@ -2316,7 +2325,7 @@ const reconciliacaoRascunhosStatus: {
     if (req.body?.arquivo) { recentes.push(agora); usoLeituraCadastro.set(s.userId, recentes); }
     const ler = lerDocumentoComGemini();
     const r = await prepararFicha({
-      consultarReceita: async (c) => { const x = await consultarCnpjPublico(c); return { ok: x.ok, dados: x.dados, mensagem: x.mensagem }; },
+      consultarReceita: comInscricaoEstadual(async (c: string) => { const x = await consultarCnpjPublico(c); return { ok: x.ok, dados: x.dados, mensagem: x.mensagem }; }),
       lerComIA: ler ? (arquivo, instrucao) => ler(instrucao, arquivo) : undefined,
     }, { arquivo: req.body?.arquivo, cnpj: req.body?.cnpj, lidos: req.body?.lidos, lado: req.body?.lado, mei: req.body?.mei });
     console.log("Leitura de cadastro de empresa:", JSON.stringify({ arquivo: Boolean(req.body?.arquivo), ok: r.ok, ...(r.ok && "ficha" in r ? { conferir: r.ficha.paraConferir, receita: r.ficha.receita.conferida } : {}) }));
