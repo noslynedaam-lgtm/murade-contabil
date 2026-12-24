@@ -77,7 +77,7 @@ export async function sincronizarPasta(api: string, sistema: string): Promise<st
     const arq = await fetch(`${api}/${e.id}/arquivo`, { credentials: 'include', cache: 'no-store' });
     if (!arq.ok) continue;
     const dados = await arq.blob();
-    const nome = String(e.nomeArquivo || `${e.id}.murade`).replace(/[^A-Za-z0-9._-]/g, '');
+    const nome = String(e.nomeArquivo || `${e.id}.rumvex`).replace(/[^A-Za-z0-9._-]/g, '');
     const f = await h.getFileHandle(nome, { create: true });
     const w = await f.createWritable();
     await w.write(dados); await w.close();

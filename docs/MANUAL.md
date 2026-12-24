@@ -83,7 +83,7 @@ Menu da esquerda (arquivo `src/components/Sidebar.tsx`), na ordem padrão. Cada 
 | **Tarefas da equipe** | Pedidos que a administradora faz à equipe. |
 | **Backups** | Backup mensal cifrado do escritório: ver, **Gerar agora** e **Baixar**. |
 | **Meu jeito** | Preferências pessoais aprendidas pela Agente (ordem do menu etc.). |
-| **IA Murad Premium** | Tela da IA (voz). |
+| **IA Premium** | Tela da IA (voz). |
 
 Barra escura no topo (arquivo `src/components/ContabilAccessGate.tsx`):
 
@@ -164,7 +164,7 @@ Ordem do fluxo: **Fiscal → DP → Contábil** e **Fiscal → Contábil**. Quem
 ## 6. Como saber se o sistema está no ar
 
 **Jeito mais simples:** abra no navegador `https://murade-contabil.onrender.com/api/health`.
-Se aparecer um texto com `"status":"ok"` e `"system":"Murad Contábil"`, o servidor está no ar. Essa página não mostra dados de clientes.
+Se aparecer um texto com `"status":"ok"` e `"system":"Rumvex Contábil"`, o servidor está no ar. Essa página não mostra dados de clientes.
 
 **No Render:**
 

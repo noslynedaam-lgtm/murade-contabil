@@ -1,5 +1,6 @@
 // "Murad, confere a empresa X" (Contábil): roda os conferidores do cadastro (src/data/conferenciaCadastroBasico.ts) e responde em 1 a 3
 // frases. Só lê. Os erros daqui são de orientação (sem fonte do valor certo, a Murad não preenche): ela aponta e leva até a tela.
+import { NOME_ASSISTENTE } from '../utils/marca';
 import { cnpjDe, erroApi, ok, type ContextoAgente, type Ferramenta } from './agenteMotor';
 import { conferirCadastro, resumoDaConferenciaCadastro } from '../data/conferenciaCadastroBasico';
 import { planoDeCorrecaoContabil } from './pilotoContabil';
@@ -21,7 +22,7 @@ const FERRAMENTA_CONFERIR: Ferramenta = {
   tipo: 'leitura',
   declaracao: {
     name: 'conferir_cadastro_empresa',
-    description: 'Confere AGORA o cadastro da empresa ("Murad, confere a empresa X", "isso está errado"): dígitos do CNPJ, razão social, CNAE de 7 dígitos, CEP e UF. Só lê. Responda com a frase `resumo`. Para levar até o cadastro use mostrar_na_tela (tela empresa). Nunca preencha valor sem fonte.',
+    description: `Confere AGORA o cadastro da empresa ("${NOME_ASSISTENTE}, confere a empresa X", "isso está errado"): dígitos do CNPJ, razão social, CNAE de 7 dígitos, CEP e UF. Só lê. Responda com a frase \`resumo\`. Para levar até o cadastro use mostrar_na_tela (tela empresa). Nunca preencha valor sem fonte.`,
     parameters: { type: 'OBJECT', properties: { cnpj: { type: 'STRING', description: 'CNPJ da empresa.' }, nome: { type: 'STRING', description: 'Nome da empresa, se a pessoa disse o nome.' } } },
   },
   async executar(ctx, args) {
@@ -52,4 +53,4 @@ const FERRAMENTA_CORRIGIR: Ferramenta = {
 };
 export const FERRAMENTAS_CONFERE: Ferramenta[] = [FERRAMENTA_CONFERIR, FERRAMENTA_CORRIGIR];
 export const INSTRUCAO_CONFERE = `
-CONFERIR ("Murad, confere a empresa X", "isso está errado"): use conferir_cadastro_empresa e responda com a frase pronta. Com "sim/corrige/faz certo" use corrigir_cadastro_empresa: o piloto preenche à vista e para no Salvar com o cartão de OK. Erro sem fonte do valor certo você só aponta e leva até a tela; nunca invente valor.`;
+CONFERIR ("${NOME_ASSISTENTE}, confere a empresa X", "isso está errado"): use conferir_cadastro_empresa e responda com a frase pronta. Com "sim/corrige/faz certo" use corrigir_cadastro_empresa: o piloto preenche à vista e para no Salvar com o cartão de OK. Erro sem fonte do valor certo você só aponta e leva até a tela; nunca invente valor.`;

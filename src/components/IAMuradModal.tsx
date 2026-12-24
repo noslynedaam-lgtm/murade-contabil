@@ -1,3 +1,4 @@
+import { NOME_ASSISTENTE, VOCATIVOS_DO_NOME } from "../utils/marca";
 import { estaJanelaEmUso } from "../utils/janelaAtiva";
 import React, { useState, useEffect, useRef, forwardRef, useImperativeHandle } from "react";
 import { useFecharNoVoltar } from "../hooks/useVoltarCelular";
@@ -46,7 +47,7 @@ const textoSemMarcas = (t: string): string => String(t || '')
   .trim();
 const limparTextoVoz = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 // Nomes com que a pessoa chama a Agente antes do comando ("Contábil, para").
-const NOMES_CHAMADA = ["murad", "murade", "muradi", "mourad", "murat", "contabil", "contabilidade", "contabi"];
+const NOMES_CHAMADA = [...VOCATIVOS_DO_NOME, "contabil", "contabilidade", "contabi"];
 
 export const IAMuradModal = forwardRef<AssistenteHandle, IAMuradModalProps>(({
   isOpen: isOpenProp,
@@ -63,7 +64,7 @@ export const IAMuradModal = forwardRef<AssistenteHandle, IAMuradModalProps>(({
     {
       id: "msg-0",
       sender: "ia",
-      text: "Olá, quem fala é a Murad, do Rumvex Contábil. O que você deseja? Sou sua inteligência tributária e contábil. Posso analisar balancetes, explicar lançamentos de partidas dobradas, orientar sobre o IBS e CBS da Reforma Tributária 2026 ou auditar suas transmissões para a Receita e SEFAZ. Como posso ajudar agora?",
+      text: `Olá, quem fala é a ${NOME_ASSISTENTE}, do Rumvex Contábil. O que você deseja? Sou sua inteligência tributária e contábil. Posso analisar balancetes, explicar lançamentos de partidas dobradas, orientar sobre o IBS e CBS da Reforma Tributária 2026 ou auditar suas transmissões para a Receita e SEFAZ. Como posso ajudar agora?`,
       timestamp: "Agora",
     },
   ]);
@@ -520,11 +521,11 @@ export const IAMuradModal = forwardRef<AssistenteHandle, IAMuradModalProps>(({
             type="button"
             onClick={() => onOpen?.()}
             className="flex h-9 items-center justify-center gap-1 rounded-full border-2 border-slate-300 bg-white/90 px-2.5 text-xs font-bold text-[#082B66] shadow-lg transition active:scale-95"
-            title="Abrir a conversa com a Murad"
-            aria-label="Abrir a conversa com a Murad"
+            title={`Abrir a conversa com a ${NOME_ASSISTENTE}`}
+            aria-label={`Abrir a conversa com a ${NOME_ASSISTENTE}`}
           >
             <span aria-hidden="true" className="text-sm leading-none">💬</span>
-            <span>Murad</span>
+            <span>{NOME_ASSISTENTE}</span>
           </button>
           <button
             type="button"
@@ -564,7 +565,7 @@ export const IAMuradModal = forwardRef<AssistenteHandle, IAMuradModalProps>(({
             </div>
             <div>
               <div className="font-extrabold text-sm flex items-center gap-1.5">
-                <span>Murad — Contábil</span>
+                <span>{NOME_ASSISTENTE} — Contábil</span>
                 <span className="text-[10px] font-semibold bg-emerald-500 text-white px-1.5 py-0.2 rounded-xs">
                   Voz Natural
                 </span>
@@ -692,7 +693,7 @@ export const IAMuradModal = forwardRef<AssistenteHandle, IAMuradModalProps>(({
             <div className="flex justify-start">
               <div className="bg-white border border-slate-200 rounded-2xl p-3 rounded-bl-none text-xs text-slate-600 flex items-center gap-2 shadow-2xs">
                 <Sparkles className="w-4 h-4 text-blue-600 animate-spin" />
-                <span>Agente Murad consultando base legal e cruzando dados...</span>
+                <span>Agente {NOME_ASSISTENTE} consultando base legal e cruzando dados...</span>
               </div>
             </div>
           )}

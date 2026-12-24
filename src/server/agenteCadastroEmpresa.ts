@@ -5,6 +5,7 @@
 //     consulta pública gratuita da Receita (nunca Serpro). Campos com dúvida ficam "(conferir)".
 //  3. O cartão de OK mostra a ficha inteira; só salva com o OK. Empresa que já existe: só preenche o que está vazio.
 //  4. Depois de salvar, a sincronia leva o cadastro aos outros dois sistemas do mesmo escritório.
+import { NOME_ASSISTENTE } from '../utils/marca';
 import { type ContextoAgente, type Ferramenta, erroApi, ok } from './agenteMotor';
 import { linhasDaFicha, cnpjValidoCadastro, normalizarCnpjCadastro, formatarCnpjCadastro, type FichaEmpresa } from './cadastroPorDocumento';
 
@@ -34,7 +35,7 @@ export function lidosDosArgumentos(args: Record<string, any>): Record<string, an
 
 export const INSTRUCAO_CADASTRO_EMPRESA = `
 
-CADASTRAR EMPRESA ("Murad, cadastra essa empresa" com foto/PDF/print do cartão CNPJ, inscrição estadual/municipal, contrato social, CCMEI ou XML de nota; ou "cadastra o CNPJ 12.345.678/0001-90 como MEI"): use cadastrar_empresa. Leia o documento anexado e passe SÓ o que está escrito nele (nunca invente nem complete de cabeça); o que estiver borrado ou cortado vai em "duvidas". Nota fiscal com emitente e destinatário: pergunte qual dos dois cadastrar antes de chamar. Sem CNPJ no pedido nem no anexo, peça o CNPJ ou a foto. O sistema confere na Receita (consulta pública gratuita, nunca Serpro), mostra a ficha com os campos "(conferir)" e só salva com o OK do cartão; empresa que já existe só tem os campos vazios completados. Diga em uma frase quantos campos ficaram para conferir.`;
+CADASTRAR EMPRESA ("${NOME_ASSISTENTE}, cadastra essa empresa" com foto/PDF/print do cartão CNPJ, inscrição estadual/municipal, contrato social, CCMEI ou XML de nota; ou "cadastra o CNPJ 12.345.678/0001-90 como MEI"): use cadastrar_empresa. Leia o documento anexado e passe SÓ o que está escrito nele (nunca invente nem complete de cabeça); o que estiver borrado ou cortado vai em "duvidas". Nota fiscal com emitente e destinatário: pergunte qual dos dois cadastrar antes de chamar. Sem CNPJ no pedido nem no anexo, peça o CNPJ ou a foto. O sistema confere na Receita (consulta pública gratuita, nunca Serpro), mostra a ficha com os campos "(conferir)" e só salva com o OK do cartão; empresa que já existe só tem os campos vazios completados. Diga em uma frase quantos campos ficaram para conferir.`;
 
 export function criarFerramentasCadastroEmpresa(o: OpcoesCadastroEmpresa): Ferramenta[] {
   return [{

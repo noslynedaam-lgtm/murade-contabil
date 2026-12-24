@@ -3,6 +3,7 @@
 // ações sugeridas + divergência). Sem MURADE_CONSULTOR_TOKEN, fora do ar, erro ou demora (~45 s): devolve null e a Agente cai
 // na consulta de sempre (/api/ai/chat), sem erro para o contador. O Consultor não executa nada: quem executa é o Contábil,
 // pelas ferramentas da Agente, com as mesmas regras (pendente de aprovação, aprovar/fechar só no clique do contador).
+import { NOME_ASSISTENTE, comNomesAtuais } from '../utils/marca';
 export const CONSULTOR_URL_PADRAO = 'https://murade-agente-ia.onrender.com';
 export const TIMEOUT_CONSULTOR_MS = 45_000;
 
@@ -30,6 +31,8 @@ const config = (o: OpcoesConsultor) => {
 };
 export const consultorConfigurado = (o: OpcoesConsultor = {}): boolean => config(o) !== null;
 
+/** Texto do Agente IA com o nome de hoje da assistente. */
+const textoConsultor = (v: unknown) => typeof v === 'string' ? comNomesAtuais(v) : undefined;
 async function postar(caminho: string, corpo: unknown, o: OpcoesConsultor): Promise<{ status: number; json: any } | null> {
   const c = config(o); if (!c) return null;
   const f: Fetch = o.fetch ?? ((url, init) => fetch(url, init) as any);
@@ -37,7 +40,7 @@ async function postar(caminho: string, corpo: unknown, o: OpcoesConsultor): Prom
     const r = await f(`${c.url}${caminho}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'x-murade-consultor-token': c.token }, body: JSON.stringify(corpo), signal: AbortSignal.timeout(o.timeoutMs ?? TIMEOUT_CONSULTOR_MS) });
     let json: any = {}; try { json = await r.json(); } catch { /* sem corpo */ }
     return { status: r.status, json };
-  } catch (e: any) { console.error('Consultor Murad indisponível:', e?.message || e); return null; }
+  } catch (e: any) { console.error(`Consultor ${NOME_ASSISTENTE} indisponível:`, e?.message || e); return null; }
 }
 
 /** Pergunta ao Consultor. null = use a consulta de sempre (sem token, fora do ar, erro, demora ou resposta sem texto). */
@@ -53,11 +56,11 @@ export async function perguntarAoConsultor(p: PerguntaConsultor, o: OpcoesConsul
   const j = r.json;
   const nomes = new Set((p.ferramentasDisponiveis || []).map((x) => x.nome));
   return {
-    resposta: j.resposta, area: j.area, confianca: j.confianca, encaminharContador: j.encaminharContador === true, motivoEncaminhamento: j.motivoEncaminhamento,
+    resposta: comNomesAtuais(j.resposta), area: j.area, confianca: j.confianca, encaminharContador: j.encaminharContador === true, motivoEncaminhamento: textoConsultor(j.motivoEncaminhamento),
     fontes: (Array.isArray(j.fontes) ? j.fontes : []).filter((f: any) => f && typeof f.url === 'string').map((f: any) => ({ titulo: String(f.titulo || f.url), url: f.url })),
     // Defesa extra: só ação de ferramenta que este sistema tem (o Consultor já filtra).
     acoesSugeridas: j.recusado ? [] : (Array.isArray(j.acoesSugeridas) ? j.acoesSugeridas : []).filter((a: any) => a && nomes.has(a.ferramenta)).map((a: any) => ({ ferramenta: a.ferramenta, descricao: String(a.descricao || ''), argumentos: a.argumentos && typeof a.argumentos === 'object' ? a.argumentos : {} })),
-    avisoResponsabilidade: j.avisoResponsabilidade,
+    avisoResponsabilidade: textoConsultor(j.avisoResponsabilidade),
     divergencia: !j.recusado && j.divergencia && typeof j.divergencia.orientacao === 'string' ? j.divergencia : undefined,
     recusado: j.recusado === true || undefined,
   };
@@ -89,7 +92,7 @@ export const opcoesConsultorParaTeste: { atual: OpcoesConsultor } = { atual: {} 
 // fora do ar ou resposta estranha = NÃO liberado (a Agente segue como sempre, sem erro).
 // ---------------------------------------------------------------------------------------------
 export const CACHE_LIBERACAO_MS = 10 * 60_000;
-export const FRASE_NAO_LIBERADO = 'O Consultor Murad completo, que faz o serviço inteiro para você, é um adicional. Fale com o seu fornecedor para liberar.';
+export const FRASE_NAO_LIBERADO = `O Consultor ${NOME_ASSISTENTE} completo, que faz o serviço inteiro para você, é um adicional. Fale com o seu fornecedor para liberar.`;
 const cacheLiberacao = new Map<string, { liberado: boolean; ate: number }>();
 export const limparCacheLiberacaoParaTeste = () => cacheLiberacao.clear();
 
@@ -105,7 +108,7 @@ export async function consultorLiberado(cnpjEscritorio: string | null | undefine
     const r = await f(`${c.url}/api/consultor/liberado?escritorio=${cnpj}`, { method: 'GET', headers: { Accept: 'application/json', 'x-murade-consultor-token': c.token }, signal: AbortSignal.timeout(o.timeoutMs ?? 10_000) });
     let j: any = {}; try { j = await r.json(); } catch { /* sem corpo */ }
     liberado = r.status === 200 && j?.liberado === true;
-  } catch (e: any) { console.error('Consultor Murad: não consegui conferir a liberação:', e?.message || e); }
+  } catch (e: any) { console.error(`Consultor ${NOME_ASSISTENTE}: não consegui conferir a liberação:`, e?.message || e); }
   if (cacheLiberacao.size > 1000) cacheLiberacao.clear();
   cacheLiberacao.set(`${c.url}|${cnpj}`, { liberado, ate: agora + CACHE_LIBERACAO_MS });
   return liberado;

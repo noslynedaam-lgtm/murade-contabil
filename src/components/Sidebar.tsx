@@ -1,3 +1,4 @@
+import { NOME_ASSISTENTE } from "../utils/marca";
 import React from "react";
 import { TabId } from "../types";
 import { ordenarMenu, useJeito } from "../utils/meuJeitoCliente";
@@ -11,7 +12,6 @@ import {
   Network,
   Bot,
   ShieldCheck,
-  Copy,
   Sparkles,
   Calendar,
   Calculator,
@@ -185,7 +185,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ tabAtiva, onSelectTab, pendent
     },
     {
       id: "ia-premium" as TabId,
-      label: "IA Murad Premium",
+      label: `IA ${NOME_ASSISTENTE} Premium`,
       grupo: "Ferramentas",
       icon: Sparkles,
       badge: "Voz",
@@ -242,33 +242,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ tabAtiva, onSelectTab, pendent
   const favoritosMenu: unknown = jeito?.efetivo?.menuFavoritos;
   const qtdFavoritos = Array.isArray(favoritosMenu) ? new Set(favoritosMenu.filter((id) => navItemsPadrao.some((x) => x.id === id))).size : 0;
 
-  const copiarCodigo = () => {
-    if (navigator?.clipboard?.writeText) {
-      navigator.clipboard.writeText("MURAD-2026-GO");
-    }
-  };
-
   return (
     <aside className="w-52 bg-[#082B66] text-white flex flex-col shrink-0 border-r border-[#0A357D] select-none h-full max-h-screen shadow-md overflow-hidden">
-      {/* Topo da Barra Lateral: Marca Murade */}
-      <div className="px-3 py-2 border-b border-[#0A357D] bg-[#082B66] shrink-0">
-        {/* A marca MURAD fica uma vez só, no cabeçalho (aqui repetia o logo "MC"). */}
-        {/* Código de Ligação Rápido */}
-        <div
-          onClick={copiarCodigo}
-          title="Clique para copiar código de ligação dos sistemas"
-          className="bg-[#06214E] hover:bg-[#0A357D] border border-blue-400/30 rounded-md px-2 py-1.5 flex items-center justify-between cursor-pointer transition group shadow-2xs"
-        >
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-amber-300">🔑</span>
-            <span className="font-mono font-bold text-amber-200 tracking-wider text-[11px]">
-              MURAD-2026-GO
-            </span>
-          </div>
-          <Copy className="w-3.5 h-3.5 text-blue-200 group-hover:text-amber-200 transition" />
-        </div>
-      </div>
-
       {/* Navegação Principal Lateral com Rolagem Independente */}
       <div className="flex-1 py-2 px-1.5 space-y-0.5 overflow-y-auto overscroll-contain bg-[#082B66] sidebar-scroll">
         {navItems.map((item, indice) => {

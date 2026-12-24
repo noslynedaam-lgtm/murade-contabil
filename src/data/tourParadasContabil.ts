@@ -2,6 +2,7 @@
 // Ordem: a do menu lateral (Sidebar), conferida pelo teste scripts/testes/tourContabil.test.ts. Destinos: as telas do mapa
 // (TELAS_CONTABIL). Ficam de fora a própria Escola (o fim do tour convida para ela) e "IA Murad Premium" (só abre a conversa).
 // A frase de cada tela é curta e foi escrita a partir do que a tela tem (nomes e palavras da busca do topo do App).
+import { NOME_ASSISTENTE } from '../utils/marca';
 import { TELAS_CONTABIL } from './mapaTelasContabil';
 import { montarParadas, type ParadaTour } from './tourMurad';
 
@@ -48,7 +49,7 @@ export const FALAS_TOUR_CONTABIL: Record<string, string> = {
   migracao: 'Trazer o plano, os lançamentos e os saldos do sistema anterior.',
   backups: 'O backup do escritório: agendar, guardar e restaurar.',
   conexoes: 'A situação da conexão com a Receita, a SEFAZ e o Serpro.',
-  'meu-jeito': 'As suas preferências e o que você ensinou à Murad.',
+  'meu-jeito': `As suas preferências e o que você ensinou à ${NOME_ASSISTENTE}.`,
 };
 
 const porId = new Map(TELAS_CONTABIL.map((t) => [t.id, t]));

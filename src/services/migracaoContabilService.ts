@@ -566,7 +566,7 @@ export function baixarPacoteMigracaoContabil(pacote: PacoteMigracaoContabil): vo
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = `murade-contabil-${pacote.empresa.cnpj.replace(/\W/g, "") || "empresa"}-${new Date().toISOString().slice(0, 10)}.json`;
+  anchor.download = `rumvex-contabil-${pacote.empresa.cnpj.replace(/\W/g, "") || "empresa"}-${new Date().toISOString().slice(0, 10)}.json`;
   anchor.click();
   URL.revokeObjectURL(url);
 }

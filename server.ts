@@ -1,3 +1,4 @@
+import { NOME_ASSISTENTE } from "./src/utils/marca";
 import { mesmoSistema } from "./src/utils/marca";
 import { MAX_TURNOS_HISTORICO, aceitaTemperatura, configDoPerfil, fraseDaReconferencia, type PerfilPedido } from "./src/data/agenteAgil";
 import { FERRAMENTAS_CONFERE } from "./src/server/agenteConfere";
@@ -192,7 +193,7 @@ const reconciliacaoRascunhosStatus: {
   } = { iniciouEm: null, concluiuEm: null, empresas: 0, criados: 0, atualizados: 0, falhas: 0, emCurso: false };
 
   type EstadoOrigemRemota = { disponivel: boolean; mensagem: string; verificadoEm: string };
-  const consultarOrigemRemota = async (url: string, sistemaEsperado: "Murade Fiscal" | "Murade Departamento Pessoal"): Promise<EstadoOrigemRemota> => {
+  const consultarOrigemRemota = async (url: string, sistemaEsperado: "Rumvex Fiscal" | "Rumvex Departamento Pessoal"): Promise<EstadoOrigemRemota> => {
     const verificadoEm = new Date().toISOString();
     const token = process.env.MURADE_INTEGRATION_TOKEN?.trim();
     if (!token) return { disponivel: false, mensagem: "Token de integração não configurado no Contábil.", verificadoEm };
@@ -440,7 +441,7 @@ const reconciliacaoRascunhosStatus: {
   };
   registrarRotasChamados(app, { deps: depsChamadosContabil, sessao: (req) => { const s = sessaoDaRequisicaoContabil(req); return s ? { login: s.login, donoSistema: s.donoSistema === true } : null; }, leitura: [exigirSessaoContabil], gravacao: [exigirOrigemNavegador, exigirSessaoContabil], bancoConfigurado: bancoContabilConfigurado });
   // Robô conferidor (de hora em hora): chamado aberto há mais de 2 h que o dono ainda não viu → reenvia o aviso.
-  registrarRobo({ id: "conferidor_chamados_supervisor", nome: "Robô Conferidor dos Chamados para o Supervisor", posto: "conferidor", missao: "De hora em hora: confere os chamados que a Murad levou ao supervisor (dono do sistema). Chamado aberto há mais de 2 horas que o dono ainda não viu recebe o aviso no aparelho de novo (no máximo a cada 2 horas); conta os abertos, os não vistos e as respostas que ainda esperam a pessoa abrir o sistema; alerta quando nenhum aparelho do dono recebe o aviso. Nunca apaga chamado nem consulta o Serpro.", ...(bancoContabilConfigurado() ? { intervaloMs: 60 * 60_000 } : { motivoSemRotina: "Configure o banco do Contábil para guardar os chamados." }) });
+  registrarRobo({ id: "conferidor_chamados_supervisor", nome: "Robô Conferidor dos Chamados para o Supervisor", posto: "conferidor", missao: `De hora em hora: confere os chamados que a ${NOME_ASSISTENTE} levou ao supervisor (dono do sistema). Chamado aberto há mais de 2 horas que o dono ainda não viu recebe o aviso no aparelho de novo (no máximo a cada 2 horas); conta os abertos, os não vistos e as respostas que ainda esperam a pessoa abrir o sistema; alerta quando nenhum aparelho do dono recebe o aviso. Nunca apaga chamado nem consulta o Serpro.`, ...(bancoContabilConfigurado() ? { intervaloMs: 60 * 60_000 } : { motivoSemRotina: "Configure o banco do Contábil para guardar os chamados." }) });
   const rodarConferidorChamadosSupervisor = () => {
     if (!bancoContabilConfigurado()) return Promise.resolve();
     return executarRobo("conferidor_chamados_supervisor", async () => {
@@ -523,8 +524,8 @@ const reconciliacaoRascunhosStatus: {
       const [fiscal, dp, apiFiscal, apiDp] = await Promise.all([
         verificarEstadoStoreFiscal(escopoCnpjs),
         verificarEstadoStoreDP(escopoCnpjs),
-        consultarOrigemRemota("https://murade-fiscal-1.onrender.com/api/integracao/contabil/status", "Murade Fiscal"),
-        consultarOrigemRemota("https://murade-dp.onrender.com/api/integracao/contabil/ping", "Murade Departamento Pessoal"),
+        consultarOrigemRemota("https://murade-fiscal-1.onrender.com/api/integracao/contabil/status", "Rumvex Fiscal"),
+        consultarOrigemRemota("https://murade-dp.onrender.com/api/integracao/contabil/ping", "Rumvex Departamento Pessoal"),
       ]);
       return res.json({
         sucesso: true,
@@ -636,7 +637,7 @@ const reconciliacaoRascunhosStatus: {
     if (!dono) return res.status(403).json({ sucesso: false, motivo: "Somente o dono do sistema ou a integração consultam isto." });
     try {
       const m = await migracoesAtivasContabil();
-      return res.json({ sucesso: true, sistema: "Murad Contábil", ...m, podePublicarSemPausar: m.emAndamento === 0, arquivoGuardadoEm: descricaoGuarda("contabil"), esquemaAdiado: estadoDdlProtegido(), desligando: estaDesligando() });
+      return res.json({ sucesso: true, sistema: "Rumvex Contábil", ...m, podePublicarSemPausar: m.emAndamento === 0, arquivoGuardadoEm: descricaoGuarda("contabil"), esquemaAdiado: estadoDdlProtegido(), desligando: estaDesligando() });
     } catch { return res.status(503).json({ sucesso: false, motivo: "Não foi possível consultar agora." }); }
   });
 
@@ -646,7 +647,7 @@ const reconciliacaoRascunhosStatus: {
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.json({
       status: "ok",
-      system: "Murad Contábil",
+      system: "Rumvex Contábil",
       version: "2026.2",
       preparacaoAutomaticaRascunhos: true,
       timestamp: new Date().toISOString(),
@@ -683,8 +684,8 @@ const reconciliacaoRascunhosStatus: {
     }
     return res.json({
       conectado: true,
-      sistema: "Murade Contábil",
-      integracao: "Murad Fiscal",
+      sistema: "Rumvex Contábil",
+      integracao: "Rumvex Fiscal",
       dadosCompartilhados: armazenamento.documentosRecebidos > 0,
       recebimentoFiscalConfigurado: armazenamento.disponivel,
       documentosFiscaisRecebidos: armazenamento.documentosRecebidos,
@@ -904,8 +905,8 @@ const reconciliacaoRascunhosStatus: {
     }
     return res.json({
       conectado: true,
-      sistema: "Murade Contábil",
-      integracao: "Murad Departamento Pessoal",
+      sistema: "Rumvex Contábil",
+      integracao: "Rumvex Departamento Pessoal",
       recebimentoDPConfigurado: armazenamento.disponivel,
       dadosCompartilhados: armazenamento.folhasRecebidas > 0,
       folhasDPRecebidas: armazenamento.folhasRecebidas,
@@ -1050,7 +1051,7 @@ const reconciliacaoRascunhosStatus: {
   // API de Integração Murad Fiscal: Listar empresas
   app.get("/api/integracao/fiscal/empresas", (req, res) => {
     res.json({
-      origem: "MURAD FISCAL",
+      origem: "RUMVEX FISCAL",
       status: "desconectado",
       total: empresasMuradFiscal.length,
       empresas: empresasMuradFiscal,
@@ -1065,7 +1066,7 @@ const reconciliacaoRascunhosStatus: {
       return res.status(404).json({ error: "Nenhuma empresa cadastrada no Rumvex Fiscal." });
     }
     res.json({
-      origem: "MURAD FISCAL",
+      origem: "RUMVEX FISCAL",
       status: "desconectado",
       mensagem: "Empresa recuperada com sucesso do módulo Rumvex Fiscal.",
       empresa,
@@ -1128,7 +1129,7 @@ const reconciliacaoRascunhosStatus: {
 
       const resp = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${rawCnpj}`, {
         signal: controller.signal,
-        headers: { "User-Agent": "MuradContabil-RFB-Connector/2026.1" },
+        headers: { "User-Agent": "RumvexContabil-RFB-Connector/2026.1" },
       });
       clearTimeout(timeout);
 
@@ -2957,7 +2958,7 @@ const reconciliacaoRascunhosStatus: {
     const ai = getAI();
 
     // Contexto base de especialista contábil brasileiro
-    const systemInstruction = `Você é a Assistente Murad, trabalhando no módulo ${moduleName === "dp" ? "Departamento Pessoal" : moduleName === "fiscal" ? "Fiscal" : "Contábil"}, para profissionais brasileiros. Responda em português do Brasil, com tom calmo, direto e prático. Para legislação, prazos, alíquotas, obrigações, tabelas e procedimentos sujeitos a mudança, pesquise informações atuais pela ferramenta de busca. Baseie conclusões legais apenas em fontes oficiais brasileiras: Receita Federal, Portal SPED, eSocial, SEFAZ, Planalto e prefeituras/portais oficiais. Não use páginas comerciais como autoridade legal. Explique a causa provável e a solução em etapas. Não invente dados de empresas, trabalhadores, folha, saldos, transmissões, integrações, alíquotas ou prazos; peça UF, município, regime e competência quando necessário. Não afirme que uma ação foi executada ou que uma conexão existe sem confirmação. Se não localizar fonte oficial atual ou não puder confirmar, diga claramente que ainda vai verificar e identifique o órgão que deve ser consultado. Respostas são orientação informativa, não substituem conferência do contador responsável. Nunca diga que a pergunta é grande ou longa demais: se vierem várias perguntas, liste-as numa linha curta, responda a primeira e termine com "Próximo: 2) … — quer que eu siga?".`;
+    const systemInstruction = `Você é a Assistente ${NOME_ASSISTENTE}, trabalhando no módulo ${moduleName === "dp" ? "Departamento Pessoal" : moduleName === "fiscal" ? "Fiscal" : "Contábil"}, para profissionais brasileiros. Responda em português do Brasil, com tom calmo, direto e prático. Para legislação, prazos, alíquotas, obrigações, tabelas e procedimentos sujeitos a mudança, pesquise informações atuais pela ferramenta de busca. Baseie conclusões legais apenas em fontes oficiais brasileiras: Receita Federal, Portal SPED, eSocial, SEFAZ, Planalto e prefeituras/portais oficiais. Não use páginas comerciais como autoridade legal. Explique a causa provável e a solução em etapas. Não invente dados de empresas, trabalhadores, folha, saldos, transmissões, integrações, alíquotas ou prazos; peça UF, município, regime e competência quando necessário. Não afirme que uma ação foi executada ou que uma conexão existe sem confirmação. Se não localizar fonte oficial atual ou não puder confirmar, diga claramente que ainda vai verificar e identifique o órgão que deve ser consultado. Respostas são orientação informativa, não substituem conferência do contador responsável. Nunca diga que a pergunta é grande ou longa demais: se vierem várias perguntas, liste-as numa linha curta, responda a primeira e termine com "Próximo: 2) … — quer que eu siga?".`;
 
     const rapida = respostaRapida(message);
     if (rapida) return res.json({ reply: rapida.reply, sources: rapida.sources, searched: false, rapida: true });

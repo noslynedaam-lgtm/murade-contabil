@@ -96,7 +96,7 @@ test('consultar_legislacao usa o Consultor primeiro: token, sistema contabil, co
   assert.ok(pedidos[0].corpo.ferramentasDisponiveis.some((x: any) => x.nome === 'fazer_servico_completo'));
   assert.equal(pedidos[0].corpo.escritorio, '11444777000161', 'escritório = CNPJ do escritório');
   assert.equal(pedidos[0].corpo.usuario, 'ana');
-  assert.equal(resultado.fonte, 'Consultor Murad');
+  assert.equal(resultado.fonte, 'Consultor Vex');
   assert.equal(resultado.fontesOficiais[0].url, RESPOSTA_OK.fontes[0].url);
   assert.match(resultado.avisoResponsabilidade, /contador responsável/);
   assert.deepEqual(resultado.acoesSugeridas.map((a: any) => a.ferramenta), ['fazer_servico_completo'], 'só ferramenta que existe aqui');

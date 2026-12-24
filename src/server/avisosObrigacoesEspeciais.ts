@@ -16,6 +16,7 @@
 // pessoa física?"): junta o DARF 0190 do carnê-leão (último dia útil do mês seguinte — RIR/2018, art. 123), a entrega do LCDPR
 // (prazo final da DIRPF — IN SRF 83/2001, art. 23-A, § 3º) e a ECD/ECF próprias das SCP (último dia útil de junho/julho —
 // IN RFB 2.003/2021, art. 5º; IN RFB 2.004/2021, art. 3º). Prazo ainda não publicado fica "data a confirmar", sem data inventada.
+import { NOME_ASSISTENTE } from "../utils/marca";
 import { apurarAnoCarneLeao, CODIGO_DARF_CARNE_LEAO, type LancamentoCL } from "../utils/carneLeao";
 import { LIMITE_OBRIGATORIEDADE_LCDPR_CENTAVOS, prazoLcdpr, resumoLcdpr, type LancamentoLcdpr } from "../utils/lcdpr";
 import { ultimoDiaUtilDoMes } from "../utils/prazosFederaisContabil";
@@ -170,7 +171,7 @@ export const textoConferenciaAvisoEspecial = (c: ConferenciaAvisoEspecial, pushC
   if (!pushConfigurado) p.push("o Contábil está sem as chaves de aviso (VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY no Render): nenhum aviso sai no celular");
   if (c.semEnvio.length) p.push(`${c.semEnvio.length} aviso(s) importante(s) sem envio hoje (o robô do aviso no celular não rodou): ${c.semEnvio.slice(0, 3).join("; ")}`);
   if (c.falhaEntrega.length) p.push(`${c.falhaEntrega.length} aviso(s) com aparelho ativado e nada entregue: ${c.falhaEntrega.slice(0, 3).join("; ")}`);
-  const info = c.semAparelho.length ? ` ${c.semAparelho.length} aviso(s) sem ninguém do escritório com o aviso ativado no aparelho (fica na tela e na Murad).` : "";
+  const info = c.semAparelho.length ? ` ${c.semAparelho.length} aviso(s) sem ninguém do escritório com o aviso ativado no aparelho (fica na tela e na ${NOME_ASSISTENTE}).` : "";
   return p.length ? `ATENÇÃO: ${p.join(" · ")}.${info}` : `Avisos no celular de carnê-leão, LCDPR e SCP em dia.${info}`;
 };
 

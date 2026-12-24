@@ -1,7 +1,7 @@
 // Service worker do Rumvex: o sistema abre sem internet (guarda só a casca do aplicativo) e se atualiza sozinho.
 // Nunca guarda respostas /api com dados de clientes. Única exceção: a identificação da sessão (quem está logado),
 // para o sistema não pedir login de novo só porque a internet caiu; ela é apagada ao sair.
-const VERSAO = 'murade-casca-v6'; // v6 (26/11/2026): troca a casca guardada nos aplicativos instalados
+const VERSAO = 'murade-casca-v7'; // 24/12/2026: apaga a casca antiga guardada no aparelho (o aplicativo abria mostrando o nome antigo). O prefixo não muda: é por ele que a casca velha é achada
 const SESSAO = ['/api/auth/session', '/api/auth/me'];
 const PUBLICAS = ['/api/auth/status']; // situação do serviço de login (sem dados de usuário)
 self.addEventListener('install', () => self.skipWaiting());

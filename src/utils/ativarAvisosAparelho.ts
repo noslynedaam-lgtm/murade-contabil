@@ -54,7 +54,7 @@ export function mesmaChave(sub: AssinaturaLike, chave: Uint8Array): boolean {
 
 /** O que fazer quando o navegador bloqueou os avisos deste site, no jeito de cada aparelho. */
 export function comoLiberar(amb: Pick<AmbienteAvisos, 'ios' | 'android' | 'samsung'>): string {
-  if (amb.ios) return 'No iPhone: abra Ajustes › Notificações › Rumvex (se você instalou antes da troca do nome, aparece como Murad) e ligue "Permitir Notificações". Depois volte aqui e toque de novo em "Ativar".';
+  if (amb.ios) return `No iPhone: abra Ajustes › Notificações › Rumvex (se você instalou antes da troca do nome, aparece com o nome antigo) e ligue "Permitir Notificações". Depois volte aqui e toque de novo em "Ativar".`;
   if (amb.samsung) return 'No Samsung Internet: toque no cadeado ao lado do endereço › Permissões › Notificações › Permitir (ou menu ≡ › Configurações › Sites e downloads › Notificações). Confira também em Configurações do celular › Aplicativos › Samsung Internet › Notificações. Depois toque de novo em "Ativar".';
   if (amb.android) return 'No Android: toque no cadeado ao lado do endereço › Permissões › Notificações › Permitir. Confira também em Configurações do celular › Aplicativos › Chrome › Notificações. Depois toque de novo em "Ativar".';
   return 'No computador: clique no cadeado ao lado do endereço › Notificações › Permitir. Depois clique de novo em "Ativar".';

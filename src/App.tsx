@@ -1,3 +1,4 @@
+import { NOME_ASSISTENTE } from "./utils/marca";
 import { AjudaInatividade } from "./components/AjudaInatividade";
 import { TourMurad } from "./components/TourMurad";
 import { OfertaAulaTela } from "./components/OfertaAulaTela";
@@ -595,7 +596,7 @@ function AppWorkspace() {
       ["vigencia-obrigacoes", "Vigência das obrigações", "vigencia obrigacoes encerradas fim pis cofins cprb cbs ibs o que acaba o que comeca"],
       ["calculadora", "Calculadora 3D", "calculadora tributos imposto calcular zerar historico"],
       ["agente", "Robôs", "robos agente conferidor automatico"],
-      ["ia-premium", "IA Murad Premium", "inteligencia artificial assistente pergunta voz"],
+      ["ia-premium", `IA ${NOME_ASSISTENTE} Premium`, "inteligencia artificial assistente pergunta voz"],
     ];
     // Assuntos dentro das telas: abrem a tela e piscam o título da parte procurada.
     const assuntos: [TabId, string, string, string][] = [

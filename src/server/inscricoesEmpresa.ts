@@ -27,7 +27,7 @@ const guardadas = new Map<string, { em: number; r: EstadualDaEmpresa }>(); const
 export async function consultarEstadual(cnpj: string, buscar: Buscar = fetch as any, tempoMs = 7000, agora = Date.now()): Promise<EstadualDaEmpresa> {
   const g = guardadas.get(cnpj); if (g && agora - g.em < DIA) return g.r;
   try {
-    const r = await buscar(`https://publica.cnpj.ws/cnpj/${encodeURIComponent(cnpj)}`, { signal: AbortSignal.timeout(tempoMs), headers: { Accept: 'application/json', 'User-Agent': 'Murad/1.0 (consulta cadastral)' } });
+    const r = await buscar(`https://publica.cnpj.ws/cnpj/${encodeURIComponent(cnpj)}`, { signal: AbortSignal.timeout(tempoMs), headers: { Accept: 'application/json', 'User-Agent': 'Rumvex/1.0 (consulta cadastral)' } });
     if (!r.ok) return { situacao: 'sem_resposta', ie: '', opcoes: [] };
     const lido = lerEstadualCnpjWs(await r.json().catch(() => null));
     if (lido.situacao !== 'sem_resposta') { if (guardadas.size > 5000) guardadas.clear(); guardadas.set(cnpj, { em: agora, r: lido }); }

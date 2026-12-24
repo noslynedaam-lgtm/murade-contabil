@@ -1,3 +1,4 @@
+import { NOME_ASSISTENTE } from "../utils/marca";
 import React, { useState } from "react";
 import { Bot, Calculator, Menu, Search, Zap } from "lucide-react";
 import { MenuContaContabil } from "./MenuContaContabil";
@@ -121,9 +122,9 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
           {onAbrirIA && (
-            <button type="button" onClick={onAbrirIA} className={`${botaoTopo} bg-indigo-700 hover:bg-indigo-600 border-indigo-500/50`} title="Pergunte à Murad, com pesquisa e fontes" aria-label="Murad">
+            <button type="button" onClick={onAbrirIA} className={`${botaoTopo} bg-indigo-700 hover:bg-indigo-600 border-indigo-500/50`} title={`Pergunte à ${NOME_ASSISTENTE}, com pesquisa e fontes`} aria-label={NOME_ASSISTENTE}>
               <Bot className="w-3.5 h-3.5 text-cyan-200" />
-              <span>Murad</span>
+              <span>{NOME_ASSISTENTE}</span>
             </button>
           )}
           <BotaoRobosCabecalho />

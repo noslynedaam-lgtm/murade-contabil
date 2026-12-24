@@ -1,6 +1,7 @@
 // "Murad, ativa a empresa X no DP" / "no Contábil" (28/11/2026). A empresa que chegou por cópia de outro sistema fica "disponível —
 // ainda não atendida aqui" e nenhum robô age nela; ativar diz que ESTE escritório faz este serviço dela. Cartão de OK antes de gravar.
 // Mesmo arquivo no DP e no Contábil; cada sistema só diz o nome do serviço. Usa as rotas da tela com a sessão da pessoa.
+import { NOME_ASSISTENTE } from '../utils/marca';
 import { type ContextoAgente, type Ferramenta, erroApi, ok } from './agenteMotor';
 
 export interface OpcoesAtivarEmpresa { servico: 'DP' | 'Contábil' }
@@ -64,7 +65,7 @@ export function criarFerramentasAtivarEmpresa(o: OpcoesAtivarEmpresa): Ferrament
       async executar(ctx, params) {
         const cnpj = so(params?.cnpj);
         if (cnpj.length !== 14) return { sucesso: false, mensagem: 'Empresa inválida. Peça para eu preparar de novo.' };
-        const r = await ctx.chamarApi('POST', '/api/empresas/atendimento/ativar', { cnpj, motivo: 'Ativada pela Murad (com o OK da pessoa).' });
+        const r = await ctx.chamarApi('POST', '/api/empresas/atendimento/ativar', { cnpj, motivo: `Ativada pela ${NOME_ASSISTENTE} (com o OK da pessoa).` });
         if (!ok(r)) return { sucesso: false, mensagem: erroApi(r).erro };
         return { sucesso: true, mensagem: r.corpo?.mensagem || `Empresa ativada no ${o.servico}.` };
       },

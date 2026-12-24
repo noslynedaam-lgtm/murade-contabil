@@ -101,7 +101,7 @@ test('formato: arquivo próprio cifrado — abre só no mesmo sistema e escritó
   assert.throws(() => lerCabecalho(Buffer.from('PK\u0003\u0004qualquer zip')), /não é um backup do Rumvex/);
   assert.throws(() => abrirArquivo(arquivo, 'dp', 'esc-A', { MURADE_BACKUP_MASTER_KEY: 'c'.repeat(64) } as any), /corrompido/);
   assert.ok(nomeArquivo('dp', 'completo', new Date('2026-11-20T21:00:00Z'), 'abcdef12-0000').endsWith(EXTENSAO));
-  assert.match(nomeArquivo('dp', 'completo', new Date('2026-11-20T21:00:00Z'), 'abcdef12-0000'), /^murade-dp-20261120-1800-completo-abcdef12\.murade$/);
+  assert.match(nomeArquivo('dp', 'completo', new Date('2026-11-20T21:00:00Z'), 'abcdef12-0000'), /^rumvex-dp-20261120-1800-completo-abcdef12\.rumvex$/);
 });
 
 test('formato: chaves da nuvem cifradas por escritório', () => {
@@ -246,7 +246,7 @@ test('serviço: completo + só alterações, conferidos, isolados por escritóri
     if (!r1.ok) return;
     assert.equal(r1.registro.validado, true);
     assert.equal(r1.registro.nuvem.status, 'enviado');
-    assert.match(r1.registro.nomeArquivo!, /\.murade$/);
+    assert.match(r1.registro.nomeArquivo!, /\.rumvex$/);
     assert.deepEqual(r1.registro.contagens, { dados: 2 });
     assert.equal(s.emails[0].para, 'x@x.com'); assert.deepEqual(s.emails[0].cc, ['y@y.com', 'z@z.com']);
     const arq = (await s.servico.arquivoDe('esc-A', r1.registro.id))!;

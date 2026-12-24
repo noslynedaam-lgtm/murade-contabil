@@ -64,7 +64,7 @@ test('cópia entra disponível, robôs (reconciliador, conferidores) pulam; ativ
   await marcarDisponivelNaChegada(q, 'contabil', COPIA_COM_LANC, 'Murad Fiscal');
   assert.equal(await ativarPorUso(q, 'contabil', COPIA_COM_LANC, 'Lançamento contábil feito no Contábil.'), true);
   const auth = fonte('src/server/authContabil.ts');
-  assert.match(auth, /marcarDisponivelNaChegada\(consultaAtendimento, 'contabil', cnpj, 'Murad Fiscal'\)/, 'Robô de Empresas do Fiscal e sincronia marcam na chegada');
+  assert.match(auth, /marcarDisponivelNaChegada\(consultaAtendimento, 'contabil', cnpj, 'Rumvex Fiscal'\)/, 'Robô de Empresas do Fiscal e sincronia marcam na chegada');
   assert.match(auth, /return soAtivas\(consultaAtendimento, 'contabil', result\.rows/, 'Reconciliador só nas ativas');
   assert.match(auth, /faltando\.rows = await soAtivas/, 'não cria workspace da não ativada');
   for (const f of ['src/server/conferidorContabil.ts', 'src/server/demonstracoesServidor.ts', 'src/server/dvaServidor.ts', 'src/server/conferidorEmpresasParadas.ts']) assert.match(fonte(f), /soAtivas\(consultar as any, 'contabil'/, f);

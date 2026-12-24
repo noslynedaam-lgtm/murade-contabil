@@ -159,7 +159,7 @@ export async function gravarApuracoesFiscais(cnpj: string, apuracoes: any[], sis
           valor_centavos=$5, base_centavos=$6, situacao=$7, versao_origem=$8, atualizado_em=now()
         WHERE murade_apuracoes_fiscais_origem.versao_origem <> $8
         RETURNING (xmax = 0) AS inserido
-      `, [cnpj, item.tributo, item.competencia, item.referencia, item.valorCentavos, item.baseCentavos, item.situacao, item.versaoOrigem, sistema === "fiscoia" ? "Murad Fisco IA" : "Murad Fiscal"]);
+      `, [cnpj, item.tributo, item.competencia, item.referencia, item.valorCentavos, item.baseCentavos, item.situacao, item.versaoOrigem, sistema === "fiscoia" ? "Rumvex Fisco IA" : "Rumvex Fiscal"]);
       if (r.rowCount) { if (r.rows[0]?.inserido) novos += 1; else atualizados += 1; }
       else inalterados += 1;
     }

@@ -15,6 +15,7 @@
 //    avisa no fim; o que grava continua pedindo o OK; o que não achar na tela vira aviso em texto (não trava).
 //
 // Este arquivo é puro (sem React). O DOM só é tocado dentro de criarAmbienteDom().
+import { reComAssistente } from './marca';
 
 export type TipoPasso = 'navegar' | 'selecionar' | 'rolar' | 'destacar' | 'preencher' | 'parar_no_botao';
 export interface PassoPiloto {
@@ -199,13 +200,14 @@ export function transicaoPiloto(estado: EstadoPiloto, evento: EventoPiloto): Est
 // ---------------------------------------------------------------------------------------------
 // Frases do contador (voz e chat)
 // ---------------------------------------------------------------------------------------------
+const RE_VOCATIVO = reComAssistente(/^(ei |ola |oi )?(contabil |ASSISTENTE |agente |assistente )+/);
 export type IntencaoPiloto = 'continuar' | 'segundo_plano' | 'cancelar' | 'confirmar';
 const normalizar = (t: string) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 
 export function intencaoDoTexto(texto: string): IntencaoPiloto | null {
   let t = normalizar(texto);
   if (!t || t.length > 90) return null;
-  t = t.replace(/^(ei |ola |oi )?(contabil |murade |agente |assistente )+/, '').replace(/^(sim |ok |isso |entao |certo |tudo bem |beleza )+/, '').replace(/( por favor| obrigado| obrigada)$/, '').trim();
+  t = t.replace(RE_VOCATIVO, '').replace(/^(sim |ok |isso |entao |certo |tudo bem |beleza )+/, '').replace(/( por favor| obrigado| obrigada)$/, '').trim();
   if (/\b(segundo plano|por tras|nos bastidores|background|2o plano)\b/.test(t) && !/\bnao\b/.test(t)) return 'segundo_plano';
   if (/^(faz|faca|termina|termine|finaliza|finalize)\b.*\benquanto eu (uso|uso a|mexo|estou|fico)\b/.test(t)) return 'segundo_plano';
   if (/^(pode )?(confirmar|confirma|confirmo|gravar|grava)( (a )?(gravacao|tudo|isso))?$/.test(t)) return 'confirmar';

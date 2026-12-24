@@ -1,7 +1,7 @@
 // Uso: npx tsx scripts/conferir-migracao-backup-contabil.ts <backup .backup/.bcir> [--banco <nome do banco restaurado>] [--detalhe]
 // Confere, SEM GRAVAR NADA em banco nenhum, se a migração contábil leva tudo de cada empresa do backup:
 //  1. linhas de lançamento lidas = partidas montadas (+ as que não entram, com motivo), validação do workspace e
-//     balancete do Murade x saldos do sistema anterior;
+//     balancete do Rumvex x saldos do sistema anterior;
 //  2. campo a campo (conferidor do robô e da Agente): o que estava preenchido e tem campo no Contábil chegou igual;
 //  3. com --banco: lê o banco restaurado localmente (psql como usuário postgres, fonte independente do leitor do
 //     arquivo) e, por tabela, lista as colunas preenchidas e para onde vai cada uma (campo do Contábil / registro do
@@ -155,7 +155,7 @@ async function main() {
 /** Lê do banco restaurado e confere, por SQL próprio, cada campo que tem destino no Contábil e cada valor guardado. */
 function conferirNoBanco(banco: string, cd: number, d: DadosContabeisEmpresa, payload: any): { valores: number; consulta: number; erros: string[] } {
   const erros: string[] = []; let valores = 0; let consulta = 0;
-  const igual = (rotulo: string, esperado: unknown, atual: unknown) => { valores++; if (String(esperado ?? '') !== String(atual ?? '')) erros.push(`${rotulo}: banco "${esperado}" x Murade "${atual ?? ''}"`); };
+  const igual = (rotulo: string, esperado: unknown, atual: unknown) => { valores++; if (String(esperado ?? '') !== String(atual ?? '')) erros.push(`${rotulo}: banco "${esperado}" x Rumvex "${atual ?? ''}"`); };
   const emp = payload.empresa || {};
   const sfx = String(cd).padStart(5, '0');
   // ---- cadastro (SQL próprio, sem passar pelo leitor nem pela conversão)
@@ -199,9 +199,9 @@ function conferirNoBanco(banco: string, cd: number, d: DadosContabeisEmpresa, pa
     const contas = json(banco, `select idconta, replace(regexp_replace(cdclassinterna, '^[[:space:]]+|[[:space:]]+\$', '', 'g'),'-','.') codigo, regexp_replace(nmconta, '^[[:space:]]+|[[:space:]]+\$', '', 'g') nome, tpconta, idorigem, regexp_replace(cdchamada, '^[[:space:]]+|[[:space:]]+\$', '', 'g') reduzido from wcont.contas where idplanodecontas=${d.idPlano} and regexp_replace(coalesce(cdclassinterna,''), '^[[:space:]]+|[[:space:]]+\$', '', 'g')<>''`);
     for (const x of contas) {
       const codigo = d.mapaContas[String(x.idconta)];
-      if (codigo !== x.codigo && !d.avisos.some((a) => a.includes(`(código ${x.codigo} no sistema anterior) recebeu o código ${codigo}`))) erros.push(`conta ${x.codigo}: código no Murade ${codigo || 'nenhum'} sem aviso`);
+      if (codigo !== x.codigo && !d.avisos.some((a) => a.includes(`(código ${x.codigo} no sistema anterior) recebeu o código ${codigo}`))) erros.push(`conta ${x.codigo}: código no Rumvex ${codigo || 'nenhum'} sem aviso`);
       const mur: any = porCodigo.get(codigo || x.codigo);
-      if (!mur) { erros.push(`conta ${x.codigo} ${x.nome}: não está no plano do Murade`); continue; }
+      if (!mur) { erros.push(`conta ${x.codigo} ${x.nome}: não está no plano do Rumvex`); continue; }
       igual(`conta ${x.codigo} descrição`, x.nome, mur.descricao);
       igual(`conta ${x.codigo} tipo`, x.tpconta === 'S' ? 'sintetica' : 'analitica', mur.tipo);
       if (x.idorigem === 'D' || x.idorigem === 'C') igual(`conta ${x.codigo} natureza`, x.idorigem, mur.natureza);
@@ -225,7 +225,7 @@ function conferirNoBanco(banco: string, cd: number, d: DadosContabeisEmpresa, pa
     for (const p of pares) {
       if (naoEntraram.has(p.id)) continue; // linha que não pôde entrar (sem plano de contas): está no registro, com o motivo
       const l: any = lanc.get(`sa-${cd}-${p.id}`);
-      if (!l) { erros.push(`lançamento ${p.id} de ${p.data}: não está no Murade`); continue; }
+      if (!l) { erros.push(`lançamento ${p.id} de ${p.data}: não está no Rumvex`); continue; }
       igual(`lançamento ${p.data} data`, p.data, l.data);
       igual(`lançamento ${p.data} valor (centavos)`, Number(p.valor), Math.round(Number((l.valor * 100).toPrecision(15))));
       igual(`lançamento ${p.data} histórico`, p.hist, l.historico);

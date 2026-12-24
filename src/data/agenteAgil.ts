@@ -13,7 +13,8 @@
 
 // ------------------------------------------------------------------------------------------------ nome da Agente
 /** Nome da Agente nos sistemas Murade (decisão do dono, 27/11/2026). A pessoa chama por ele: "Murad, me ajuda com...". */
-export const NOME_DA_AGENTE = 'Murad';
+import { NOME_ASSISTENTE, chamouAssistente, reComAssistente, semNomeDaAssistente } from '../utils/marca';
+export const NOME_DA_AGENTE = NOME_ASSISTENTE;
 /** Apresentação do primeiro contato, logo depois de a pessoa dizer o nome (voz e texto). Uma vez só; depois é só "Oi, {nome}.". */
 export function fraseDeApresentacao(nome: string | null | undefined): string {
   return `${nome ? `Prazer, ${nome}!` : 'Prazer!'} Meu nome é ${NOME_DA_AGENTE}. Qualquer coisa, é só me chamar pelo nome: "${NOME_DA_AGENTE}, me ajuda com..." ou "${NOME_DA_AGENTE}, faz tal coisa", que eu já te respondo.`;
@@ -46,7 +47,7 @@ const RE_COMO_VERBO = /^(oi |ola |por favor |agente |ei |entao |ok )*como (que )
 export function ehPerguntaDeLocal(texto: string): boolean { const t = semAcentoAgil(texto); return RE_PERGUNTA_LOCAL.test(t) || RE_COMO_VERBO.test(t); }
 
 /** "O sistema tem X?", "faz X?", "tem como X?": pergunta se a função existe (a resposta vem do mapa de telas, nunca de suposição). */
-const RE_SE_TEM = /^(oi |ola |agente |ei |murad |murade )*(o sistema |voce |vc |a agente |o murad |o rumvex |rumvex |aqui )?(tem|faz|da para|da pra|consegue|existe|tem como|ja tem|ja faz|e possivel)\b\s*(o |a |os |as |um |uma |algum |alguma |opcao de |funcao de |como )?/;
+const RE_SE_TEM = reComAssistente(/^(oi |ola |agente |ei |ASSISTENTE )*(o sistema |voce |vc |a agente |o ASSISTENTE |o rumvex |rumvex |aqui )?(tem|faz|da para|da pra|consegue|existe|tem como|ja tem|ja faz|e possivel)\b\s*(o |a |os |as |um |uma |algum |alguma |opcao de |funcao de |como )?/);
 export function ehPerguntaSeTem(texto: string): boolean { return RE_SE_TEM.test(semAcentoAgil(texto)) && semAcentoAgil(texto).replace(RE_SE_TEM, '').trim().length >= 3; }
 export function assuntoDaPerguntaSeTem(texto: string): string { return semAcentoAgil(texto).replace(RE_SE_TEM, '').replace(/\b(no sistema|aqui|nesse sistema|neste sistema)\b/g, ' ').replace(/\s+/g, ' ').trim(); }
 export const respostaTemSim = (lugar: string, paraQue = ''): string => `Tem sim: fica em ${lugar}.${paraQue ? ` ${paraQue}` : ''} ${OFERTA_LEVAR}`.replace(/\s+/g, ' ').trim();
@@ -385,13 +386,10 @@ export class PedidoAgil<D extends DeclaracaoAgil> {
 }
 
 // ------------------------------------------------------------------------------------------------ palavra de chamada ("Murad, ...")
-/** "Murad" e as variações que o reconhecimento de voz costuma escrever (Murade, Muradi, Mourad, Murat...). Texto sem acento. */
-const RE_CHAMADA = /\b(m[ou]u?rr?a(d|de|di|dy|t|te|ti|ch|j)|mu rad|mo rad|mu rade)\b/;
-export function chamouMurad(texto: string): boolean { return RE_CHAMADA.test(semAcentoAgil(texto)); }
+/** O nome da assistente e as variações que o reconhecimento de voz costuma escrever: a lista fica em src/utils/marca.ts. */
+export function chamouMurad(texto: string): boolean { return chamouAssistente(texto); }
 /** Tira o "Murad" (e a vírgula) do começo: "Murad, me leva até a folha" → "me leva até a folha". */
-export function semPalavraDeChamada(bruto: string): string {
-  return String(bruto || '').replace(/^[\s,.!?]*(ei |oi |ô |o )?(m[oóu]u?rr?[aá](d|de|di|dy|t|te|ti|ch|j)|mu rad|mo rad|mu rade)[\s,.!?:;-]*/i, '').trim();
-}
+export function semPalavraDeChamada(bruto: string): string { return semNomeDaAssistente(bruto); }
 /**
  * Só a janela EM USO escuta e responde (nunca duas): a que tem foco e está visível. Sem nenhuma com foco (a pessoa está em outro
  * programa), responde só a janela da interação MAIS recente entre os sistemas — o que exige um lugar comum às janelas: o cookie
@@ -430,7 +428,7 @@ export function dicaDeChamada(temEscutaContinua: boolean): string {
 
 // ------------------------------------------------------------------------------------------------ achar a tela pelo jeito de falar
 /** Tira do pedido "me leva até a tela de", "onde fica o", "como faço o", "o sistema tem": sobra só o assunto. */
-const PREFIXO_DE_LUGAR = /^(oi |ola |por favor |agente |ei |entao |ok |murad |murade )*(me (leva|leve|levar|levam|mostra|mostre)|leva( me)?|leve( me)?|abre|abra|abrir|abri|vai|va|ir|quero ir|queria ir|preciso ir|navega|navegue|entra|entrar|onde (e que )?(fica|ficam|esta|estao|vejo|acho|encontro|faco|eu faco|consigo|eu vejo|eu acho|tem)|aonde (fica|vejo|acho)|em qual (tela|menu|lugar|aba)( (fica|esta|vejo|faco|eu faco))?|qual (tela|menu|aba)|como (que )?(eu )?([a-z]{3,}o|faco|vejo|acho|abro|chego|entro|encontro|consigo)|(o sistema |voce |vc )?(tem|faz|da para|da pra|existe|tem como|ja tem))\b( (para|pra|pro|ate|na|no|nas|nos|em|a|o|as|os|um|uma|ver|abrir|fazer|achar|lancar|gerar|emitir|cadastrar)\b)*( (tela|aba|menu|parte|area|modulo)\b)?( (de|do|da|dos|das)\b)?\s*/;
+const PREFIXO_DE_LUGAR = reComAssistente(/^(oi |ola |por favor |agente |ei |entao |ok |ASSISTENTE )*(me (leva|leve|levar|levam|mostra|mostre)|leva( me)?|leve( me)?|abre|abra|abrir|abri|vai|va|ir|quero ir|queria ir|preciso ir|navega|navegue|entra|entrar|onde (e que )?(fica|ficam|esta|estao|vejo|acho|encontro|faco|eu faco|consigo|eu vejo|eu acho|tem)|aonde (fica|vejo|acho)|em qual (tela|menu|lugar|aba)( (fica|esta|vejo|faco|eu faco))?|qual (tela|menu|aba)|como (que )?(eu )?([a-z]{3,}o|faco|vejo|acho|abro|chego|entro|encontro|consigo)|(o sistema |voce |vc )?(tem|faz|da para|da pra|existe|tem como|ja tem))\b( (para|pra|pro|ate|na|no|nas|nos|em|a|o|as|os|um|uma|ver|abrir|fazer|achar|lancar|gerar|emitir|cadastrar)\b)*( (tela|aba|menu|parte|area|modulo)\b)?( (de|do|da|dos|das)\b)?\s*/);
 const VAZIAS = new Set(['a', 'o', 'as', 'os', 'um', 'uma', 'de', 'do', 'da', 'dos', 'das', 'e', 'em', 'no', 'na', 'nos', 'nas', 'para', 'pra', 'com', 'meu', 'minha', 'meus', 'minhas', 'tela', 'aba', 'menu', 'parte', 'area', 'sistema', 'aqui', 'ai', 'la']);
 export function assuntoDoPedidoDeLugar(texto: string): string {
   return semAcentoAgil(texto).replace(PREFIXO_DE_LUGAR, '').split(' ').filter((w) => w && !VAZIAS.has(w)).join(' ');

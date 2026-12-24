@@ -4,6 +4,9 @@
 // Este módulo não toca no navegador: só escolhe a voz numa lista e prepara o texto para ser falado.
 // Assim dá para testar no servidor (números, datas, siglas) e o comportamento é o mesmo em todo lugar.
 
+import { FALA_ASSISTENTE, NOME_ASSISTENTE } from './marca';
+const RE_NOME_FALADO = new RegExp(`(?<![\\p{L}\\p{N}])${NOME_ASSISTENTE}(?![\\p{L}\\p{N}])`, 'giu');
+
 /** Velocidade e tom que soam naturais nas vozes do aparelho (Edge Natural, Google, iPhone e Android). */
 export const VELOCIDADE_NATURAL = 1.0;
 export const TOM_NATURAL = 1.0;
@@ -389,7 +392,8 @@ export function prepararTextoParaFala(texto: string): string {
   t = t.replace(/(^|[\s(])[*_]([^*_\n]+)[*_](?=[\s).,;:!?]|$)/g, '$1$2');
   t = t.replace(/~~([^~]+)~~/g, '$1');
 
-  // --- Nome da assistente: sempre "Murad" (nunca "Murade"), falado com a força no fim: Mu-RÁD ---
+  // --- Nome da assistente: grafia só para a voz (a tela não muda). "Murad" segue no nome do escritório: Mu-RÁD ---
+  t = t.replace(RE_NOME_FALADO, FALA_ASSISTENTE);
   t = t.replace(/\bMurade\b/gi, 'Murad').replace(/\bMURAD\b/g, 'Murad').replace(/\bMurad\b/g, 'Murád');
 
   // --- Linhas viram frases (lista e tabela ganham pausa) ---

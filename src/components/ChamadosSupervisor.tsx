@@ -1,3 +1,4 @@
+import { NOME_ASSISTENTE } from '../utils/marca';
 import React, { useCallback, useEffect, useState } from 'react';
 import { confirmarNaTela } from '../utils/dialogoNaTela';
 
@@ -48,7 +49,7 @@ export function PainelChamadosSupervisor({ ativarAvisos, aoMudar }: { ativarAvis
     try {
       const d = await postar(`/api/auth/duvidas-supervisor/${encodeURIComponent(c.id)}/responder`, { resposta: texto });
       setTextos((t) => ({ ...t, [c.id]: '' }));
-      setMsg(`Resposta enviada para ${c.login}. Ela aparece como mensagem da Murad na próxima vez que a pessoa abrir o sistema${d.avisouAparelho ? ' (e já foi avisada no aparelho)' : ''}.`);
+      setMsg(`Resposta enviada para ${c.login}. Ela aparece como mensagem da ${NOME_ASSISTENTE} na próxima vez que a pessoa abrir o sistema${d.avisouAparelho ? ' (e já foi avisada no aparelho)' : ''}.`);
       await carregar(); aoMudar?.();
     } catch (e) { setMsg(e instanceof Error ? e.message : 'Não foi possível responder.'); }
   };
@@ -60,7 +61,7 @@ export function PainelChamadosSupervisor({ ativarAvisos, aoMudar }: { ativarAvis
 
   return (
     <div id="chamados-supervisor">
-      <p className="mb-2 text-xs text-slate-700">Quando a Murad de algum escritório não sabe resolver um pedido, ela registra aqui e avisa a pessoa que levou ao supervisor — você. Escreva a resposta e clique em <strong>Responder</strong>: ela volta para a pessoa como mensagem da Murad. Depois clique em <strong>Resolvido</strong>.</p>
+      <p className="mb-2 text-xs text-slate-700">Quando a {NOME_ASSISTENTE} de algum escritório não sabe resolver um pedido, ela registra aqui e avisa a pessoa que levou ao supervisor — você. Escreva a resposta e clique em <strong>Responder</strong>: ela volta para a pessoa como mensagem da {NOME_ASSISTENTE}. Depois clique em <strong>Resolvido</strong>.</p>
       {ativarAvisos && <div className="mb-2">{ativarAvisos}</div>}
       <label className="mb-2 flex items-center gap-2 text-xs text-slate-700"><input type="checkbox" checked={todas} onChange={(e) => setTodas(e.target.checked)} /> Ver também os resolvidos</label>
       {msg && <p role="status" className="mb-2 rounded border border-sky-200 bg-white p-2 text-sm text-slate-800">{msg}</p>}
@@ -75,11 +76,11 @@ export function PainelChamadosSupervisor({ ativarAvisos, aoMudar }: { ativarAvis
               {ctx.escritorio && ctx.escritorio !== c.login ? ` · escritório ${ctx.escritorio}` : ''} · {c.sistema}
               {ctx.empresaNome || c.cnpj ? ` · empresa ${ctx.empresaNome || ''}${c.cnpj ? ` (CNPJ ${c.cnpj})` : ''}` : ''}
               {ctx.tela ? ` · tela ${ctx.tela}` : ''} · {hora(c.em)}
-              {ctx.origem === 'automatico' ? ' · registrado pelo servidor (a Murad prometeu e não tinha registrado)' : ''}
+              {ctx.origem === 'automatico' ? ` · registrado pelo servidor (a ${NOME_ASSISTENTE} prometeu e não tinha registrado)` : ''}
               {c.resolvida ? ' · RESOLVIDO' : ''}
             </p>
             <p className="mt-1 font-medium text-slate-900">{c.pergunta}</p>
-            {ctx.respostaMurad && <p className="mt-1 text-xs text-slate-600">A Murad respondeu: {ctx.respostaMurad}</p>}
+            {ctx.respostaMurad && <p className="mt-1 text-xs text-slate-600">A {NOME_ASSISTENTE} respondeu: {ctx.respostaMurad}</p>}
             {c.resposta && <p className="mt-1 rounded bg-green-50 p-2 text-xs text-green-900">Sua resposta ({hora(c.respondidaEm)}): {c.resposta} {c.respostaLidaEm ? `· a pessoa já viu (${hora(c.respostaLidaEm)})` : '· a pessoa ainda não abriu o sistema'}</p>}
             {!c.resolvida && (
               <div className="mt-2 flex flex-col gap-2 sm:flex-row">
@@ -122,7 +123,7 @@ export function SinoChamadosSupervisor({ ativarAvisos }: { ativarAvisos?: React.
   return (
     <>
       {!aberto && (
-        <button type="button" onClick={() => setAberto(true)} title="Chamados para o supervisor: pedidos que a Murad não soube resolver"
+        <button type="button" onClick={() => setAberto(true)} title={`Chamados para o supervisor: pedidos que a ${NOME_ASSISTENTE} não soube resolver`}
           className={`fixed bottom-3 left-3 z-[2147483000] rounded-full px-3 py-1.5 text-sm font-semibold text-white shadow-lg ${n.novos ? 'animate-pulse bg-red-700' : 'bg-sky-800'}`}>
           🔔 <span className="hidden sm:inline">Chamados para o supervisor </span>({n.abertos})
         </button>
@@ -162,7 +163,7 @@ export function RespostasDoSupervisor() {
   const r = respostas[0];
   return (
     <div role="status" aria-live="polite" className="fixed bottom-3 left-3 right-3 z-[2147482999] mx-auto max-w-md rounded-xl border-2 border-sky-300 bg-white p-3 text-sm shadow-xl">
-      <p className="font-semibold text-sky-900">Murad: chegou a resposta do meu supervisor{respostas.length > 1 ? ` (1 de ${respostas.length})` : ''}</p>
+      <p className="font-semibold text-sky-900">{NOME_ASSISTENTE}: chegou a resposta do meu supervisor{respostas.length > 1 ? ` (1 de ${respostas.length})` : ''}</p>
       <p className="mt-1 text-xs text-slate-600">Você perguntou: {r.pergunta}</p>
       <p className="mt-1 whitespace-pre-wrap text-slate-900">{r.resposta}</p>
       <div className="mt-2 flex justify-end"><button type="button" onClick={() => void lida(r.id)} className="rounded bg-sky-700 px-3 py-1.5 font-semibold text-white">Entendi</button></div>

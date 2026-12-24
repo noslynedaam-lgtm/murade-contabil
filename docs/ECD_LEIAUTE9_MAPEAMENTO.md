@@ -1,10 +1,10 @@
 # ECD leiaute 9 — mapeamento de implementação
 
-Este documento separa os dados que já existem no Murade dos dados/registros que ainda precisam ser modelados antes de gerar um TXT de ECD. Não é uma especificação completa do leiaute e não autoriza transmissão. A fonte normativa deve ser sempre o [Manual oficial da ECD — leiaute 9, atualização de janeiro de 2026](https://www.gov.br/sped/pt-br/assuntos/escrituracoes-digitais/ecd/manuais-e-documentos-tecnicos/manual_de_orientacao_da_ecd_leiaute_9_janeiro_2026.pdf), junto das tabelas e regras vigentes no PGE.
+Este documento separa os dados que já existem no Rumvex dos dados/registros que ainda precisam ser modelados antes de gerar um TXT de ECD. Não é uma especificação completa do leiaute e não autoriza transmissão. A fonte normativa deve ser sempre o [Manual oficial da ECD — leiaute 9, atualização de janeiro de 2026](https://www.gov.br/sped/pt-br/assuntos/escrituracoes-digitais/ecd/manuais-e-documentos-tecnicos/manual_de_orientacao_da_ecd_leiaute_9_janeiro_2026.pdf), junto das tabelas e regras vigentes no PGE.
 
 ## Mapeamento inicial
 
-| Grupo/registro do leiaute | Dados atuais no Murade | Lacuna antes de gerar |
+| Grupo/registro do leiaute | Dados atuais no Rumvex | Lacuna antes de gerar |
 | --- | --- | --- |
 | Identificação da escrituração (`0000`, `I010`) | CNPJ, razão social e dados cadastrais da empresa; lançamentos por competência/data | Forma de escrituração escolhida pelo responsável e demais campos do registro conforme o período e a situação da empresa |
 | Plano (`I050` e registros associados) | Contas, código, descrição, natureza, nível e tipo analítica/sintética | Campos e regras completos do plano no leiaute, contas referenciais quando exigidas e validação de vínculos/níveis |
@@ -26,4 +26,4 @@ Este documento separa os dados que já existem no Murade dos dados/registros que
 
 ## Estado atual
 
-O Murade ainda não implementa esses registros como TXT ECD nem executa validação pelo PGE. O CSV da tela é checklist interno. Este mapeamento orienta a implementação seguinte e não deve ser apresentado como arquivo ou validação oficial.
+O Rumvex ainda não implementa esses registros como TXT ECD nem executa validação pelo PGE. O CSV da tela é checklist interno. Este mapeamento orienta a implementação seguinte e não deve ser apresentado como arquivo ou validação oficial.

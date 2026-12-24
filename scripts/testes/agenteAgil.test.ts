@@ -137,9 +137,9 @@ test('permissão: pergunta "como excluo" nunca vira ação; exclusão só com or
   assert.match(REGRA_PERMISSAO, /PEDIR com todas as letras/);
 });
 
-test('nome "Murad": apresentação do primeiro contato e saudação curta depois', () => {
-  assert.equal(NOME_DA_AGENTE, 'Murad');
-  assert.equal(fraseDeApresentacao('Ana'), 'Prazer, Ana! Meu nome é Murad. Qualquer coisa, é só me chamar pelo nome: "Murad, me ajuda com..." ou "Murad, faz tal coisa", que eu já te respondo.');
+test('nome "Vex": apresentação do primeiro contato e saudação curta depois', () => {
+  assert.equal(NOME_DA_AGENTE, 'Vex');
+  assert.equal(fraseDeApresentacao('Ana'), 'Prazer, Ana! Meu nome é Vex. Qualquer coisa, é só me chamar pelo nome: "Vex, me ajuda com..." ou "Vex, faz tal coisa", que eu já te respondo.');
   assert.equal(fraseDeSaudacao('Ana'), 'Oi, Ana.');
 });
 
@@ -165,7 +165,7 @@ test('janela em uso: só a que tem foco responde; escondida nunca; sem foco nenh
   assert.equal(dominioPai('fiscal.murad.app'), 'murad.app');
   assert.equal(dominioPai('murade-dp.onrender.com'), null, 'onrender.com é sufixo público: cada sistema é um site separado');
   assert.equal(dominioPai('localhost'), null);
-  assert.match(dicaDeChamada(true), /Diga "Murad"/);
+  assert.match(dicaDeChamada(true), /Diga "Vex"/);
   assert.match(dicaDeChamada(false), /Toque no microfone/);
 });
 
@@ -186,7 +186,7 @@ test('dica de ajuda por inatividade: só na primeira semana, parado 20 s, 1 vez 
   const { AJUDA_PARADO_MS, FRASE_AJUDA, deveOferecerAjuda } = await import('../../src/data/agenteAgil');
   const agora = 10 * 24 * 60 * 60_000;
   const base = { primeiroUsoMs: agora - 2 * 24 * 60 * 60_000, ofertas: {}, desligada: false };
-  assert.equal(FRASE_AJUDA, 'Precisa de ajuda? É só dizer "Murad".');
+  assert.equal(FRASE_AJUDA, 'Precisa de ajuda? É só dizer "Vex".');
   assert.equal(deveOferecerAjuda(base, 'folha', agora, agora - AJUDA_PARADO_MS, '2026-11-27'), true);
   assert.equal(deveOferecerAjuda(base, 'folha', agora, agora - 5000, '2026-11-27'), false, 'mexeu há pouco');
   assert.equal(deveOferecerAjuda({ ...base, ofertas: { folha: '2026-11-27' } }, 'folha', agora, 0, '2026-11-27'), false, 'já ofereceu hoje nesta tela');

@@ -467,8 +467,8 @@ test('nome: saneado (curto, sem HTML, sem símbolos, máx 40) e aceita a frase f
 });
 test('nome: pergunta fixa, boas-vindas com o nome só depois dele e sem nome continuam as mesmas', () => {
   assert.equal(PERGUNTA_NOME, 'Como posso te chamar?');
-  assert.match(textoBoasVindas(1, false, 'Ana')!, /^Prazer, Ana! Meu nome é Murad\./); assert.match(textoBoasVindas(3, false, 'Ana')!, /^Que bom ter você de volta, Ana!/);
-  assert.match(textoBoasVindas(1)!, /^Prazer! Meu nome é Murad\. /); assert.equal(textoBoasVindas(6, false, 'Ana'), null);
+  assert.match(textoBoasVindas(1, false, 'Ana')!, /^Prazer, Ana! Meu nome é Vex\./); assert.match(textoBoasVindas(3, false, 'Ana')!, /^Que bom ter você de volta, Ana!/);
+  assert.match(textoBoasVindas(1)!, /^Prazer! Meu nome é Vex\. /); assert.equal(textoBoasVindas(6, false, 'Ana'), null);
   assert.equal(textoBoasVindas(5, true, 'Ana'), textoBoasVindas(1, false, 'Ana'));
 });
 test('Agente: "mudar meu nome" vira cartão, só grava depois do sim e recusa nome inválido', async () => {
@@ -520,7 +520,7 @@ test('nome, resposta logo na primeira pergunta: frase com o nome, boas-vindas e 
     const svc = criarServicoMeuJeito(consultar); await svc.garantirTabelas();
     const { sessoes: [bia] } = await escritorio(consultar, ['bia'], true);
     const a = await svc.abrir(bia, H()); assert.equal(a.perguntarNome, true);
-    const r = await svc.definirNome(bia, 'Bia'); assert.equal(r.nome, 'Bia'); assert.equal(r.boasVindas, textoBoasVindas(1, false, 'Bia')); assert.equal(r.frase, textoBoasVindas(1, false, 'Bia')); assert.match(r.frase, /^Prazer, Bia! Meu nome é Murad/); assert.equal(r.oferecerApresentacao, true);
+    const r = await svc.definirNome(bia, 'Bia'); assert.equal(r.nome, 'Bia'); assert.equal(r.boasVindas, textoBoasVindas(1, false, 'Bia')); assert.equal(r.frase, textoBoasVindas(1, false, 'Bia')); assert.match(r.frase, /^Prazer, Bia! Meu nome é Vex/); assert.equal(r.oferecerApresentacao, true);
     const r2 = await svc.definirNome(bia, 'Bianca'); assert.equal(r2.boasVindas, null); assert.equal(r2.oferecerApresentacao, false); assert.equal(r2.frase, 'Combinado, vou te chamar de Bianca.');
     assert.equal((await svc.abrir(bia, H())).perguntarNome, false);
     assert.equal((await consultar(`SELECT nome_tratamento FROM contabil_auth_users WHERE id=$1`, [bia.userId])).rows[0].nome_tratamento, 'Bianca');

@@ -1,3 +1,4 @@
+import { NOME_ASSISTENTE } from "../../utils/marca";
 import { comMarcaNova } from "../../utils/marca";
 import React, { useState } from "react";
 import { TabId, EmpresaDados, LancamentoContabil, OrgaoConectado, LembreteItem } from "../../types";
@@ -163,7 +164,7 @@ export const InicioTab: React.FC<InicioTabProps> = ({
     },
     {
       id: "ia-premium",
-      titulo: "IA Murad Premium",
+      titulo: `IA ${NOME_ASSISTENTE} Premium`,
       subtitulo: "Assistente contábil e tributário com interação por voz, pareceres e diagnósticos.",
       icone: Sparkles,
       tag: "Voz",

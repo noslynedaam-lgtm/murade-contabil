@@ -101,7 +101,7 @@ export function montarRotasBackupAgendado(
       if (!reg || !arquivo) return res.status(404).json({ sucesso: false, motivo: 'Backup não encontrado para o seu escritório (ou o arquivo já saiu pela retenção).' });
       res.setHeader('Content-Type', 'application/octet-stream');
       res.setHeader('X-Content-Type-Options', 'nosniff');
-      res.setHeader('Content-Disposition', `attachment; filename="${(reg.nomeArquivo || `${reg.id}.murade`).replace(/[^A-Za-z0-9._-]/g, '')}"`);
+      res.setHeader('Content-Disposition', `attachment; filename="${(reg.nomeArquivo || `${reg.id}.rumvex`).replace(/[^A-Za-z0-9._-]/g, '')}"`);
       return res.send(arquivo);
     } catch (e) { return falha(res, 'baixar', e); }
   });
@@ -122,7 +122,7 @@ export function montarRotasBackupAgendado(
     try {
       const s = sessao(req);
       const corpo = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
-      if (corpo.length < 20) return res.status(400).json({ sucesso: false, motivo: 'Escolha o arquivo .murade do backup.' });
+      if (corpo.length < 20) return res.status(400).json({ sucesso: false, motivo: 'Escolha o arquivo do backup (.rumvex, ou .murade nos mais antigos).' });
       return res.json({ sucesso: true, ...(await servico.previaRestauracao(s.tenantId, s.login, { arquivo: corpo })) });
     } catch (e) { return falha(res, 'prévia do arquivo', e); }
   });

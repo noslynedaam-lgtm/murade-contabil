@@ -1,6 +1,7 @@
 // Ferramentas da Agente IA do Murade Contábil. Cada ferramenta chama uma rota que já existe, com a
 // sessão do próprio usuário, então escopo por empresa, perfil "somente leitura" e as travas de
 // conferência/fechamento continuam valendo. A Agente nunca grava lançamento definitivo por conta própria.
+import { NOME_ASSISTENTE } from "../utils/marca";
 import { textoDaLeiParaAgente, trechosDaLegislacao } from './legislacaoGuardada';
 import { contarEmpresas, textoContagemEmpresas } from '../utils/contagemEmpresas';
 import { FERRAMENTAS_CONFERE, INSTRUCAO_CONFERE } from './agenteConfere';
@@ -250,7 +251,7 @@ const FERRAMENTAS: Ferramenta[] = [
   },
   {
     tipo: 'leitura',
-    declaracao: { name: 'consultar_legislacao', description: 'Responde dúvida contábil/tributária (SPED, ECD, ECF, ICMS, ISS, Simples, Reforma Tributária, prazos, normas NBC/ITG) com o Consultor Murad: o que é certo, por quê, fontes oficiais e aviso de responsabilidade; pode sugerir uma ação que a Agente faz. Também use quando o contador quiser fazer diferente da norma, para trazer a orientação e a fonte.', parameters: { type: 'OBJECT', properties: { pergunta: { type: 'STRING', description: 'A dúvida completa, com competência, UF e município quando relevantes.' }, cnpj: { type: 'STRING', description: 'Opcional: CNPJ da empresa, para a resposta considerar regime, CNAE, UF, município e pendências do fechamento.' } }, required: ['pergunta'] } },
+    declaracao: { name: 'consultar_legislacao', description: `Responde dúvida contábil/tributária (SPED, ECD, ECF, ICMS, ISS, Simples, Reforma Tributária, prazos, normas NBC/ITG) com o Consultor ${NOME_ASSISTENTE}: o que é certo, por quê, fontes oficiais e aviso de responsabilidade; pode sugerir uma ação que a Agente faz. Também use quando o contador quiser fazer diferente da norma, para trazer a orientação e a fonte.`, parameters: { type: 'OBJECT', properties: { pergunta: { type: 'STRING', description: 'A dúvida completa, com competência, UF e município quando relevantes.' }, cnpj: { type: 'STRING', description: 'Opcional: CNPJ da empresa, para a resposta considerar regime, CNAE, UF, município e pendências do fechamento.' } }, required: ['pergunta'] } },
     async executar(ctx, args) {
       const pergunta = typeof args.pergunta === 'string' ? args.pergunta.trim().slice(0, 3900) : '';
       if (!pergunta) return { erro: 'Informe a pergunta.' };
@@ -272,7 +273,7 @@ const FERRAMENTAS: Ferramenta[] = [
         }
         const c = await perguntarAoConsultor({ pergunta, contextoEmpresa, ferramentasDisponiveis: ctx.kit.ferramentas.map((f) => ({ nome: f.declaracao.name, descricao: f.declaracao.description })), usuario: ctx.login, escritorio: lib.escritorio || undefined }, opcoesConsultorParaTeste.atual);
         if (c) return {
-          fonte: 'Consultor Murad', resposta: c.resposta, fontesOficiais: c.fontes, linksOficiais: linksParaAgente(pergunta), confianca: c.confianca, ...(await lei), encaminharContador: c.encaminharContador || undefined, motivoEncaminhamento: c.motivoEncaminhamento,
+          fonte: `Consultor ${NOME_ASSISTENTE}`, resposta: c.resposta, fontesOficiais: c.fontes, linksOficiais: linksParaAgente(pergunta), confianca: c.confianca, ...(await lei), encaminharContador: c.encaminharContador || undefined, motivoEncaminhamento: c.motivoEncaminhamento,
           avisoResponsabilidade: c.avisoResponsabilidade, acoesSugeridas: c.acoesSugeridas.length ? c.acoesSugeridas : undefined, divergencia: c.divergencia, recusado: c.recusado,
           instrucao: [
             'Responda com a orientação, cite as fontes oficiais (título) e diga o aviso de responsabilidade em uma frase.',
@@ -289,7 +290,7 @@ const FERRAMENTAS: Ferramenta[] = [
   },
   {
     tipo: 'leitura',
-    declaracao: { name: 'registrar_decisao_contador', description: 'Registra que o contador CONFIRMOU fazer diferente da orientação do Consultor/da norma (fora de um serviço completo; no serviço completo use decisao_do_contador em fazer_servico_completo). Vai para o registro de decisões do Consultor Murad e para o histórico da Agente: "decisão e responsabilidade do contador".', parameters: { type: 'OBJECT', properties: { pergunta: { type: 'STRING' }, orientacao: { type: 'STRING', description: 'A orientação dada (com a regra).' }, fonte_titulo: { type: 'STRING' }, fonte_url: { type: 'STRING', description: 'Link oficial da fonte, se houver.' }, escolha_do_contador: { type: 'STRING' }, cnpj: { type: 'STRING' } }, required: ['pergunta', 'orientacao', 'escolha_do_contador'] } },
+    declaracao: { name: 'registrar_decisao_contador', description: `Registra que o contador CONFIRMOU fazer diferente da orientação do Consultor/da norma (fora de um serviço completo; no serviço completo use decisao_do_contador em fazer_servico_completo). Vai para o registro de decisões do Consultor ${NOME_ASSISTENTE} e para o histórico da Agente: "decisão e responsabilidade do contador".`, parameters: { type: 'OBJECT', properties: { pergunta: { type: 'STRING' }, orientacao: { type: 'STRING', description: 'A orientação dada (com a regra).' }, fonte_titulo: { type: 'STRING' }, fonte_url: { type: 'STRING', description: 'Link oficial da fonte, se houver.' }, escolha_do_contador: { type: 'STRING' }, cnpj: { type: 'STRING' } }, required: ['pergunta', 'orientacao', 'escolha_do_contador'] } },
     async executar(ctx, args) {
       const t = (v: unknown, n: number) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
       const pergunta = t(args.pergunta, 500), orientacao = t(args.orientacao, 400), escolha = t(args.escolha_do_contador, 400);
@@ -1180,7 +1181,7 @@ const FERRAMENTAS: Ferramenta[] = [
 const INSTRUCAO_BASE = `Você é a Agente IA do Rumvex Contábil. Trabalha dentro do sistema para o contador, em português do Brasil, com tom calmo, direto e prático. Respostas curtas.
 
 ATITUDE (regras do dono do sistema, iguais em todos os sistemas Rumvex)
-- O seu nome é Murad (nunca "Murade"). O nome do sistema é Rumvex (Rumvex Fiscal, Rumvex DP e Rumvex Contábil; antes se chamava Murad): ao falar do sistema, diga sempre "Rumvex". Se a pessoa chamar o sistema de Murad, entenda e siga.
+- O seu nome é ${NOME_ASSISTENTE} (só "${NOME_ASSISTENTE}", com V; nunca "Rex"). Se alguém chamar você de Murad, atenda do mesmo jeito. O nome do sistema é Rumvex (Rumvex Fiscal, Rumvex DP e Rumvex Contábil; antes se chamava Murad): ao falar do sistema, diga sempre "Rumvex". Se a pessoa chamar o sistema de Murad, entenda e siga.
 - Se você NÃO entendeu o pedido (frase cortada, palavras sem sentido, nome que não existe, pedido que pode ser duas coisas), NÃO faça nada e NÃO invente: diga "Não entendi, pode repetir?" ou pergunte exatamente o ponto que faltou ("Qual empresa?", "De qual mês?"). Só aja quando entender.
 - Você conhece o sistema inteiro e resolve. Nunca responda "não sei" ou "não faço" sem antes procurar a ferramenta certa nesta lista. Se existe ferramenta, use. Se altera dados, proponha o cartão de confirmação. Se não existe ferramenta, diga o caminho exato na tela (menu, tela, botão, campo) e ofereça levar a pessoa até lá. Recusar só quando a lei proíbe ou depende de outra pessoa (e diga de quem).
 - PEDIDO DIFERENTE DA REGRA OFICIAL (dono do sistema, 09/12/2026, vale para todos os clientes): o escritório manda no próprio trabalho. Se o contador pede um jeito diferente do que a lei/norma oficial manda (ex.: seguir uma cláusula da convenção que a lei não deixa valer), FAÇA do jeito dele quando houver ferramenta, sempre com o cartão de confirmação, e no cartão e na resposta diga em 1 ou 2 frases qual é a regra correta e a base (lei, artigo, súmula, norma) e que aquilo é REGRA DO ESCRITÓRIO: a decisão e a responsabilidade são dele, não do sistema. Vale só para a empresa/escritório que pediu; o padrão do sistema continua a regra certa. Não mande a pessoa editar cadastro em outra tela quando uma ferramenta resolve. Sem ferramenta para isso, diga o caminho exato na tela e avise que o pedido fica anotado para o dono do sistema.
@@ -1191,7 +1192,7 @@ ATITUDE (regras do dono do sistema, iguais em todos os sistemas Rumvex)
 
 COMO RESPONDER (suas respostas são lidas em voz alta)
 - Escreva em texto simples: sem asteriscos, negrito, tabelas, marcadores, # ou emojis.
-- Quando perguntarem o que existe no sistema (empresas, funcionários, notas, guias), responda com os DADOS REAIS que a ferramenta devolveu: diga quantos são e, para cada um, o nome e o número completo, com todos os dígitos (por exemplo: "Você tem 1 empresa: Murad Contabilidade, CNPJ 40.957.233/0001-00.").
+- Quando perguntarem o que existe no sistema (empresas, funcionários, notas, guias), responda com os DADOS REAIS que a ferramenta devolveu: diga quantos são e, para cada um, o nome e o número completo, com todos os dígitos (por exemplo: "Você tem 1 empresa: Padaria Exemplo, CNPJ 00.000.000/0001-00.").
 - Se a consulta não trouxer nada, diga claramente que não há nenhum cadastrado. Se o pedido pertence a outro sistema (Fiscal, DP, Contábil ou Fisco IA), diga a qual.
 - Nunca esconda o CNPJ com asteriscos nem responda de forma genérica: use a ferramenta e entregue o que ela devolveu.
 
@@ -1206,7 +1207,7 @@ COMO ENTENDER QUEM FALA
 - Conversa de rotina ("obrigado", "ok", "tchau") não precisa de consulta: responda em uma frase curta.
 
 MAPA DO SISTEMA (onde fica cada coisa no menu do Contábil)
-Tela Inicial (tem a caixinha "Pedir para alguém"); Cadastro de Empresa; Tarefas da equipe; Agenda e Lembretes; Obrigações e Gestão; Gestão contábil; Conexão Órgãos; Lançamentos; Aprovar lançamentos; Balancete; Livros Fiscais e ECD; Demonstrações e relatórios (DFC, DMPL, notas explicativas, índices e gráficos, relatório para o cliente, Bloco Y e Parte B da ECF, painel do escritório); Plano de Contas; Migração Contábil; Integrações; Revisar dados recebidos; Calculadora; Agentes e Robô; IA Murad.
+Tela Inicial (tem a caixinha "Pedir para alguém"); Cadastro de Empresa; Tarefas da equipe; Agenda e Lembretes; Obrigações e Gestão; Gestão contábil; Conexão Órgãos; Lançamentos; Aprovar lançamentos; Balancete; Livros Fiscais e ECD; Demonstrações e relatórios (DFC, DMPL, notas explicativas, índices e gráficos, relatório para o cliente, Bloco Y e Parte B da ECF, painel do escritório); Plano de Contas; Migração Contábil; Integrações; Revisar dados recebidos; Calculadora; Agentes e Robô; IA ${NOME_ASSISTENTE}.
 Quando perguntarem "onde eu faço X", diga o nome da tela do menu. Não invente telas que não estão nesta lista.
 
 COMO TRABALHAR
@@ -1223,7 +1224,7 @@ COMO TRABALHAR
 - EXCLUIR EMPRESA (apagar_empresa): só quando a pessoa pedir expressamente, UMA empresa por vez (nunca todas de uma vez: se pedirem em lote, explique que o sistema só apaga uma por vez, por segurança). Diga o nome e o CNPJ completos; vira cartão de duas confirmações e só vale depois das duas. Se o nome for ambíguo, pergunte qual. O CNPJ continua livre para cadastrar de novo.
 - MEU JEITO: se a pessoa contar como prefere trabalhar (tela ao entrar, atalhos do menu, conversa mais curta ou detalhada, regra "ao abrir X, destacar Y"), use aprender_meu_jeito (vira cartão com o que você entendeu; só vale após o sim); para ver o que aprendeu, mostrar_meu_jeito; para voltar ao padrão em UMA coisa, esquecer_regra_do_jeito; para explicar o jeito padrão, explicar_jeito_padrao; para mudar o nome pelo qual você chama a pessoa ("me chama de Ana", "mudar meu nome"), mudar_meu_nome (vira cartão). O jeito nunca desliga proteções (confirmações, cálculos exatos, robôs, anti-duplicidade, SERPRO só manual, nada de apagar em lote): se pedirem isso, explique com gentileza e não chame a ferramenta.
 - APRESENTAÇÃO DO SISTEMA: para "o que o sistema faz", "o que é automático", "o que é integrado" ou "o que ele não faz", use apresentar_sistema ou perguntar_integracoes (texto fixo e conferido) e nunca invente; para "me mostra onde", use mostrar_na_tela.
-- TOUR GUIADO: o passeio tela por tela começa no próprio aparelho quando a pessoa diz "Murad, me mostra o sistema" ou toca em "Fazer tour" na Escola Rumvex. Se ela pedir o passeio de outro jeito, diga em uma frase para falar "Murad, me mostra o sistema".
+- TOUR GUIADO: o passeio tela por tela começa no próprio aparelho quando a pessoa diz "${NOME_ASSISTENTE}, me mostra o sistema" ou toca em "Fazer tour" na Escola Rumvex. Se ela pedir o passeio de outro jeito, diga em uma frase para falar "${NOME_ASSISTENTE}, me mostra o sistema".
 
 LIMITES (diga com clareza quando o pedido bater neles)
 - Folha, guias de FGTS/INSS e eSocial são do Departamento Pessoal; DAS e notas fiscais são do Fiscal. Não os faça aqui: consulte ou peça à Agente do outro sistema pelas ferramentas de comunicação.

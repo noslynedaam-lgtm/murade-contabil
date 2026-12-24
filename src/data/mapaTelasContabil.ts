@@ -220,7 +220,7 @@ export const ETAPAS_MENU_CONTABIL: string[] = [
 
 /** Id e etapa de cada item, na ordem em que o Sidebar desenha (lido do texto do arquivo). */
 export function itensDoMenuNoSidebar(sidebar: string): Array<{ id: string; grupo: string }> {
-  return [...sidebar.matchAll(/id: "([a-z-]+)" as TabId,\s*label: "[^"]+",\s*grupo: "([^"]*)"/g)].map((m) => ({ id: m[1], grupo: m[2] }));
+  return [...sidebar.matchAll(/id: "([a-z-]+)" as TabId,\s*label: (?:"[^"]+"|`[^`]+`),\s*grupo: "([^"]*)"/g)].map((m) => ({ id: m[1], grupo: m[2] }));
 }
 
 /** Confere a ordem do serviço no menu (vazio = tudo certo): Início primeiro, Escola por último, cada etapa num bloco só e na ordem. */

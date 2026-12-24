@@ -22,7 +22,7 @@ import { randomBytes } from 'crypto';
 
 export const MAGIA = Buffer.from('MURADEBK', 'ascii');
 export const VERSAO_FORMATO = 1;
-export const EXTENSAO = '.murade';
+export const EXTENSAO = '.rumvex'; // até 24/12/2026 era .murade: o arquivo antigo tem o mesmo conteúdo e continua sendo restaurado
 export const FORMATO_CONTEUDO = 'murade-backup-escritorio';
 
 export type SistemaMurade = 'dp' | 'fiscal' | 'contabil';
@@ -89,7 +89,7 @@ export class ErroArquivoBackup extends Error {
 
 /** Lê só o cabeçalho (não decifra). Serve para conferir sistema/escritório antes de abrir. */
 export function lerCabecalho(arquivo: Buffer): CabecalhoBackup {
-  if (arquivo.length < 13 || !arquivo.subarray(0, 8).equals(MAGIA)) throw new ErroArquivoBackup('Este arquivo não é um backup do Rumvex (.murade).', 'nao_e_murade');
+  if (arquivo.length < 13 || !arquivo.subarray(0, 8).equals(MAGIA)) throw new ErroArquivoBackup('Este arquivo não é um backup do Rumvex (.rumvex, ou .murade nos mais antigos).', 'nao_e_murade');
   if (arquivo[8] !== VERSAO_FORMATO) throw new ErroArquivoBackup(`Este backup é de uma versão do formato que este sistema não conhece (${arquivo[8]}).`, 'outra_versao');
   const tam = arquivo.readUInt32BE(9);
   if (tam < 2 || tam > 64 * 1024 || 13 + tam + 28 > arquivo.length) throw new ErroArquivoBackup('O arquivo de backup está incompleto ou corrompido.', 'corrompido');
@@ -127,7 +127,7 @@ export function nomeArquivo(sistema: SistemaMurade, tipo: 'completo' | 'alteraco
   const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(criadoEm);
   const v: Record<string, string> = {};
   for (const x of p) v[x.type] = x.value;
-  return `murade-${sistema}-${v.year}${v.month}${v.day}-${v.hour}${v.minute}-${tipo}-${id.replace(/-/g, '').slice(0, 8)}${EXTENSAO}`;
+  return `rumvex-${sistema}-${v.year}${v.month}${v.day}-${v.hour}${v.minute}-${tipo}-${id.replace(/-/g, '').slice(0, 8)}${EXTENSAO}`;
 }
 
 // ===== Cofre das chaves da nuvem do cliente (cifradas com a chave do escritório; nunca voltam para a tela) =====

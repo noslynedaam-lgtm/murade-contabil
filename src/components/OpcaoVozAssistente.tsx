@@ -1,3 +1,4 @@
+import { NOME_ASSISTENTE } from '../utils/marca';
 import React, { useEffect, useState } from 'react';
 import { assinarAgente } from '../utils/agenteParar';
 import { ID_VOZ_HUMANA, ouvirExemploDaVoz, pararHumana } from '../utils/vozHumana';
@@ -31,7 +32,7 @@ export function OpcaoVozAssistente({ className }: { className?: string }): React
     <div className={className} style={caixa} data-opcao="voz-da-assistente">
       <label htmlFor="opcao-voz-assistente"><strong>Voz da assistente</strong></label>
       <div style={linha}>
-        <span id="opcao-voz-assistente" style={{ ...seletor, display: 'flex', alignItems: 'center', fontWeight: 700 }}>Voz humana Murad</span>
+        <span id="opcao-voz-assistente" style={{ ...seletor, display: 'flex', alignItems: 'center', fontWeight: 700 }}>Voz humana {NOME_ASSISTENTE}</span>
         <button type="button" onClick={ouvir} style={botao} aria-pressed={tocando}>{tocando ? 'Parar' : 'Ouvir exemplo'}</button>
       </div>
       <span id="opcao-voz-assistente-dica" style={dica}>

@@ -8,7 +8,7 @@ const FORMATO = 'murade-company-migration';
 export function baixarPacoteEmpresasMurade(empresas: EmpresaMuradeMigracao[]): void {
   const blob = new Blob([JSON.stringify({ formato: FORMATO, versao: 1, exportadoEm: new Date().toISOString(), empresas }, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob); const link = document.createElement('a');
-  link.href = url; link.download = `murade-empresas-${new Date().toISOString().slice(0, 10)}.json`; link.click(); URL.revokeObjectURL(url);
+  link.href = url; link.download = `rumvex-empresas-${new Date().toISOString().slice(0, 10)}.json`; link.click(); URL.revokeObjectURL(url);
 }
 export async function lerPacoteEmpresasMurade(arquivo: File): Promise<EmpresaMuradeMigracao[]> {
   if (arquivo.size > 20 * 1024 * 1024) throw new Error('O pacote excede o limite de 20 MB.');

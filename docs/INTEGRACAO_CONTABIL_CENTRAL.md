@@ -1,15 +1,15 @@
-# Integração central do Murade Contábil
+# Integração central do Rumvex Contábil
 
 ## Objetivo
 
-O Murade Contábil é o consumidor central da escrituração. O Fiscal e o Departamento Pessoal continuam sendo as fontes dos dados que produzem. O Fiscal é responsável pela captura das notas na SEFAZ; o Contábil não consulta a SEFAZ. As origens enviam ao Contábil dados já persistidos por filas autenticadas; o Contábil lê os registros recebidos por CNPJ e competência.
+O Rumvex Contábil é o consumidor central da escrituração. O Fiscal e o Departamento Pessoal continuam sendo as fontes dos dados que produzem. O Fiscal é responsável pela captura das notas na SEFAZ; o Contábil não consulta a SEFAZ. As origens enviam ao Contábil dados já persistidos por filas autenticadas; o Contábil lê os registros recebidos por CNPJ e competência.
 
 ## Fontes e dados
 
 | Origem | Dados a consultar | Chave de deduplicação |
 | --- | --- | --- |
-| Murade Fiscal | NF-e/CT-e recebidos e emitidos que a fonte disponibilizar; XML autorizado; livros de entrada e saída; apurações e guias com período, tributo, base e situação | CNPJ + chave de acesso; para apuração, CNPJ + tributo + competência + versão da origem |
-| Murade DP | Folha processada por competência; eventos e encargos calculados; provisões de férias e 13º; identificadores do processamento e situação de validação | CNPJ + competência + tipo de evento + identificador/versão do processamento |
+| Rumvex Fiscal | NF-e/CT-e recebidos e emitidos que a fonte disponibilizar; XML autorizado; livros de entrada e saída; apurações e guias com período, tributo, base e situação | CNPJ + chave de acesso; para apuração, CNPJ + tributo + competência + versão da origem |
+| Rumvex DP | Folha processada por competência; eventos e encargos calculados; provisões de férias e 13º; identificadores do processamento e situação de validação | CNPJ + competência + tipo de evento + identificador/versão do processamento |
 | Cadastro empresarial | Razão social, nome fantasia, CNPJ, inscrições, endereço/UF e contato empresarial | CNPJ |
 
 Certificados, senhas, CPF de funcionário, dados bancários e documentos pessoais não fazem parte do contrato geral de integração. O DP deve fornecer agregados contábeis por competência; detalhes individuais exigem finalidade e autorização próprias.
@@ -55,7 +55,7 @@ Certificados, senhas, CPF de funcionário, dados bancários e documentos pessoai
 ## Ativar primeiro acesso no Render
 
 1. Gere um token temporário no PowerShell local com `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Não envie o resultado pelo chat nem o coloque no repositório.
-2. No serviço web **Murade Contábil** do Render, abra **Environment**, adicione `CONTABIL_AUTH_BOOTSTRAP_TOKEN` e cole o token no campo privado de valor.
+2. No serviço web **Rumvex Contábil** do Render, abra **Environment**, adicione `CONTABIL_AUTH_BOOTSTRAP_TOKEN` e cole o token no campo privado de valor.
 3. Salve e aguarde o deploy terminar. Em seguida, abra o Contábil e use **Primeiro acesso** para criar o administrador; informe somente os CNPJs que esse usuário pode acessar.
 4. Depois que o primeiro acesso for confirmado, remova `CONTABIL_AUTH_BOOTSTRAP_TOKEN` do Render e faça novo deploy. As próximas entradas usam o login normal.
 

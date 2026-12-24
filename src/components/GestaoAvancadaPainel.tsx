@@ -1,6 +1,7 @@
 // Gestão contábil › Orçamento (previsto x realizado), Moeda estrangeira (PTAX) e Consolidação do grupo.
 // Cartões e tabelas com rolagem lateral (bons no celular). Lançamentos que estas telas preparam ficam PENDENTES DE APROVAÇÃO.
 // Excluir é uma operação (ou um grupo) por vez, com duas confirmações. A Murad faz tudo isto por voz/texto.
+import { NOME_ASSISTENTE } from "../utils/marca";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import type { ContaPlano, EmpresaDados, MetodoRota, RotaEscrituracao } from "../types";
 import { useExclusaoDuasEtapas } from "./ConfirmaExclusaoDuasEtapas";
@@ -56,13 +57,13 @@ export const OrcamentoPainel: React.FC<Props> = ({ empresa, contas, onRota, pode
   return (
     <section data-campo="gestao-orcamento" className="space-y-3 rounded-xl border border-slate-200 bg-white p-3 text-xs shadow-xs">
       <h3 className="text-sm font-bold text-slate-900">Orçamento (previsto x realizado)</h3>
-      <p className="text-slate-600">A Murad monta o orçamento do ano pelo realizado dos últimos 12 meses (lançamentos aprovados), mês a mês. Você ajusta em % (geral ou por conta) ou digita o valor de uma conta num mês — o que você digitar nunca é recalculado. O robô monta sozinho o orçamento do ano (e, de novembro em diante, o do ano seguinte) e compara todo mês, avisando os desvios relevantes. Ferramenta gerencial (não é obrigação legal).</p>
+      <p className="text-slate-600">A {NOME_ASSISTENTE} monta o orçamento do ano pelo realizado dos últimos 12 meses (lançamentos aprovados), mês a mês. Você ajusta em % (geral ou por conta) ou digita o valor de uma conta num mês — o que você digitar nunca é recalculado. O robô monta sozinho o orçamento do ano (e, de novembro em diante, o do ano seguinte) e compara todo mês, avisando os desvios relevantes. Ferramenta gerencial (não é obrigação legal).</p>
       <Aviso lista={d?.avisos} />
       <div className="flex flex-wrap items-end gap-2">
         <label className="font-semibold">Ano<input data-campo="orcamento-ano" type="number" className={campo} value={ano} onChange={(e) => setAno(Number(e.target.value) || ano)} /></label>
         <label className="font-semibold">Mês da comparação<select data-campo="orcamento-mes" className={campo} value={mes} onChange={(e) => setMes(e.target.value)}>{MESES.map((m) => <option key={m} value={m}>{nomeMes(m)}</option>)}</select></label>
         <label className="font-semibold">Ajuste geral (%)<input data-campo="orcamento-ajuste" className={campo} placeholder="ex.: 5" value={ajuste} onChange={(e) => setAjuste(e.target.value)} /></label>
-        {!o && <button type="button" data-campo="orcamento-montar" className={azul} disabled={!podeGravar} onClick={() => void montar(false)}>Montar orçamento de {ano} (Murad)</button>}
+        {!o && <button type="button" data-campo="orcamento-montar" className={azul} disabled={!podeGravar} onClick={() => void montar(false)}>Montar orçamento de {ano} ({NOME_ASSISTENTE})</button>}
         {o && <button type="button" data-campo="orcamento-refazer" className={claro} disabled={!podeGravar} onClick={() => void montar(true)}>Refazer pelo realizado</button>}
         {o && ajuste && <button type="button" className={claro} disabled={!podeGravar} onClick={() => void ajustar({ ajusteGeralPct: ajuste })}>Aplicar ajuste geral</button>}
         {o && o.situacao !== "aprovado" && <button type="button" data-campo="orcamento-aprovar" className={claro} disabled={!podeGravar} onClick={() => void ajustar({ aprovar: true })}>Aprovar orçamento</button>}
@@ -93,7 +94,7 @@ export const OrcamentoPainel: React.FC<Props> = ({ empresa, contas, onRota, pode
             <div className="flex flex-wrap gap-1 sm:col-span-4">{MESES.map((m) => <label key={m} className={`cursor-pointer rounded border px-2 py-1 ${ed.meses.includes(m) ? "border-blue-700 bg-blue-50" : "border-slate-300"}`}><input type="checkbox" className="mr-1" checked={ed.meses.includes(m)} onChange={(e) => setEd({ ...ed, meses: e.target.checked ? [...ed.meses, m] : ed.meses.filter((x) => x !== m) })} />{nomeMes(m)}</label>)}</div>
             <div className="flex flex-wrap gap-2 sm:col-span-4">
               <button type="button" className={azul} disabled={!podeGravar || !ed.conta || (!ed.ajusteConta && !(ed.valor && ed.meses.length))} onClick={() => void ajustar({ conta: ed.conta, ...(ed.ajusteConta ? { ajusteContaPct: ed.ajusteConta } : {}), ...(ed.valor && ed.meses.length ? { valor: ed.valor, meses: ed.meses } : {}) })}>Gravar ajuste da conta</button>
-              <button type="button" className={claro} disabled={!podeGravar || !ed.conta} onClick={() => void ajustar({ conta: ed.conta, ajusteContaPct: null, limparDigitado: true, meses: ed.meses })}>Voltar ao cálculo da Murad</button>
+              <button type="button" className={claro} disabled={!podeGravar || !ed.conta} onClick={() => void ajustar({ conta: ed.conta, ajusteContaPct: null, limparDigitado: true, meses: ed.meses })}>Voltar ao cálculo da {NOME_ASSISTENTE}</button>
             </div>
           </div>
         </>
@@ -335,7 +336,7 @@ export const ConsolidacaoPainel: React.FC<{ podeGravar: boolean }> = ({ podeGrav
         ))}
         {sel && <p className="mt-2 text-slate-500">{Object.keys(contasG).length ? "" : "Grave o grupo para carregar os planos de contas das empresas."}</p>}
         <p className="mt-2 font-semibold">Contas intercompanhia (o que uma empresa tem a receber/pagar ou vendeu/comprou da outra)</p>
-        {sug.length ? <p className="text-slate-600">Sugestões da Murad (pela descrição das contas): {sug.slice(0, 8).map((s: any) => `${nomeEmp(s.cnpj)} ${s.conta} "${s.descricao}"`).join("; ")}.</p> : null}
+        {sug.length ? <p className="text-slate-600">Sugestões da {NOME_ASSISTENTE} (pela descrição das contas): {sug.slice(0, 8).map((s: any) => `${nomeEmp(s.cnpj)} ${s.conta} "${s.descricao}"`).join("; ")}.</p> : null}
         {g.intercompanhia.map((p: any, i: number) => (
           <div key={i} className="mt-2 grid gap-2 rounded border border-slate-200 p-2 sm:grid-cols-6">
             <label className="font-semibold sm:col-span-2">Descrição<input className={campo} value={p.descricao} onChange={(e) => { const l = [...g.intercompanhia]; l[i] = { ...p, descricao: e.target.value }; setG({ ...g, intercompanhia: l }); }} /></label>

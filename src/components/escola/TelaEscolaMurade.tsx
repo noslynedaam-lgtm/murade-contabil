@@ -1,6 +1,7 @@
 // ESCOLA MURADE — aba própria para ensinar iniciantes. Trilhas → aulas → progresso, glossário "O que é isso?" e o painel do
 // gestor. Adicional pago: sem liberação mostra só a apresentação e o aviso para falar com o fornecedor.
 // Celular: sem faixa fixa no topo; abas roláveis e listas em uma coluna.
+import { NOME_ASSISTENTE } from '../../utils/marca';
 import React, { useEffect, useState } from 'react';
 import { GraduationCap, Search } from 'lucide-react';
 import { SISTEMA_ESCOLA, TRILHAS as TRILHAS_DO_SISTEMA, type TermoGlossario, type TrilhaEscola } from '../../data/escolaConteudo';
@@ -106,7 +107,7 @@ export const TelaEscolaMurade: React.FC<{ onVoltar?: () => void }> = ({ onVoltar
           <div className="flex flex-wrap gap-2">
             <button id="escola-demo-completa" type="button" onClick={() => { setAba('trilhas'); setDemoAberta(true); }} className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-blue-800 shadow hover:bg-blue-50">▶ Assistir</button>
             {/* Tour guiado: a Murad passeia pelas telas de verdade, só abrindo e destacando (nunca clica em nada). */}
-            <button id="escola-fazer-tour" type="button" title="A Murad mostra as telas do sistema, uma por vez" onClick={() => iniciarTour()} className="rounded-full bg-amber-400 px-4 py-2 text-sm font-extrabold text-slate-900 shadow hover:bg-amber-300">🧭 {ROTULO_BOTAO_TOUR}</button>
+            <button id="escola-fazer-tour" type="button" title={`A ${NOME_ASSISTENTE} mostra as telas do sistema, uma por vez`} onClick={() => iniciarTour()} className="rounded-full bg-amber-400 px-4 py-2 text-sm font-extrabold text-slate-900 shadow hover:bg-amber-300">🧭 {ROTULO_BOTAO_TOUR}</button>
           </div>
         </section>
       )}

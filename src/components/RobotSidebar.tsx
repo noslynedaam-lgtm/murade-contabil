@@ -1,3 +1,4 @@
+import { NOME_ASSISTENTE } from "../utils/marca";
 import React, { useEffect, useState } from "react";
 import { useFecharNoVoltar } from "../hooks/useVoltarCelular";
 import { Bot, CheckCircle2, RefreshCw, AlertCircle, ArrowUpRight } from "lucide-react";
@@ -46,7 +47,7 @@ export const RobotSidebar: React.FC<RobotSidebarProps> = ({
       <div className="bg-gradient-to-b from-[#EEF4F9] via-[#E8EFF6] to-[#DEE8F3] text-slate-800 rounded-xl p-5 shadow-xs border border-[#CBD5E1]">
         <h3 className="text-sm font-extrabold text-slate-900 text-center uppercase tracking-wider mb-3 flex items-center justify-center gap-1.5">
           <Bot className="w-4 h-4 text-blue-600" />
-          <span>Agente & Robô Murad</span>
+          <span>Agente & Robô {NOME_ASSISTENTE}</span>
         </h3>
 
         {/* Avatar Animado que sobe e desce */}
@@ -134,7 +135,7 @@ export const RobotSidebar: React.FC<RobotSidebarProps> = ({
             onClick={() => onNavigateTab("ia-premium")}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-3 rounded-lg text-xs transition flex items-center justify-center gap-2 cursor-pointer shadow-xs"
           >
-            <span>🧠 Abrir IA Murad Premium (Voz v3.0)</span>
+            <span>🧠 Abrir IA {NOME_ASSISTENTE} Premium (Voz v3.0)</span>
           </button>
 
           <button

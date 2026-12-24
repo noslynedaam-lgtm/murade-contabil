@@ -1,6 +1,6 @@
 # Validação da migração do PostgreSQL
 
-Este roteiro prepara a conferência do banco persistente do Murade Contábil. A verificação automatizada é somente leitura: não cria tabelas, não altera registros e não imprime `DATABASE_URL`, senhas, hashes, nomes de usuários ou dados de empresas.
+Este roteiro prepara a conferência do banco persistente do Rumvex Contábil. A verificação automatizada é somente leitura: não cria tabelas, não altera registros e não imprime `DATABASE_URL`, senhas, hashes, nomes de usuários ou dados de empresas.
 
 ## Comando automatizado
 

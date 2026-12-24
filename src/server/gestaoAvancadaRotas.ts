@@ -7,6 +7,7 @@
 //  - Consolidação: balanço e DRE consolidados de um grupo de empresas do escritório, com eliminações (CPC 36 (R3)).
 // Robôs: calculam, preparam para aprovação e avisam. Nunca aprovam, nunca transmitem, nunca consultam o Serpro e nunca
 // sobrescrevem o que uma pessoa gravou ou aprovou.
+import { NOME_ASSISTENTE } from "../utils/marca";
 import crypto from "node:crypto";
 import type express from "express";
 import type { ContaPlano, LancamentoContabil } from "../types";
@@ -77,7 +78,7 @@ export async function roboOrcamento(q: Consultar, agora = new Date(), ws: Acesso
       // monta sozinho o orçamento do ano corrente (se ainda não tem) e, de novembro em diante, o do ano seguinte
       for (const alvo of [ano, ...(Number(hoje.slice(5, 7)) >= 11 ? [ano + 1] : [])]) {
         if (await lerOrcamento(q, cnpj, alvo)) continue;
-        const o = montarOrcamento({ cnpj, ano: alvo, contas, lancamentos: lanc, baseAte: baseAtePadrao(alvo, hoje), ajustes: ajustesDe(payload), autor: "Murad (robô do orçamento)", agora });
+        const o = montarOrcamento({ cnpj, ano: alvo, contas, lancamentos: lanc, baseAte: baseAtePadrao(alvo, hoje), ajustes: ajustesDe(payload), autor: `${NOME_ASSISTENTE} (robô do orçamento)`, agora });
         if (o.linhas.length && await inserirOrcamentoSeNovo(q, o)) criados++;
       }
       // compara o mês anterior (completo) e o acumulado do ano dele
@@ -343,7 +344,7 @@ export async function roboBlocoK(q: Consultar, agora = new Date(), ws: AcessoWor
         const fresco = await lerGrupo(q, tenant, grupo.id); // relê para não perder o que a pessoa acabou de gravar
         if (fresco) {
           const refeito = mapearAutomaticoBlocoK(fresco, dados);
-          if (refeito.aplicados) { g = { ...fresco, blocoK: refeito.config, atualizadoPor: "Murad (robô do Bloco K)" }; await gravarGrupo(q, tenant, g); mapeadas += refeito.aplicados; }
+          if (refeito.aplicados) { g = { ...fresco, blocoK: refeito.config, atualizadoPor: `${NOME_ASSISTENTE} (robô do Bloco K)` }; await gravarGrupo(q, tenant, g); mapeadas += refeito.aplicados; }
           else g = fresco;
         }
       }

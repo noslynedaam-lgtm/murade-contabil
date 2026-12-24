@@ -737,7 +737,7 @@ export function criarServicoBackupAgendado(a: AdaptadorSistema) {
           }
           if (config.nuvem?.ativo && bom.nuvem.status !== 'enviado' && !bom.nuvem.removidoEm) {
             const arq = bom.temArquivo ? await arquivoDe(tenantId, bom.id) : null;
-            const res = arq ? await enviarParaNuvem(tenantId, bom.id, arq, bom.nomeArquivo || `${bom.id}.murade`, bom.iniciadoEm) : '';
+            const res = arq ? await enviarParaNuvem(tenantId, bom.id, arq, bom.nomeArquivo || `${bom.id}.rumvex`, bom.iniciadoEm) : '';
             if (res.startsWith('enviado')) corrigidos += 1; else { ok = false; problemas += 1; }
           }
         }

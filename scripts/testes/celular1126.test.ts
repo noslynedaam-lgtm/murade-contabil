@@ -36,7 +36,7 @@ test('botão "Menu" flutuante igual ao do DP (mesmo lugar e acima dos outros bot
 
 test('aplicativo instalado: rede demorou = abre a guardada e continua buscando a nova (não cancela); casca nova v6', () => {
   const sw = ler('public/sw.js');
-  assert.match(sw, /const VERSAO = 'murade-casca-v6';/);
+  assert.match(sw, /const VERSAO = 'murade-casca-v7';/);
   assert.match(sw, /return guardada \? await esperaAte\(daRede, 4000\) : await daRede;/);
   assert.doesNotMatch(sw, /comTempo\(req, 4000\)/);
 });

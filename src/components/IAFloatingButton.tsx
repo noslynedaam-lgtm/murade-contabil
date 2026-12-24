@@ -1,3 +1,4 @@
+import { NOME_ASSISTENTE } from "../utils/marca";
 import React from "react";
 import { Mic } from "lucide-react";
 
@@ -20,7 +21,7 @@ export const IAFloatingButton: React.FC<IAFloatingButtonProps> = ({ onOpenIA }) 
         </button>
         <div className="text-left pr-1 leading-tight">
           <div className="text-xs font-bold text-slate-800 flex items-center gap-1">
-            <span>IA Murad</span>
+            <span>IA {NOME_ASSISTENTE}</span>
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
           </div>
           <div className="text-[11px] text-slate-500">Assistente com pesquisa atual</div>

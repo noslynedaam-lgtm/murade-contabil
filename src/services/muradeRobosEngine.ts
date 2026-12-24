@@ -4,6 +4,7 @@
 // FISCAL • DEPARTAMENTO PESSOAL • CONTÁBIL
 // 3 Robôs Especializados + 1 Agente IA — SEM CONFLITO
 // ==========================================================
+import { NOME_ASSISTENTE } from '../utils/marca';
 
 export type ProgramaTipo = "fiscal" | "dp" | "contabil" | "geral";
 
@@ -134,7 +135,7 @@ class MuradeRobosEngine {
     // 🧠 AGENTE IA — GERENTE / COORDENADOR
     agenteIA: {
       id: "agente_ia_murade",
-      nome: "Agente IA Murad",
+      nome: `Agente IA ${NOME_ASSISTENTE}`,
       funcao: "Coordena os 3 robôs, responde dúvidas, toma decisões, avisa de mudanças",
       tarefas: [
         "Coordena ordem dos robôs — ninguém trabalha ao mesmo tempo",
@@ -267,7 +268,7 @@ class MuradeRobosEngine {
     agente_ia_murade: {
       id: "agente_ia_murade",
       chave: "agenteIA",
-      nome: "Agente IA Murad",
+      nome: `Agente IA ${NOME_ASSISTENTE}`,
       funcao: "Coordena os 3 robôs, responde dúvidas, toma decisões, avisa de mudanças",
       ativo: false,
       status: "inativo",
@@ -363,7 +364,7 @@ class MuradeRobosEngine {
       if (win.muradeRobosInicializado) {
         console.log("♻️ Sistema já estava ativo — ATUALIZANDO configurações");
         win.MURADE_ROBOS_CONFIG = this;
-        this.registrarLog("🧠 Agente IA Murad", "Configurações de robôs recarregadas sem duplicação.", "info");
+        this.registrarLog(`🧠 Agente IA ${NOME_ASSISTENTE}`, "Configurações de robôs recarregadas sem duplicação.", "info");
         return { acao: "ATUALIZADO", programa: this.programaAtual };
       }
 
@@ -400,7 +401,7 @@ class MuradeRobosEngine {
   ) {
     if (this.seguranca.bloqueioEmpresa[cnpjEmpresa]) {
       this.registrarLog(
-        "🧠 Agente IA Murad",
+        `🧠 Agente IA ${NOME_ASSISTENTE}`,
         `Já existe um processamento para ${cnpjEmpresa}. Aguarde a fila atual terminar.`,
         "alerta"
       );
@@ -409,7 +410,7 @@ class MuradeRobosEngine {
 
     this.seguranca.bloquearEmpresa(cnpjEmpresa, "pipeline");
     this.registrarLog(
-      "🧠 Agente IA Murad",
+      `🧠 Agente IA ${NOME_ASSISTENTE}`,
       `Iniciando conferência local de ${lancamentos.length} lançamento(s). Nenhuma fonte externa será consultada.`,
       "sistema"
     );
@@ -479,7 +480,7 @@ class MuradeRobosEngine {
       executar: () => {
         this.seguranca.desbloquearEmpresa(cnpjEmpresa);
         this.registrarLog(
-          "🧠 Agente IA Murad",
+          `🧠 Agente IA ${NOME_ASSISTENTE}`,
           "Conferência local encerrada. Nenhum livro foi fechado ou transmitido.",
           "info"
         );

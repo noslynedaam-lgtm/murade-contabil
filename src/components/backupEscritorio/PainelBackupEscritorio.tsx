@@ -94,7 +94,7 @@ export function PainelBackupEscritorio({ api, sistema, nomeSistema, onVoltar, no
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h1 className="text-lg font-black text-[#0F2B5B]">Backup do escritório</h1>
-          <p className="text-xs text-slate-600">Arquivo próprio do Rumvex (.murade), cifrado com a chave do seu escritório: só abre e só é restaurado dentro do {nomeSistema}.</p>
+          <p className="text-xs text-slate-600">Arquivo próprio do Rumvex (.rumvex), cifrado com a chave do seu escritório: só abre e só é restaurado dentro do {nomeSistema}.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {onVoltar && <Botao onClick={onVoltar}>{nomeVoltar || 'Voltar'}</Botao>}
@@ -445,8 +445,8 @@ function Restaurar({ api, admin, alvo, limparAlvo, execucoes, mensais, aoTermina
             {mensais.filter((m) => m.ok).map((m) => <option key={m.id} value={`m:${m.id}`}>Mensal automático {m.periodo}</option>)}
           </select>
           <label className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold">
-            Escolher arquivo .murade do computador
-            <input type="file" accept=".murade" className="hidden" onChange={(e) => { const arq = e.target.files?.[0]; if (arq) void verPrevia(arq, arq.name); e.target.value = ''; }} />
+            Escolher arquivo .rumvex (ou .murade, os antigos) do computador
+            <input type="file" accept=".rumvex,.murade" className="hidden" onChange={(e) => { const arq = e.target.files?.[0]; if (arq) void verPrevia(arq, arq.name); e.target.value = ''; }} />
           </label>
         </div>
         <p className="mt-2 text-[11px] text-slate-500">Restaurar volta os dados do escritório como estavam no backup. Só os dados deste escritório; nada de outro escritório entra. O que foi criado depois do backup continua (a restauração não apaga).</p>

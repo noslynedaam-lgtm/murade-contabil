@@ -15,12 +15,9 @@ const NOME_ANTIGO = /\bMurade? (Fiscal|DP|Cont[áa]bil(?!idade)|Departamento Pes
 
 /** Exceções: trecho exato da linha e por que fica. Nada aqui é texto de tela. */
 const EXCECOES: Array<{ arquivo: string; trecho: RegExp; motivo: string }> = [
-  { arquivo: "server.ts", trecho: /sistemaEsperado: "Murade Fiscal"|consultarOrigemRemota\(/, motivo: "nome que os outros sistemas respondem no aperto de mão (aceita também o novo)" },
-  { arquivo: "server.ts", trecho: /^\s*(res\.json\(\{ )?(return res\.json\(\{ sucesso: true, )?(sistema|system|integracao|origem): "MURADE? |sistema: "Murad Contábil", \.\.\.m/i, motivo: "campo de API lido por outros sistemas" },
-  { arquivo: "src/server/apuracoesFiscaisStore.ts", trecho: /DEFAULT 'Murad Fiscal'|sistema === "fiscoia"/, motivo: "valor gravado no banco" },
+  { arquivo: "src/server/apuracoesFiscaisStore.ts", trecho: /DEFAULT 'Murad Fiscal'/, motivo: "valor gravado no banco" },
   { arquivo: "src/server/documentosFiscaisStore.ts", trecho: /DEFAULT 'Murad Fiscal'/, motivo: "valor gravado no banco" },
   { arquivo: "src/server/dadosDpStore.ts", trecho: /DEFAULT 'Murad Departamento Pessoal'/, motivo: "valor gravado no banco" },
-  { arquivo: "src/server/authContabil.ts", trecho: /marcarDisponivelNaChegada\(|empresa\.regimeOrigem = /, motivo: "valor gravado no banco" },
 ];
 
 function arquivos(pasta: string): string[] {
@@ -87,4 +84,40 @@ test("aperto de mão entre sistemas aceita o nome antigo e o novo, e recusa outr
 test("quem fala ou digita o nome novo é entendido (e o antigo continua valendo)", () => {
   for (const f of ["me mostra o rumvex", "me mostra o murad", "Murad, me mostra todas as telas do rumvex"]) assert.equal(ehPedidoDeTour(f), true, f);
   for (const f of ["o rumvex faz SPED?", "o murad faz SPED?"]) assert.equal(ehPerguntaSeTem(f), true, f);
+});
+
+// ===== Etapa 2 (dono, 24/12/2026: "não pode ter vestígio nenhum do Murad") =====
+/** Onde a palavra Murad ainda pode aparecer num texto do código, e por quê. Lista curta de propósito. */
+const PODE_FICAR: Array<{ re: RegExp; motivo: string }> = [
+  { re: /MURAD[E]? (?:Gestão)/i, motivo: 'outro sistema: o nome novo é decisão do dono' },
+  { re: /(?:chamar você de|sistema se chamava|antes se chamava|chamar o sistema de|sistema) Murad\b|"Murad (?:Fiscal|DP|Contábil)"/, motivo: 'instrução para a assistente entender quem usa o nome antigo' },
+  { re: /DEFAULT 'Murad (?:Fiscal|Departamento Pessoal)'/, motivo: 'valor padrão de coluna que já existe no banco (não aparece em tela)' },
+];
+const ARQUIVOS_DO_NOME = /src\/utils\/(marca|vozNaturalPtBr)\.ts$/; // o nome da assistente mora em marca.ts; vozNaturalPtBr ensina a pronúncia
+
+test('a palavra Murad não sobra solta: o nome da assistente vem só de NOME_ASSISTENTE', async () => {
+  const { default: tsc } = await import('typescript');
+  const { execFileSync: rodar } = await import('node:child_process');
+  const { readFileSync: lerArq } = await import('node:fs');
+  const { fileURLToPath: caminho } = await import('node:url');
+  const raiz = caminho(new URL('../..', import.meta.url));
+  const lista = rodar('git', ['ls-files', 'server.ts', 'src', 'server'], { cwd: raiz, encoding: 'utf8' }).trim().split('\n').filter((a) => /\.tsx?$/.test(a) && !/\.test\./.test(a) && !ARQUIVOS_DO_NOME.test(a));
+  const sobras: string[] = []; const usadas = new Set<number>();
+  for (const a of lista) {
+    const fonte = lerArq(raiz + a, 'utf8'); if (!/Murad|MURAD/.test(fonte)) continue;
+    const sf = tsc.createSourceFile(a, fonte, tsc.ScriptTarget.Latest, true, a.endsWith('x') ? tsc.ScriptKind.TSX : tsc.ScriptKind.TS);
+    const ver = (n: any): void => {
+      const K = tsc.SyntaxKind;
+      if (tsc.isStringLiteralLike(n) || tsc.isJsxText(n) || [K.TemplateHead, K.TemplateMiddle, K.TemplateTail].includes(n.kind)) {
+        let t = fonte.slice(n.getStart(sf), n.end);
+        PODE_FICAR.forEach((e, i) => { const r = new RegExp(e.re.source, e.re.flags.includes('i') ? 'gi' : 'g'); if (r.test(t)) { usadas.add(i); t = t.replace(r, ''); } });
+        const m = /(?<![\wÀ-ú/_.@-])(?:Murade?|MURADE?)(?![\wÀ-ú_-])/.exec(t);
+        if (m) sobras.push(`${a}:${sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1} ${t.slice(Math.max(0, m.index - 40), m.index + 40)}`);
+      }
+      tsc.forEachChild(n, ver);
+    };
+    ver(sf);
+  }
+  assert.deepEqual(sobras, []);
+  assert.deepEqual(PODE_FICAR.filter((_, i) => !usadas.has(i)).map((e) => e.motivo), [], 'exceção que não serve mais: tire da lista');
 });

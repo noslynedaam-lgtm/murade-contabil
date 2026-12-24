@@ -12,6 +12,7 @@
 // contabil_ai_agent_log), com event = 'duvida_sem_resposta' (é o que as telas antigas já liam). Colunas novas são criadas sob demanda.
 // Isolamento: a lista inteira só o dono do sistema vê (a rota confere); a resposta só volta para o próprio login que perguntou.
 
+import { NOME_ASSISTENTE } from '../utils/marca';
 import type { Express, RequestHandler } from 'express';
 
 export type ConsultarChamados = (sql: string, params?: unknown[]) => Promise<{ rows: any[]; rowCount?: number | null }>;
@@ -76,9 +77,9 @@ export async function cumprirPromessaSupervisor(entrada: {
   registrar: (evento: { evento: 'duvida_sem_resposta'; ferramenta: string; cnpj: string | null; resumo: string; resultado?: string }) => Promise<void> | void;
 }): Promise<{ resposta: string; registrouAgora: boolean }> {
   if (entrada.jaRegistrado || !prometeuSupervisor(entrada.resposta)) return { resposta: entrada.resposta, registrouAgora: false };
-  const pergunta = String(entrada.pergunta || '').replace(/\s+/g, ' ').trim().slice(0, 280) || 'A pessoa pediu algo que a Murad não soube resolver (sem texto da pergunta).';
+  const pergunta = String(entrada.pergunta || '').replace(/\s+/g, ' ').trim().slice(0, 280) || `A pessoa pediu algo que a ${NOME_ASSISTENTE} não soube resolver (sem texto da pergunta).`;
   try {
-    await entrada.registrar({ evento: EVENTO_CHAMADO, ferramenta: 'chamar_supervisor_automatico', cnpj: entrada.cnpj, resumo: pergunta, resultado: `Murad respondeu: ${String(entrada.resposta).replace(/\s+/g, ' ').slice(0, 280)}` });
+    await entrada.registrar({ evento: EVENTO_CHAMADO, ferramenta: 'chamar_supervisor_automatico', cnpj: entrada.cnpj, resumo: pergunta, resultado: `${NOME_ASSISTENTE} respondeu: ${String(entrada.resposta).replace(/\s+/g, ' ').slice(0, 280)}` });
     return { resposta: entrada.resposta, registrouAgora: true };
   } catch (erro: any) {
     console.error('Chamado para o supervisor não registrado:', erro?.message || erro);
@@ -228,7 +229,7 @@ export async function responderChamado(deps: DepsChamados, id: number, resposta:
   if (deps.idDoLogin) {
     try {
       const userId = await deps.idDoLogin(String(r.rows[0].login));
-      if (userId) avisouAparelho = enviadosDe(await deps.enviarPush(userId, { titulo: 'A Murad tem uma resposta para você', corpo: `Sobre: ${String(r.rows[0].summary).slice(0, 120)}`, url: '/', tag: `resposta-supervisor-${deps.sistema}-${id}` }));
+      if (userId) avisouAparelho = enviadosDe(await deps.enviarPush(userId, { titulo: `A ${NOME_ASSISTENTE} tem uma resposta para você`, corpo: `Sobre: ${String(r.rows[0].summary).slice(0, 120)}`, url: '/', tag: `resposta-supervisor-${deps.sistema}-${id}` }));
     } catch (erro: any) { console.error(`Chamados (${deps.sistema}): aviso da resposta falhou:`, erro?.message || erro); }
   }
   return { ok: true, avisouAparelho };

@@ -60,7 +60,7 @@ export async function consultarCnpjPublico(cnpj: string, buscar: Buscar = fetch 
   for (const f of fontes) {
     const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), tempoMs);
     try {
-      const r = await buscar(f.url(cnpj), { signal: ctrl.signal, headers: { Accept: 'application/json', 'User-Agent': 'MuradFiscal/1.0 (consulta cadastral)' } });
+      const r = await buscar(f.url(cnpj), { signal: ctrl.signal, headers: { Accept: 'application/json', 'User-Agent': 'Rumvex/1.0 (consulta cadastral)' } });
       const d = await r.json().catch(() => null);
       if (r.ok) { const dados = f.ler(d, cnpj); if (dados) return { ok: true, dados, tentativas }; }
       responderam += 1;

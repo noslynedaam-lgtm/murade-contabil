@@ -7,6 +7,7 @@
 //     O serviço completo que roda no SERVIDOR não é cancelado por "para" — só a fala e a animação.
 
 // ------------------------------------------------------------------ detecção (pura)
+import { VOCATIVOS_DO_NOME } from './marca';
 export const normalizarFala = (t: string): string => String(t || '')
   .toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
   .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -24,7 +25,7 @@ const COMPLEMENTOS = new Set([
   'ok', 'oi', 'ei', 'menina', 'moca', 'querida', 'e',
 ]);
 /** Chamada antes do comando ("Fiscal, para", "ei, para"). */
-const VOCATIVOS = new Set(['ei', 'ey', 'oi', 'o', 'ow', 'ok', 'agente', 'murade', 'murad', 'fiscal', 'fisco', 'contabil', 'dp', 'ia', 'assistente']);
+const VOCATIVOS = new Set(['ei', 'ey', 'oi', 'o', 'ow', 'ok', 'agente', ...VOCATIVOS_DO_NOME, 'fiscal', 'fisco', 'contabil', 'dp', 'ia', 'assistente']);
 
 function semVocativo(palavras: string[], nomesExtras: string[] = []): string[] {
   const extras = new Set(nomesExtras.map(normalizarFala).filter(Boolean));

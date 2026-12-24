@@ -2347,7 +2347,7 @@ export async function importarCnpjsCompartilhados(itens: Array<{ cnpj: string; e
       if (r.rowCount) {
         criadas.push(cnpj); meu = true;
         // Chegou por cópia (não foi cadastrada aqui pela pessoa): "disponível — ainda não atendida no Contábil" (nenhum robô age nela).
-        await marcarDisponivelNaChegada(consultaAtendimento, 'contabil', cnpj, 'Murad Fiscal').catch((e) => console.error("[Rumvex Contábil] Falha ao marcar empresa vinda do Fiscal como disponível:", e?.message || e));
+        await marcarDisponivelNaChegada(consultaAtendimento, 'contabil', cnpj, 'Rumvex Fiscal').catch((e) => console.error("[Rumvex Contábil] Falha ao marcar empresa vinda do Fiscal como disponível:", e?.message || e));
       } else jaExistiam++;
     }
     // Guarda o cadastro básico para a empresa aparecer na lista (nome, regime, UF) mesmo antes do primeiro salvamento da escrituração.
@@ -2374,7 +2374,7 @@ export function mudancasCadastroDoFiscal(atual: Record<string, unknown> | null |
   const escolhaSoDoContabil = /^(entidade\s+(imune|isenta)|lucro\s+arbitrado)/i.test(String(empresa.regime ?? "").trim());
   if (regime && !escolhaSoDoContabil && String(empresa.regime ?? "").trim() !== regime) {
     if (empresa.regime) empresa.regimeAnterior = empresa.regime;
-    empresa.regime = regime; empresa.regimeOrigem = "Murad Fiscal"; empresa.regimeAtualizadoEm = agoraIso; mudou = true;
+    empresa.regime = regime; empresa.regimeOrigem = "Rumvex Fiscal"; empresa.regimeAtualizadoEm = agoraIso; mudou = true;
   }
   for (const campo of ["razaoSocial", "nomeFantasia", "municipio", "uf"] as const) {
     const novo = String(doFiscal[campo] ?? "").trim();

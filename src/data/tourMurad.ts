@@ -10,6 +10,7 @@
 //  2) Nos primeiros 7 dias do escritório (data de criação do escritório, por escritório), ao abrir uma tela que tem aula na Escola,
 //     um balãozinho discreto pergunta "Quer uma aula rápida desta tela?" [Sim] [Agora não] [Não perguntar mais]. Uma vez por tela
 //     por usuário; a escolha fica guardada no aparelho, separada por escritório e por usuário.
+import { RE_NOMES_ASSISTENTE } from '../utils/marca';
 import { semAcentoAgil } from './agenteAgil';
 
 /** Texto sem acento e sem o "Murad" (e variações do reconhecimento de voz) do começo. */
@@ -42,12 +43,12 @@ export function tempoDaParada(fala: string): number {
 }
 
 // ------------------------------------------------------------------------------------------------ "me mostra o sistema"
-const SISTEMA = '(o |a )?(sistema|programa|murad|murade|rumvex|fiscal|dp|departamento pessoal|contabil|contabilidade)';
+const SISTEMA = `(o |a )?(sistema|programa|rumvex|${RE_NOMES_ASSISTENTE}|fiscal|dp|departamento pessoal|contabil|contabilidade)`;
 const RESTO = '( (todo|todinho|inteiro|completo|por inteiro|tela por tela|todas as telas))?( (pra|para) (mim|gente|nos))?( por favor| ai| agora)?';
 const ABERTURA = '^(oi |ola |ei |ok |entao |por favor |agora )*';
 const RE_TOUR = [
   new RegExp(`${ABERTURA}(me |nos )?(mostra|mostre|mostrar|apresenta|apresente|apresentar)( (pra|para) (mim|gente|nos))? ${SISTEMA}${RESTO}$`),
-  new RegExp(`${ABERTURA}(me |nos )?(mostra|mostre|mostrar) (todas )?as telas( (do|da) (sistema|programa|murad|murade|rumvex))?${RESTO}$`),
+  new RegExp(`${ABERTURA}(me |nos )?(mostra|mostre|mostrar) (todas )?as telas( (do|da) (sistema|programa|rumvex|${RE_NOMES_ASSISTENTE}))?${RESTO}$`),
   new RegExp(`${ABERTURA}(quero |queria |preciso |vamos |bora )?(conhecer|ver) ${SISTEMA}( (todo|inteiro|completo|tela por tela))?( por favor)?$`),
   /\b(faz|faca|fazer|faze|quero|queria|comeca|comecar|inicia|iniciar|abre|abrir|vamos|bora|me da|da)( um| o| uma)? (tour|passeio|visita guiada)\b/,
   /^(o |um )?(tour|passeio)( guiado| pelo sistema| do sistema| pelas telas)?( por favor)?$/,
