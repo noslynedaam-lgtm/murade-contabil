@@ -17,6 +17,7 @@ export type TabId =
   | "integracao"
   | "revisao-origens"
   | "vigencia-obrigacoes"
+  | "leis-novidades"
   | "agente"
   | "ia-premium"
   | "backups"

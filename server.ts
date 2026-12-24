@@ -11,7 +11,9 @@ import { conferirAvisosCelular, enviarAvisosCelular, enviarPeloFiscal, type Item
 import { registrarAlertaUrgenteContabil } from "./src/server/alertaUrgenteContabilRotas";
 import { enviarUrgentePeloFiscal } from "./src/server/alertaUrgenteContabil";
 import { registrarRotasChamados, registrarChamado, conferirChamados, type DepsChamados } from "./src/server/chamadosSupervisor";
-import { aparelhosDoUsuario, assinarAparelho, cancelarAparelho, chavePublicaContabil, enviarAoUsuario, enviarUrgenteContabilEFiscal, pushConfiguradoContabil } from "./src/server/avisoAparelhoContabil";
+import { conferirLeis, registrarRotasLeis, rodarVigiaLeis, TIPO_AVISO_LEI, type DepsLeis } from "./src/server/leisNovidades";
+import { lerPrefsAlerta } from "./src/server/alertaUrgenteContabil";
+import { prepararAvisoAparelho, aparelhosDoUsuario, assinarAparelho, cancelarAparelho, chavePublicaContabil, enviarAoUsuario, enviarUrgenteContabilEFiscal, pushConfiguradoContabil } from "./src/server/avisoAparelhoContabil";
 import { linhaFalhaAvisoAparelho } from "./src/server/falhaAvisoAparelho";
 import { buscarRetencoesNoFiscal, gravarRetencoes } from "./src/server/lucroRealObrigacoesExtras";
 // Preenchido quando as rotas do Lucro Real são montadas (a saudação da Agente usa para lembrar os avisos vermelhos).
@@ -2696,6 +2698,20 @@ const reconciliacaoRascunhosStatus: {
   };
   registrarRotasVigencia(app, { sistema: "contabil", consultar: bancoContabilConfigurado() ? (sql, params) => consultaBancoContabil(sql, params) : null, hoje: hojeVigenciaContabil,
     exigirLeitura: [exigirSessaoContabil], exigirEscrita: [exigirOrigemNavegador, exigirSessaoContabil, exigirEscritaVigenciaContabil], rodar: (aoAndar) => rodarVigenciaContabil(aoAndar) });
+  // Leis e novidades (src/server/leisNovidades.ts, igual nos três sistemas): aviso de mudança na lei dentro do sistema.
+  const depsLeis: DepsLeis = {
+    sistema: "contabil", consultar: (sql, params) => consultaBancoContabil(sql, params as any[]), bancoConfigurado: () => Boolean(bancoContabilConfigurado()),
+    pessoasComAparelho: async () => { await prepararAvisoAparelho(consultaBancoContabil); return (await consultaBancoContabil("SELECT DISTINCT u.id::text AS id, u.login FROM contabil_auth_users u JOIN contabil_push_aparelhos p ON p.user_id=u.id WHERE u.disabled=false AND u.login NOT LIKE '%#removido-%'")).rows.map((x: any) => ({ id: String(x.id), login: String(x.login) })); },
+    podeAvisar: async (p) => ((await lerPrefsAlerta(consultaBancoContabil, p.login)).silenciarTipos.some((t) => t === TIPO_AVISO_LEI) ? "nao" : "enviar"),
+    avisar: async (p, aviso) => (await enviarAoUsuario(consultaBancoContabil, p.id, aviso)).enviados,
+  };
+  registrarRobo({ id: "vigia_leis", nome: "Vigia de leis e normas", posto: "coletor", missao: "De hora em hora busca no Agente IA, que lê os sites oficiais do governo, o que mudou nas leis e nas regras, e guarda aqui na tela Leis e novidades, a mesma para todos os escritórios. Mudança urgente aparece na faixa do Início e no sino, e vai para o celular uma vez por pessoa, das 7h às 21h, respeitando o silêncio e as preferências. Não envia nenhum dado de cliente.", intervaloMs: 60 * 60_000 });
+  registrarRobo({ id: "conferidor_leis", nome: "Robô Conferidor das Leis e Novidades", posto: "conferidor", missao: "De 2 em 2 horas confere, só em leitura, se faz mais de 24 horas que o sistema não consegue buscar as novidades ou que o Agente IA não consegue ler os sites oficiais. Avisa no painel dos robôs e na tela Leis e novidades.", intervaloMs: 2 * 60 * 60_000 });
+  const rodarVigiaLeisJob = () => { if (!depsLeis.bancoConfigurado()) return; void executarRobo("vigia_leis", async () => { registrarResultadoRobo("vigia_leis", await rodarVigiaLeis(depsLeis)); }).catch((e) => console.error("Falha no Vigia de leis e normas:", e?.message || e)); };
+  const rodarConferidorLeisJob = () => { if (!depsLeis.bancoConfigurado()) return; void executarRobo("conferidor_leis", async () => { const r = await conferirLeis(depsLeis.consultar); registrarResultadoRobo("conferidor_leis", r.resumo); definirAlertaRobo("conferidor_leis", r.atencao ? { nivel: "aviso", texto: r.resumo } : null); }).catch((e) => console.error("Falha no Conferidor das Leis e Novidades:", e?.message || e)); };
+  setTimeout(rodarVigiaLeisJob, 180_000).unref(); setInterval(rodarVigiaLeisJob, 60 * 60_000).unref(); registrarRotinaManual("vigia_leis", rodarVigiaLeisJob);
+  setTimeout(rodarConferidorLeisJob, 900_000).unref(); setInterval(rodarConferidorLeisJob, 2 * 60 * 60_000).unref(); registrarRotinaManual("conferidor_leis", rodarConferidorLeisJob);
+  registrarRotasLeis(app, depsLeis, { sessao: (req) => { const s = sessaoDaRequisicaoContabil(req); return s ? { userId: String(s.userId), login: s.login, tenantId: String(s.tenantId || s.escritorioDe || s.userId) } : null; }, leitura: [exigirSessaoContabil], gravacao: [exigirOrigemNavegador, exigirSessaoContabil] });
   registrarRotinaManual("empresas_excluidas", rodarEmpresasExcluidas);
   registrarRotinaManual("acessos", rodarConferidorDeAcessos);
   // Nenhuma empresa repetida (ver src/server/conferidorEmpresaRepetida.ts): só lê e conta; nunca apaga nem junta.

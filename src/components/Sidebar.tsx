@@ -25,6 +25,7 @@ import {
   ListChecks,
   SlidersHorizontal,
   CalendarClock,
+  Newspaper,
   GraduationCap,
 } from "lucide-react";
 
@@ -133,6 +134,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ tabAtiva, onSelectTab, pendent
       label: "Vigência das obrigações",
       grupo: "Obrigações",
       icon: CalendarClock,
+    },
+    {
+      id: "leis-novidades" as TabId,
+      label: "Leis e novidades",
+      grupo: "Obrigações",
+      icon: Newspaper,
     },
     // Relatórios
     {

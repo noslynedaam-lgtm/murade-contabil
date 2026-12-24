@@ -66,6 +66,7 @@ Menu da esquerda (arquivo `src/components/Sidebar.tsx`), na ordem padrão. Cada 
 | **Tela Inicial** | Resumo geral da empresa selecionada. |
 | **Cadastro de Empresa** | Dados da empresa (CNPJ, regime etc.). Daqui também se exclui uma empresa (uma por vez, com duas confirmações). |
 | **Agenda & Lembretes** | Lembretes e prazos. |
+| **Leis e novidades** | O que mudou nos sites oficiais do governo: o que muda, desde quando, o que fazer, link oficial, botão **Já li** e quem já leu no escritório. O urgente aparece numa faixa do Início e no sino do topo. |
 | **Fluxo Prevítico** | Tela de fluxo/previsão (conferir o uso real com a contadora). |
 | **Obrigações & Gestão** | Marcado no menu como "Em configuração". |
 | **Gestão contábil** | Painel de gestão contábil. |
@@ -111,6 +112,8 @@ Os robôs de verdade rodam **no servidor** (arquivo `server.ts`). Eles começam 
 | **Robô Conferidor da Apresentação** | Só lê: confere se a apresentação falada do sistema ainda bate com o código (robôs, telas, integrações). | ~3,3 min depois de ligar e a cada **24 horas** | Sim |
 | **Robô de Backups Mensais** | Confere se cada escritório tem o backup cifrado do mês, gerado e conferido; gera de novo se faltar ou falhar; mantém só o do mês corrente e avisa o escritório por e-mail. | 2,5 min depois de ligar e a cada **1 hora** | Sim |
 | **Robô de Backup do Banco** | Backup COMPLETO do banco, cifrado, para fora do Render, todo dia a partir das **3h (Brasília)**. Guarda 7 diários, 4 semanais e 12 mensais. Alerta se passar de 26 h sem backup. Fica desligado até as variáveis do destino serem configuradas. **Só o dono do sistema vê este robô.** | Verifica a cada **10 minutos** se está na hora | Sim (e o botão **Fazer backup agora**) |
+| **Vigia de leis e normas** | De hora em hora busca no Agente IA o que mudou nas leis e guarda na tela Leis e novidades. Urgente vai para o celular uma vez por pessoa, das 7h às 21h. | 3 min depois de ligar e a cada **1 hora** | Sim |
+| **Robô Conferidor das Leis e Novidades** | Avisa se faz mais de 24 horas sem conseguir ler. Só lê. | 15 min depois de ligar e a cada **2 horas** | Sim |
 | **Robô Conferidor do Piloto Visível** | Só lê: confere se as telas, campos e botões que a Agente usa para mostrar/preencher ainda existem no código. | ~2,8 min depois de ligar e a cada **24 horas** | Sim |
 | **Robô Conferidor de Serviço Feito** | Evita retrabalho: libera os "estou fazendo" esquecidos depois de 15 minutos, apaga registros com mais de 120 dias. Só mexe no próprio registro. | ~2,8 min depois de ligar e a cada **15 minutos** | Sim |
 

@@ -21,6 +21,7 @@ import { EVENTO_ABRIR_ROBOS } from "./components/RobotSidebar";
 import { useTelaFixa } from "./hooks/useTelaFixa";
 import { FaixaEcd } from "./components/FaixaEcd";
 import { FaixaLucroReal } from "./components/FaixaLucroReal";
+import { FaixaLeis, HASH_LEIS, LeisNovidadesView } from "./components/LeisNovidades";
 import { FaixaUrgenteContabil } from "./components/FaixaUrgenteContabil";
 import { AtivarAvisosContabil } from "./components/AtivarAvisosContabil";
 import { MeusAlertasCelularContabil } from "./components/MeusAlertasCelularContabil";
@@ -99,7 +100,9 @@ function AppWorkspace() {
   const workspaceSnapshotPersistidoRef = React.useRef<string | null>(null);
   const [assistenteAberta, setAssistenteAberta] = useState(false);
   // Escola Murade: item "Aprender (Escola Murad)" no fim do menu e também pelo link (https://…/#escola).
-  const [tabAtiva, setTabAtiva] = useState<TabId>(() => (typeof window !== "undefined" && /(^|[#&])escola(&|$)/.test(window.location.hash.replace(/^#/, "")) ? "escola" : "inicio"));
+  const [tabAtiva, setTabAtiva] = useState<TabId>(() => (typeof window !== "undefined" && /(^|[#&])escola(&|$)/.test(window.location.hash.replace(/^#/, "")) ? "escola" : typeof window !== "undefined" && HASH_LEIS.test(window.location.hash) ? "leis-novidades" : "inicio"));
+  // Aviso do celular tocado com o sistema já aberto: abre Leis e novidades.
+  React.useEffect(() => { const abrir = () => { if (HASH_LEIS.test(window.location.hash)) setTabAtiva("leis-novidades"); }; window.addEventListener("hashchange", abrir); return () => window.removeEventListener("hashchange", abrir); }, []);
   // Botão "Robôs" do cabeçalho: abre a tela de robôs (antes abria um painel de demonstração).
   React.useEffect(() => { const abrir = () => setTabAtiva("agente"); window.addEventListener(EVENTO_ABRIR_ROBOS, abrir); return () => window.removeEventListener(EVENTO_ABRIR_ROBOS, abrir); }, []);
   const [ehDonoSistema, setEhDonoSistema] = useState(false);
@@ -594,6 +597,7 @@ function AppWorkspace() {
       ["integracao", "Integrações", "fiscal dp integracao enviar receber"],
       ["revisao-origens", "Revisar dados recebidos", "origens fiscal dp revisao notas folha conciliacao mapeamento"],
       ["vigencia-obrigacoes", "Vigência das obrigações", "vigencia obrigacoes encerradas fim pis cofins cprb cbs ibs o que acaba o que comeca"],
+      ["leis-novidades", "Leis e novidades", "leis novidades mudou na lei noticias receita reforma lei nova"],
       ["calculadora", "Calculadora 3D", "calculadora tributos imposto calcular zerar historico"],
       ["agente", "Robôs", "robos agente conferidor automatico"],
       ["ia-premium", `IA ${NOME_ASSISTENTE} Premium`, "inteligencia artificial assistente pergunta voz"],
@@ -1074,6 +1078,7 @@ function AppWorkspace() {
             {/* Coluna Esquerda: Conteúdo da Aba Selecionada */}
             <div className="space-y-4 min-w-0">
               <ErroTela chave={String(tabAtiva)}>
+              {tabAtiva === "inicio" && <FaixaLeis onAbrir={() => setTabAtiva("leis-novidades")} />}
               {tabAtiva === "inicio" && <div className="-mx-2"><FaixaUrgenteContabil onAbrirCentral={() => setTabAtiva("livros" as TabId)} /><AtivarAvisosContabil /><MeusAlertasCelularContabil /></div>}
               {tabAtiva === "inicio" && (
                 <CaixaPedirParaAlguem onEnviar={(frase) => { assistenteRef.current?.abrir(); assistenteRef.current?.perguntar(frase); }} />
@@ -1337,6 +1342,7 @@ function AppWorkspace() {
                 />
               )}
 
+              {tabAtiva === "leis-novidades" && <LeisNovidadesView onVoltar={() => setTabAtiva("inicio")} />}
               {tabAtiva === "vigencia-obrigacoes" && <VigenciaObrigacoesView onNavegar={(t) => setTabAtiva(t as TabId)} telas={{ pis_cofins: "revisao-origens", cprb: "revisao-origens" }} />}
               {tabAtiva === "revisao-origens" && <RevisaoOrigensTab cnpj={empresa.cnpj} regime={empresa.regime} workspaceCarregado={dadosEmpresaCarregadosCnpj === empresa.cnpj.toUpperCase().replace(/[^A-Z0-9]/g, "")} contas={contas} mapeamentos={mapeamentosOrigem} onSalvarMapeamentos={setMapeamentosOrigem} preLancamentos={preLancamentos} lancamentos={lancamentos} onSalvarPreLancamentos={setPreLancamentos} onContabilizar={handleContabilizarPreLancamentos} />}
               {tabAtiva === "revisao-origens" && <RegrasIntegracaoSistemaAnterior key={`regras-sa-${empresa.cnpj}`} cnpj={empresa.cnpj} />}

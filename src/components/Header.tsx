@@ -6,6 +6,7 @@ import { MarcaMurad } from "./MarcaMurad";
 import { TabId } from "../types";
 import { CabecalhoPadrao } from "./CabecalhoPadrao";
 import { BuscaGlobal, ItemBusca } from "./BuscaGlobal";
+import { SinoLeis } from "./LeisNovidades";
 import { BotaoRobosCabecalho } from "./RobotSidebar";
 
 interface HeaderProps {
@@ -128,6 +129,7 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
           <BotaoRobosCabecalho />
+          {onSelectTab && <SinoLeis onAbrir={() => onSelectTab("leis-novidades")} />}
           {onAbrirCalculadora && (
             <button type="button" id="btn-topo-calculadora" onClick={onAbrirCalculadora} className={`${botaoTopo} bg-blue-700/80 hover:bg-blue-700 border-blue-600/50 font-semibold`} title="Calculadora" aria-label="Calculadora">
               <Calculator className="w-3.5 h-3.5" />

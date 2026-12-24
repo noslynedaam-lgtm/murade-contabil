@@ -43,6 +43,7 @@ export const TELAS_CONTABIL: TelaMapa[] = [
   { id: 'modulos-finais', rotulo: 'Obrigações & Gestão' },
   { id: 'agenda', rotulo: 'Agenda & Lembretes' },
   { id: 'vigencia-obrigacoes', rotulo: 'Vigência das obrigações' },
+  { id: 'leis-novidades', rotulo: 'Leis e novidades' },
   { id: 'demonstracoes', rotulo: 'Demonstrações e relatórios', periodo: 'demonstracoes-competencia' },
   { id: 'fluxo-previtico', rotulo: 'Fluxo de Caixa Previsto' },
   { id: 'agente', rotulo: 'Robôs' },

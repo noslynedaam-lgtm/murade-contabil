@@ -294,6 +294,7 @@ export const APELIDOS_TELAS_CONTABIL: Record<string, string[]> = {
   'integracao': ['integracoes', 'integracao', 'fiscal para contabil', 'dp para contabil'],
   'revisao-origens': ['revisar dados recebidos', 'dados recebidos', 'conciliacao fiscal dp', 'previa da folha', 'previa das notas', 'trilha de auditoria'],
   'vigencia-obrigacoes': ['vigencia', 'vigencia das obrigacoes'],
+  'leis-novidades': ['leis e novidades', 'as leis e novidades', 'novidades', 'novidades da lei', 'mudancas na lei'],
   'calculadora': ['calculadora'],
   'agente': ['robos', 'saude dos robos'],
   'tarefas-equipe': ['tarefas', 'tarefas da equipe'],
