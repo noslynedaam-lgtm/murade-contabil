@@ -419,7 +419,7 @@ export async function dadosDaConferencia(deps: DepsCentral, cnpj: string, ano: n
 export async function conferirEmpresaLucroReal(deps: DepsCentral, cnpj: string, ano: number): Promise<{ divergencias: Divergencia[]; doisCaminhos: Array<{ periodo: string } & ChecagemDoisCaminhos> }> {
   const q = deps.consultar; await prepararLucroReal(q); await prepararCentralLucroReal(q);
   const cfg = await lerConfigLucroReal(q, cnpj); const payload = await deps.lerWorkspace(cnpj);
-  if (!payload) { await registrarConferencia(q, cnpj, ano, "a empresa não tem a contabilidade (plano de contas e lançamentos) no Murad Contábil.").catch(() => undefined); return { divergencias: [], doisCaminhos: [] }; }
+  if (!payload) { await registrarConferencia(q, cnpj, ano, "a empresa não tem a contabilidade (plano de contas e lançamentos) no Rumvex Contábil.").catch(() => undefined); return { divergencias: [], doisCaminhos: [] }; }
   // A conferência cruzada (notas × receita, folha × contábil) não depende da configuração do IRPJ/CSLL: roda sempre (o PIS/COFINS do Fiscal depende dela).
   const achadas = conferirCruzado(await dadosDaConferencia(deps, cnpj, ano, payload));
   const doisCaminhos: Array<{ periodo: string } & ChecagemDoisCaminhos> = [];

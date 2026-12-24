@@ -228,7 +228,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ tabAtiva, onSelectTab, pendent
     // Escola Murad (27/11/2026, dono): sempre o ÚLTIMO item do menu; o topo fica só para o serviço do dia a dia. O link #escola continua.
     {
       id: "escola" as TabId,
-      label: "Aprender (Escola Murad)",
+      label: "Aprender (Escola Rumvex)",
       grupo: "Aprender",
       icon: GraduationCap,
       badge: "",

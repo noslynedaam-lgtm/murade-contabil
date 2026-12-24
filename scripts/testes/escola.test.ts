@@ -20,7 +20,7 @@ const ler = (c: string) => { try { return fs.readFileSync(path.join(RAIZ, c), 'u
 
 // ---------------------------------------------------------------- conteúdo
 test('Escola (Contábil): as 9 trilhas pedidas existem, cada uma com aulas', () => {
-  assert.deepEqual(TRILHAS.map((t) => t.titulo), ['Primeiros passos no Murad Contábil', 'Plano de contas e partidas dobradas', 'Lançamentos', 'Conciliação bancária', 'Fechamento do mês', 'Balancete, DRE e Balanço', 'Livro Caixa do Simples', 'ECD e ECF', 'Encerramento do exercício']);
+  assert.deepEqual(TRILHAS.map((t) => t.titulo), ['Primeiros passos no Rumvex Contábil', 'Plano de contas e partidas dobradas', 'Lançamentos', 'Conciliação bancária', 'Fechamento do mês', 'Balancete, DRE e Balanço', 'Livro Caixa do Simples', 'ECD e ECF', 'Encerramento do exercício']);
   for (const t of TRILHAS) assert.ok(AULAS.some((a) => a.trilha === t.id), `trilha sem aula: ${t.id}`);
   assert.ok(AULAS.length >= 18, `${AULAS.length} aulas`);
 });
@@ -104,9 +104,9 @@ test('Escola (Contábil): "Me mostra no sistema" vira roteiro válido do Piloto 
 });
 
 test('Escola (Contábil): aba no menu, no tipo TabId, no App e no mapa do piloto (o robô do piloto não acha problema da Escola)', () => {
-  // 27/11/2026 (dono): "Aprender (Escola Murad)" é o ÚLTIMO item do menu; o link #escola continua.
+  // 27/11/2026 (dono): "Aprender (Escola Rumvex)" é o ÚLTIMO item do menu; o link #escola continua.
   const sb = ler('src/components/Sidebar.tsx')!; const ids = [...sb.matchAll(/id: "([a-z-]+)" as TabId/g)].map((m) => m[1]);
-  assert.equal(ids[ids.length - 1], 'escola'); assert.match(sb, /label: "Aprender \(Escola Murad\)"/);
+  assert.equal(ids[ids.length - 1], 'escola'); assert.match(sb, /label: "Aprender \(Escola Rumvex\)"/);
   assert.match(ler('src/App.tsx')!, /#&\]\)escola/, 'o link #escola abre a Escola');
   assert.match(ler('src/types.ts')!, /\| "escola"/);
   assert.match(ler('src/App.tsx')!, /tabAtiva === "escola" && <TelaEscolaMurade/);
@@ -271,11 +271,11 @@ test('Escola (Contábil): robô — aluno parado há 7 dias avisa o gestor; quem
 
 test('Escola (Contábil): server.ts registra robô, "Rodar agora" e rotas; a apresentação e o jeito padrão falam da Escola', () => {
   const src = ler('server.ts')!;
-  assert.match(src, /registrarRobo\(\{ id: "conferidor_escola", nome: "Robô Conferidor da Escola Murad"/);
+  assert.match(src, /registrarRobo\(\{ id: "conferidor_escola", nome: "Robô Conferidor da Escola Rumvex"/);
   assert.match(src, /registrarRotinaManual\("conferidor_escola"/);
   assert.match(src, /registrarRotasEscola\(/);
-  assert.match(ler('src/data/apresentacaoSistema.ts')!, /id: 'conferidor_escola', nome: 'Robô Conferidor da Escola Murad', intervaloMs: 6 \* 60 \* 60_000/);
-  assert.doesNotMatch(ler('src/data/jeitoPadraoContabil.ts')!, /id: 'escola', rotulo: '🎓 Escola Murad'/, 'a Escola não é item do menu (só por link)');
+  assert.match(ler('src/data/apresentacaoSistema.ts')!, /id: 'conferidor_escola', nome: 'Robô Conferidor da Escola Rumvex', intervaloMs: 6 \* 60 \* 60_000/);
+  assert.doesNotMatch(ler('src/data/jeitoPadraoContabil.ts')!, /id: 'escola', rotulo: '🎓 Escola Rumvex'/, 'a Escola não é item do menu (só por link)');
 });
 
 // ---------------------------------------------------------------- Agente

@@ -786,7 +786,7 @@ export async function novaSenhaPeloDonoContabil(req: Request, res: Response): Pr
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login) || login.length > 120) { res.status(400).json({ sucesso: false, motivo: 'Digite o e-mail (usuário) da pessoa.' }); return; }
   try {
     const conta = await obterBanco().query('SELECT id, disabled FROM contabil_auth_users WHERE login=$1 AND id<>$2', [login, sess.userId]);
-    if (!conta.rowCount) { res.status(404).json({ sucesso: false, motivo: 'Não existe usuário com este e-mail no Murad Contábil. Confira o e-mail ou gere um convite.' }); return; }
+    if (!conta.rowCount) { res.status(404).json({ sucesso: false, motivo: 'Não existe usuário com este e-mail no Rumvex Contábil. Confira o e-mail ou gere um convite.' }); return; }
     if (conta.rows[0].disabled) { res.status(409).json({ sucesso: false, motivo: 'Este usuário está bloqueado. Libere antes de gerar o link.' }); return; }
     const base = process.env.PUBLIC_APP_URL?.trim() || process.env.RENDER_EXTERNAL_URL?.trim() || `${req.protocol}://${req.get('host')}`;
     await obterBanco().query(`CREATE TABLE IF NOT EXISTS contabil_auth_senha_resets (token_hash char(64) PRIMARY KEY, user_id uuid NOT NULL, expires_at timestamptz NOT NULL, created_at timestamptz NOT NULL DEFAULT now())`);
@@ -1532,7 +1532,7 @@ export async function criarWorkspacesQueFaltamContabil(cnpjs?: string[], agoraIs
       if (r.rowCount) criados.push(cnpj);
     } catch (error) {
       falhas.push(cnpj);
-      console.error(`[Murad Contábil] Falha ao criar o workspace inicial do CNPJ ${cnpj}:`, error);
+      console.error(`[Rumvex Contábil] Falha ao criar o workspace inicial do CNPJ ${cnpj}:`, error);
     }
   }
   return { criados, falhas };
@@ -2347,16 +2347,16 @@ export async function importarCnpjsCompartilhados(itens: Array<{ cnpj: string; e
       if (r.rowCount) {
         criadas.push(cnpj); meu = true;
         // Chegou por cópia (não foi cadastrada aqui pela pessoa): "disponível — ainda não atendida no Contábil" (nenhum robô age nela).
-        await marcarDisponivelNaChegada(consultaAtendimento, 'contabil', cnpj, 'Murad Fiscal').catch((e) => console.error("[Murad Contábil] Falha ao marcar empresa vinda do Fiscal como disponível:", e?.message || e));
+        await marcarDisponivelNaChegada(consultaAtendimento, 'contabil', cnpj, 'Murad Fiscal').catch((e) => console.error("[Rumvex Contábil] Falha ao marcar empresa vinda do Fiscal como disponível:", e?.message || e));
       } else jaExistiam++;
     }
     // Guarda o cadastro básico para a empresa aparecer na lista (nome, regime, UF) mesmo antes do primeiro salvamento da escrituração.
     if (meu && item.dados) await obterBanco().query("INSERT INTO contabil_empresas_compartilhadas(cnpj,dados) VALUES($1,$2::jsonb) ON CONFLICT(cnpj) DO NOTHING", [cnpj, JSON.stringify(item.dados)]);
   }
   // A empresa que chegou do Fiscal já começa a trabalhar no Contábil: workspace inicial (plano padrão + mapeamentos) para o reconciliador preparar os pré-lançamentos.
-  await criarWorkspacesQueFaltamContabil(itens.map((i) => i.cnpj)).catch((error) => console.error("[Murad Contábil] Falha ao criar workspaces das empresas vindas do Fiscal (o Robô Reconciliador tenta de novo):", error));
+  await criarWorkspacesQueFaltamContabil(itens.map((i) => i.cnpj)).catch((error) => console.error("[Rumvex Contábil] Falha ao criar workspaces das empresas vindas do Fiscal (o Robô Reconciliador tenta de novo):", error));
   // O cadastro continua acompanhando o Fiscal depois de criado: regime (fonte = Fiscal) e campos que estão vazios aqui.
-  await sincronizarCadastroDoFiscalContabil(itens).catch((error) => console.error("[Murad Contábil] Falha ao sincronizar o cadastro vindo do Fiscal (tenta de novo na próxima importação):", error));
+  await sincronizarCadastroDoFiscalContabil(itens).catch((error) => console.error("[Rumvex Contábil] Falha ao sincronizar o cadastro vindo do Fiscal (tenta de novo na próxima importação):", error));
   return { criadas, jaExistiam, semEscritorio, semDono: !dono && itens.some((i) => i.donoSistema) ? true : undefined };
 }
 
@@ -2421,7 +2421,7 @@ export async function sincronizarCadastroDoFiscalContabil(itens: Array<{ cnpj: s
 
 // ===== Código de segurança (segundo fator) — telas "Segurança" e "Usuários" =====
 
-const EMISSOR_2FA = "Murad Contábil";
+const EMISSOR_2FA = "Rumvex Contábil";
 const naoColocarEmCache = (res: Response) => res.setHeader("Cache-Control", "no-store");
 
 /** Dono do sistema que ainda não ligou o código só pode ligar o código ou sair; o resto do sistema espera (a pessoa liga na hora, sem ajuda de ninguém). */

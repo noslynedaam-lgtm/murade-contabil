@@ -35,7 +35,7 @@ export interface OrgaoConectado {
   detalhes: string;
   ultimaVerificacao: string;
   pingMs: number;
-  esfera?: "Federal" | "Estadual" | "Municipal" | "Fisco e DP" | "Murad Fiscal" | "Murad DP" | "Murad Fisco IA";
+  esfera?: "Federal" | "Estadual" | "Municipal" | "Fisco e DP" | "Rumvex Fiscal" | "Rumvex DP" | "Rumvex Fisco IA";
   url?: string;
   statusCode?: number;
   statusTexto?: string;

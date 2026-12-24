@@ -914,7 +914,7 @@ function AppWorkspace() {
 
   // 8. CONECTAR AO MURADE FISCAL E PUXAR EMPRESA REAL DO MURADE FISCAL
   const handleConectarMuradFiscal = async () => {
-    showToast("🔄 Conectando ao Murad Fiscal e buscando empresa cadastrada...", "info");
+    showToast("🔄 Conectando ao Rumvex Fiscal e buscando empresa cadastrada...", "info");
     try {
       const res = await conectarEPuxarEmpresaMuradFiscal();
       if (res.sucesso && res.empresa) {
@@ -953,11 +953,11 @@ function AppWorkspace() {
 
         showToast(res.mensagem, "info");
       } else {
-        showToast("⚠️ Nenhuma empresa encontrada no Murad Fiscal.", "info");
+        showToast("⚠️ Nenhuma empresa encontrada no Rumvex Fiscal.", "info");
       }
     } catch (e) {
-      console.error("Erro ao conectar ao Murad Fiscal:", e);
-      showToast(e instanceof Error ? e.message : "Integração com Murad Fiscal indisponível.", "info");
+      console.error("Erro ao conectar ao Rumvex Fiscal:", e);
+      showToast(e instanceof Error ? e.message : "Integração com Rumvex Fiscal indisponível.", "info");
     }
   };
 
@@ -968,7 +968,7 @@ function AppWorkspace() {
       const res = await conectarMuradDP(empresa.cnpj);
       showToast(res.mensagem, "info");
     } catch (e) {
-      showToast(e instanceof Error ? e.message : "Integração com Murad DP indisponível.", "info");
+      showToast(e instanceof Error ? e.message : "Integração com Rumvex DP indisponível.", "info");
     }
   };
 

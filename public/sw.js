@@ -1,4 +1,4 @@
-// Service worker do Murade: o sistema abre sem internet (guarda só a casca do aplicativo) e se atualiza sozinho.
+// Service worker do Rumvex: o sistema abre sem internet (guarda só a casca do aplicativo) e se atualiza sozinho.
 // Nunca guarda respostas /api com dados de clientes. Única exceção: a identificação da sessão (quem está logado),
 // para o sistema não pedir login de novo só porque a internet caiu; ela é apagada ao sair.
 const VERSAO = 'murade-casca-v6'; // v6 (26/11/2026): troca a casca guardada nos aplicativos instalados
@@ -50,11 +50,11 @@ async function publica(req) {
   }
 }
 
-// Avisos do próprio Murad Contábil (alerta urgente de vencimento: ECD, ECF, IRPJ/CSLL do Lucro Real, IRRF sobre JCP): chegam mesmo
+// Avisos do próprio Rumvex Contábil (alerta urgente de vencimento: ECD, ECF, IRPJ/CSLL do Lucro Real, IRRF sobre JCP): chegam mesmo
 // com o aplicativo fechado. Ao tocar, abre o Contábil. Sem valores nem dados sensíveis no título.
 self.addEventListener('push', (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = {}; }
-  e.waitUntil(self.registration.showNotification(String(d.titulo || 'Murad Contábil: prazo a conferir'), { body: String(d.corpo || ''), tag: String(d.tag || 'contabil-urgente'), data: { url: String(d.url || '/') }, icon: '/icone-app-192.png', badge: '/favicon-48.png', requireInteraction: true }));
+  e.waitUntil(self.registration.showNotification(String(d.titulo || 'Rumvex Contábil: prazo a conferir'), { body: String(d.corpo || ''), tag: String(d.tag || 'contabil-urgente'), data: { url: String(d.url || '/') }, icon: '/icone-app-192.png?v=5', badge: '/favicon-48.png?v=5', requireInteraction: true }));
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();

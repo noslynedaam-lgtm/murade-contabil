@@ -389,7 +389,7 @@ export function prepararTextoParaFala(texto: string): string {
   t = t.replace(/(^|[\s(])[*_]([^*_\n]+)[*_](?=[\s).,;:!?]|$)/g, '$1$2');
   t = t.replace(/~~([^~]+)~~/g, '$1');
 
-  // --- Nome do sistema: sempre "Murad" (nunca "Murade"), falado com a força no fim: Mu-RÁD ---
+  // --- Nome da assistente: sempre "Murad" (nunca "Murade"), falado com a força no fim: Mu-RÁD ---
   t = t.replace(/\bMurade\b/gi, 'Murad').replace(/\bMURAD\b/g, 'Murad').replace(/\bMurad\b/g, 'Murád');
 
   // --- Linhas viram frases (lista e tabela ganham pausa) ---

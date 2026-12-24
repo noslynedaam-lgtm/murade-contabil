@@ -205,7 +205,7 @@ export const FERRAMENTAS_OBRIGACOES_ESPECIAIS: Ferramenta[] = [
       const r = await ctx.chamarApi('GET', `/api/workspaces/${q(cnpj)}/scp`); if (!ok(r)) return erroApi(r);
       if (!r.corpo.comoScp) return { erro: 'Esta empresa não está cadastrada como SCP. Abra a SCP primeiro (abrir_scp).' };
       const s = r.corpo.comoScp;
-      return { scp: s.nome, passos: [`No topo, escolha a empresa da SCP (CNPJ ${cnpj}).`, 'Menu Livros Fiscais & ECD › Gerar ECD › confira e clique em Baixar arquivo da ECD.', `O arquivo já sai como ECD da SCP: CNPJ do sócio ostensivo (${s.cnpjOstensivo}) no registro 0000, TIP_ECD = 2 e COD_SCP = ${cnpj}.`, 'A ECF da SCP sai igual (TIP_ECF = 2), na mesma tela, no quadro "ECF — arquivo completo".', 'Na ECD/ECF do sócio ostensivo, o sistema põe TIP = 1 e lista as SCP no registro 0035.', 'Valide, assine e transmita no PGE do Sped (o Murad não transmite).'], prazo: 'ECD: último dia útil de junho do ano seguinte (IN RFB 2.003/2021, art. 5º), se a SCP for obrigada.', fonte: FONTE_SCP };
+      return { scp: s.nome, passos: [`No topo, escolha a empresa da SCP (CNPJ ${cnpj}).`, 'Menu Livros Fiscais & ECD › Gerar ECD › confira e clique em Baixar arquivo da ECD.', `O arquivo já sai como ECD da SCP: CNPJ do sócio ostensivo (${s.cnpjOstensivo}) no registro 0000, TIP_ECD = 2 e COD_SCP = ${cnpj}.`, 'A ECF da SCP sai igual (TIP_ECF = 2), na mesma tela, no quadro "ECF — arquivo completo".', 'Na ECD/ECF do sócio ostensivo, o sistema põe TIP = 1 e lista as SCP no registro 0035.', 'Valide, assine e transmita no PGE do Sped (o Rumvex não transmite).'], prazo: 'ECD: último dia útil de junho do ano seguinte (IN RFB 2.003/2021, art. 5º), se a SCP for obrigada.', fonte: FONTE_SCP };
     },
   },
   {

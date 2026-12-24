@@ -285,7 +285,7 @@ class MuradeRobosEngine {
     {
       id: "init_1",
       hora: new Date().toLocaleTimeString("pt-BR"),
-      origem: "Sistema Murad",
+      origem: "Sistema Rumvex",
       tipo: "info",
       mensagem: "Modo de demonstração. Nenhuma rotina ou integração foi executada automaticamente.",
     },
@@ -346,7 +346,7 @@ class MuradeRobosEngine {
 
     console.log(`
 ╔══════════════════════════════════════════════════════════╗
-║   🤖 MURAD — SISTEMA DE ROBÔS + AGENTE IA v${this.versao}       ║
+║   🤖 RUMVEX — SISTEMA DE ROBÔS + AGENTE IA v${this.versao}       ║
 ║   Programa: ${this.programaAtual.toUpperCase().padEnd(43)}║
 ║                                                          ║
 ║   🤖 Robô 1 → Coletor (busca dados)                      ║
@@ -371,7 +371,7 @@ class MuradeRobosEngine {
       win.MURADE_ROBOS_CONFIG = this;
     }
 
-    this.registrarLog("Sistema Murad", "Aguardando dados locais para conferência. Fontes externas e integrações não estão configuradas.", "info");
+    this.registrarLog("Sistema Rumvex", "Aguardando dados locais para conferência. Fontes externas e integrações não estão configuradas.", "info");
     return { acao: "AGUARDANDO_DADOS", programa: this.programaAtual };
   }
 

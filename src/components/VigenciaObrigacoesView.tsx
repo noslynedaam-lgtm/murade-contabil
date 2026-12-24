@@ -93,7 +93,7 @@ export const VigenciaObrigacoesView: React.FC<{
         </details>
         {semFonte.length > 0 && <p className="text-[11px] text-slate-600">{semFonte.length} item(ns) sem fonte oficial de fim: continuam no sistema até haver fonte.</p>}
         {outros.length > 0 && <details className="rounded-lg border border-slate-200 bg-white p-2 text-xs text-slate-700">
-          <summary className="cursor-pointer font-semibold">Dos outros sistemas Murad ({outros.length})</summary>
+          <summary className="cursor-pointer font-semibold">Dos outros sistemas Rumvex ({outros.length})</summary>
           <ul className="mt-1 list-disc space-y-1 pl-5">{outros.map((i) => <li key={i.id}><b>{i.nome}</b> ({i.sistemas.map((s) => NOME_SISTEMA[s] || s).join(', ')}): {situacao(i)}.</li>)}</ul>
         </details>}
         {dados.historico.length > 0 && <details className="text-[11px] text-slate-600"><summary className="cursor-pointer font-semibold">Avisos já dados ({dados.historico.length})</summary>

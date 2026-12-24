@@ -46,7 +46,7 @@ const RE_COMO_VERBO = /^(oi |ola |por favor |agente |ei |entao |ok )*como (que )
 export function ehPerguntaDeLocal(texto: string): boolean { const t = semAcentoAgil(texto); return RE_PERGUNTA_LOCAL.test(t) || RE_COMO_VERBO.test(t); }
 
 /** "O sistema tem X?", "faz X?", "tem como X?": pergunta se a função existe (a resposta vem do mapa de telas, nunca de suposição). */
-const RE_SE_TEM = /^(oi |ola |agente |ei |murad |murade )*(o sistema |voce |vc |a agente |o murad |aqui )?(tem|faz|da para|da pra|consegue|existe|tem como|ja tem|ja faz|e possivel)\b\s*(o |a |os |as |um |uma |algum |alguma |opcao de |funcao de |como )?/;
+const RE_SE_TEM = /^(oi |ola |agente |ei |murad |murade )*(o sistema |voce |vc |a agente |o murad |o rumvex |rumvex |aqui )?(tem|faz|da para|da pra|consegue|existe|tem como|ja tem|ja faz|e possivel)\b\s*(o |a |os |as |um |uma |algum |alguma |opcao de |funcao de |como )?/;
 export function ehPerguntaSeTem(texto: string): boolean { return RE_SE_TEM.test(semAcentoAgil(texto)) && semAcentoAgil(texto).replace(RE_SE_TEM, '').trim().length >= 3; }
 export function assuntoDaPerguntaSeTem(texto: string): string { return semAcentoAgil(texto).replace(RE_SE_TEM, '').replace(/\b(no sistema|aqui|nesse sistema|neste sistema)\b/g, ' ').replace(/\s+/g, ' ').trim(); }
 export const respostaTemSim = (lugar: string, paraQue = ''): string => `Tem sim: fica em ${lugar}.${paraQue ? ` ${paraQue}` : ''} ${OFERTA_LEVAR}`.replace(/\s+/g, ' ').trim();

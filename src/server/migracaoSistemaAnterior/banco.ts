@@ -91,7 +91,7 @@ export async function gravarEmpresaMigrada(
         linhasOriginaisEmPartes += linhas.length; blocosEmPartes++;
       },
     });
-    if (!m.payload) throw new ErroMigracao(m.bloqueio || 'Não foi possível juntar os dados com o que já existe no Murad.');
+    if (!m.payload) throw new ErroMigracao(m.bloqueio || 'Não foi possível juntar os dados com o que já existe no Rumvex.');
     if (!opcoes.validar(m.payload)) throw new ErroMigracao('Os dados juntados não passaram na validação do Contábil; nada foi gravado.');
     let versao: number;
     if (ws.rows.length) {
@@ -287,7 +287,7 @@ export async function aplicarAchadoEmpresaMigrada(banco: BancoTransacional, cnpj
     for (const a of alvos) {
       const comp = a.ajuste?.competencia || '';
       const lancsAlvo = a.alvo?.tipo === 'lancamentos' ? (payload.lancamentos || []).filter((l: any) => (a.alvo!.ids || []).includes(l.id)) : [];
-      if ((comp && fechadas.has(comp)) || lancsAlvo.some((l: any) => fechadas.has(String(l.data).slice(0, 7)))) throw new ErroMigracao('A competência está fechada no Murad. Reabra a competência para mudar este item.');
+      if ((comp && fechadas.has(comp)) || lancsAlvo.some((l: any) => fechadas.has(String(l.data).slice(0, 7)))) throw new ErroMigracao('A competência está fechada no Rumvex. Reabra a competência para mudar este item.');
       if (acao === 'manter') { mensagem = 'Mantido como veio do sistema anterior.'; continue; }
       payload = aplicarAcaoAchado(payload, a, acao === 'corrigir_todos' ? 'corrigir' : acao, quem);
     }

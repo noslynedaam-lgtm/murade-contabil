@@ -4,7 +4,7 @@ import { ShieldCheck } from 'lucide-react';
 
 type Estado = { disponivel: boolean; ativo: boolean; emergenciaRestantes: number; obrigatorio: boolean };
 type Props = {
-  /** Texto que aparece no aplicativo do celular, ex.: "Murade Fiscal". */
+  /** Texto que aparece no aplicativo do celular, ex.: "Rumvex Fiscal". */
   sistema: string;
   /** Avisa a tela de fora que o código foi ligado ou desligado (para atualizar a sessão). */
   aoMudar: () => void | Promise<void>;

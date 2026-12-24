@@ -22,8 +22,8 @@ const ONDE_TENTAR = "amanhã, aqui no Início";
 export function motivoCurto(r: ResultadoAtivacao | "tempo"): string {
   if (r === "tempo") return `O aparelho não respondeu a tempo. Tente de novo ${ONDE_TENTAR}.`;
   switch (r.etapa) {
-    case "permissao_negada": case "permissao_fechada": return `O aparelho não liberou os avisos. Libere as notificações do Murad no navegador e tente de novo ${ONDE_TENTAR}.`;
-    case "iphone_sem_instalar": return "No iPhone, instale o Murad na Tela de Início (Compartilhar › Adicionar à Tela de Início) e tente de novo.";
+    case "permissao_negada": case "permissao_fechada": return `O aparelho não liberou os avisos. Libere as notificações do Rumvex no navegador e tente de novo ${ONDE_TENTAR}.`;
+    case "iphone_sem_instalar": return "No iPhone, instale o Rumvex na Tela de Início (Compartilhar › Adicionar à Tela de Início) e tente de novo.";
     case "sem_suporte": return "Este navegador não aceita avisos. Use o Chrome ou o Samsung Internet atualizados.";
     case "sem_sessao": return `Sem conexão com o servidor agora. Tente de novo ${ONDE_TENTAR}.`;
     default: return `Não deu para ativar agora. Tente de novo ${ONDE_TENTAR}.`;
@@ -48,7 +48,7 @@ export function AtivarAvisosContabil() {
         const sub = await aparelhoJaAtivo(amb);
         if (sub) { await api.assinar(sub.toJSON()).catch(() => undefined); return; } // já ativado: só confirma no servidor
         if (!ativo) return;
-        if (amb.permissaoAtual() === "denied") setMsg(`O navegador está bloqueando os avisos do Murad. ${comoLiberar(amb)}`);
+        if (amb.permissaoAtual() === "denied") setMsg(`O navegador está bloqueando os avisos do Rumvex. ${comoLiberar(amb)}`);
         setEstado("convite");
       } catch { /* sem rede ou sem sessão: não mostra */ }
     })();

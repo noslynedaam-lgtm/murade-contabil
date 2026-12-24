@@ -91,7 +91,7 @@ export function compararRegras(esperadas: RegraIntegracaoLinha[], gravadas: Arra
   for (const e of esperadas) {
     const k = `${e.tipo}|${e.chave}`;
     if (!g.has(k)) dif.push(`${e.tipo} ${e.chave}: faltou (no sistema anterior, conta ${e.conta || 'sem conta'})`);
-    else if (g.get(k) !== e.conta) dif.push(`${e.tipo} ${e.chave}: conta ${g.get(k) || 'vazia'} no Murad, ${e.conta || 'vazia'} no sistema anterior`);
+    else if (g.get(k) !== e.conta) dif.push(`${e.tipo} ${e.chave}: conta ${g.get(k) || 'vazia'} no Rumvex, ${e.conta || 'vazia'} no sistema anterior`);
     g.delete(k);
   }
   return dif;

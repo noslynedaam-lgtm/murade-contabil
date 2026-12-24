@@ -41,7 +41,7 @@ export async function verificarEstadoStoreFiscal(cnpjsAutorizados?: string[]): P
 
 async function inicializar(): Promise<void> {
   const db = obterPool();
-  if (!db) throw new Error("DATABASE_URL não configurada no Murad Contábil.");
+  if (!db) throw new Error("DATABASE_URL não configurada no Rumvex Contábil.");
   if (!inicializacao) {
     inicializacao = db.query(`
       CREATE TABLE IF NOT EXISTS murade_documentos_fiscais_origem (
@@ -125,7 +125,7 @@ export async function gravarDocumentosFiscais(
   documentos: any[],
 ): Promise<ResultadoGravacaoFiscal> {
   const db = obterPool();
-  if (!db) throw new Error("DATABASE_URL não configurada no Murad Contábil.");
+  if (!db) throw new Error("DATABASE_URL não configurada no Rumvex Contábil.");
   if (!cnpjContabilValido(cnpj)) throw new ErroValidacaoDocumentoFiscal("CNPJ inválido.");
   if (!Array.isArray(documentos) || documentos.length < 1 || documentos.length > 200) {
     throw new ErroValidacaoDocumentoFiscal("O lote precisa conter de 1 a 200 documentos.");
@@ -240,7 +240,7 @@ export async function lerDocumentosFiscais(
   limite: number,
 ): Promise<any[]> {
   const db = obterPool();
-  if (!db) throw new Error("DATABASE_URL não configurada no Murad Contábil.");
+  if (!db) throw new Error("DATABASE_URL não configurada no Rumvex Contábil.");
   if (!cnpjContabilValido(cnpj)) throw new Error("CNPJ inválido.");
   await inicializar();
   const resultado = await db.query(`
@@ -261,7 +261,7 @@ export async function lerDocumentosFiscais(
  */
 export async function lerTodosDocumentosFiscais(cnpj: string, pagina = 1000, teto = 100_000): Promise<any[]> {
   const db = obterPool();
-  if (!db) throw new Error("DATABASE_URL não configurada no Murad Contábil.");
+  if (!db) throw new Error("DATABASE_URL não configurada no Rumvex Contábil.");
   if (!cnpjContabilValido(cnpj)) throw new Error("CNPJ inválido.");
   await inicializar();
   const todos: any[] = [];
@@ -274,7 +274,7 @@ export async function lerTodosDocumentosFiscais(cnpj: string, pagina = 1000, tet
     for (const linha of r.rows) todos.push(linha.documento);
     if (r.rows.length < pagina) break;
     ultima = String(r.rows[r.rows.length - 1].chave_documento);
-    if (todos.length >= teto) { console.warn(`[Murad Contábil] CNPJ ${cnpj}: mais de ${teto} notas; só as ${teto} primeiras foram lidas nesta rodada.`); break; }
+    if (todos.length >= teto) { console.warn(`[Rumvex Contábil] CNPJ ${cnpj}: mais de ${teto} notas; só as ${teto} primeiras foram lidas nesta rodada.`); break; }
   }
   return todos;
 }
@@ -282,7 +282,7 @@ export async function lerTodosDocumentosFiscais(cnpj: string, pagina = 1000, tet
 /** Chave, competência, tipo e valor (centavos) de todas as notas guardadas — para o conferidor comparar com o Fiscal. */
 export async function resumoDocumentosFiscaisGuardados(cnpj: string): Promise<Array<{ chave: string; competencia: string; tipo: string; valorCentavos: number | null }>> {
   const db = obterPool();
-  if (!db) throw new Error("DATABASE_URL não configurada no Murad Contábil.");
+  if (!db) throw new Error("DATABASE_URL não configurada no Rumvex Contábil.");
   if (!cnpjContabilValido(cnpj)) throw new Error("CNPJ inválido.");
   await inicializar();
   const r = await db.query(`SELECT chave_documento, competencia, tipo, documento->>'valorTotal' AS valor FROM murade_documentos_fiscais_origem WHERE cnpj = $1`, [cnpj]);
@@ -294,7 +294,7 @@ export async function resumoDocumentosFiscaisGuardados(cnpj: string): Promise<Ar
 
 export async function lerVersoesDocumentoFiscal(cnpj: string, chave: string, limite: number): Promise<Record<string, unknown>[]> {
   const db = obterPool();
-  if (!db) throw new Error("DATABASE_URL não configurada no Murad Contábil.");
+  if (!db) throw new Error("DATABASE_URL não configurada no Rumvex Contábil.");
   if (!cnpjContabilValido(cnpj)) throw new Error("CNPJ inválido.");
   if (!chave.trim() || chave.length > 128 || !Number.isInteger(limite) || limite < 1 || limite > 10) throw new Error("Chave ou limite de versões inválido.");
   await inicializar();

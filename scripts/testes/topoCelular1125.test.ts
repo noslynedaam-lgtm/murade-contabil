@@ -1,5 +1,5 @@
 // 25/11/2026 — barra de cima igual à do DP (sem a faixa preta "Conta"; menu da conta com e-mail, letra, usuários, segurança e
-// Sair), topo visível no celular instalado, botão "Menu" flutuante e título "Murad Contábil" sem repetição.
+// Sair), topo visível no celular instalado, botão "Menu" flutuante e título "Rumvex Contábil" sem repetição.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -21,7 +21,7 @@ test('topo igual ao DP: uma linha no computador, conta no menu, sem a faixa pret
 
 test('celular: topo visível, página sem rolagem, botão Menu flutuante e título sem repetição', () => {
   const html = ler('index.html');
-  assert.match(html, /viewport-fit=cover/); assert.match(html, /<title>Murad Contábil<\/title>/);
+  assert.match(html, /viewport-fit=cover/); assert.match(html, /<title>Rumvex Contábil<\/title>/);
   assert.match(ler('src/index.css'), /html\.tela-app-fixa, html\.tela-app-fixa body/);
   const app = ler('src/App.tsx');
   assert.match(app, /useTelaFixa\(\);/); assert.match(app, /id="btn-menu-flutuante"/);

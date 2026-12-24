@@ -5,7 +5,7 @@ import { erroApi, ok, q, type Ferramenta } from './agenteMotor';
 const cnpjDe = (v: unknown): string | null => { const d = String(v ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return /^[A-Z0-9]{12}\d{2}$/.test(d) ? d : null; };
 
 export const INSTRUCAO_BAIXA_GUIAS = `
-BAIXA DAS GUIAS PELO EXTRATO: o extrato bancário importado aqui vai sozinho ao Murad Fiscal, que dá como paga a guia do aplicativo do cliente quando o débito tem o mesmo valor e a mesma data (ou o código da guia no histórico) e o honorário quando o crédito cai no banco do escritório. Para "quantas guias o extrato baixou?" use baixa_das_guias_pelo_extrato. Confirmar ou recusar o "Já paguei" do cliente é no Fiscal (Atendimento ao cliente › Pagamentos informados).`;
+BAIXA DAS GUIAS PELO EXTRATO: o extrato bancário importado aqui vai sozinho ao Rumvex Fiscal, que dá como paga a guia do aplicativo do cliente quando o débito tem o mesmo valor e a mesma data (ou o código da guia no histórico) e o honorário quando o crédito cai no banco do escritório. Para "quantas guias o extrato baixou?" use baixa_das_guias_pelo_extrato. Confirmar ou recusar o "Já paguei" do cliente é no Fiscal (Atendimento ao cliente › Pagamentos informados).`;
 
 export const FERRAMENTAS_BAIXA_GUIAS: Ferramenta[] = [
   {

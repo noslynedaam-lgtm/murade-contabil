@@ -60,7 +60,7 @@ export const RobotSidebar: React.FC<RobotSidebarProps> = ({
         </div>
 
         <div className="text-center mb-4">
-          <div className="font-bold text-slate-900 text-sm">Murad Robôs + Agente IA</div>
+          <div className="font-bold text-slate-900 text-sm">Robôs Rumvex + Agente IA</div>
           <div className="text-[11px] text-blue-700 font-mono font-bold">Padrão Unificado v2026.1.0</div>
           <div className="text-xs text-emerald-700 font-semibold flex items-center justify-center gap-1 mt-0.5">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />

@@ -229,7 +229,7 @@ export const EmpresaTab: React.FC<EmpresaTabProps> = ({
   // Puxar empresa registrada no Murade Fiscal
   const handlePuxarEmpresaDoMuradFiscal = async () => {
     setLoadingCnpj(true);
-    showToast("🔄 Conectando ao Murad Fiscal e buscando empresa cadastrada...");
+    showToast("🔄 Conectando ao Rumvex Fiscal e buscando empresa cadastrada...");
     try {
       const res = await conectarEPuxarEmpresaMuradFiscal();
       if (res.sucesso && res.empresa) {
@@ -253,11 +253,11 @@ export const EmpresaTab: React.FC<EmpresaTabProps> = ({
 
         showToast(res.mensagem || `Empresa recebida: ${res.empresa.razaoSocial}. Dados fiscais e de DP não foram importados.`);
       } else {
-        showToast("⚠️ Nenhuma empresa localizada no Murad Fiscal.");
+        showToast("⚠️ Nenhuma empresa localizada no Rumvex Fiscal.");
       }
     } catch (e) {
       console.warn("Erro ao puxar do Fiscal:", e);
-      showToast(e instanceof Error ? e.message : "Integração com Murad Fiscal indisponível.");
+      showToast(e instanceof Error ? e.message : "Integração com Rumvex Fiscal indisponível.");
     } finally {
       setLoadingCnpj(false);
     }
@@ -313,9 +313,9 @@ export const EmpresaTab: React.FC<EmpresaTabProps> = ({
         ativarNoTopo(importadas[0]);
         localStorage.setItem('murad_empresa_salva', JSON.stringify(importadas[0]));
       }
-      showToast(`${importadas.length} empresa(s) importada(s) do pacote Murad. Revise os campos fiscais antes de usar.`);
+      showToast(`${importadas.length} empresa(s) importada(s) do pacote Rumvex. Revise os campos fiscais antes de usar.`);
     } catch (error) {
-      showToast(error instanceof Error ? error.message : 'Não foi possível importar o pacote Murad.');
+      showToast(error instanceof Error ? error.message : 'Não foi possível importar o pacote Rumvex.');
     }
     if (migrationInputRef.current) migrationInputRef.current.value = '';
   };
@@ -896,7 +896,7 @@ export const EmpresaTab: React.FC<EmpresaTabProps> = ({
 
         <div className="flex items-center gap-2 flex-wrap">
           <input ref={migrationInputRef} type="file" accept=".json,application/json" className="hidden" onChange={(event) => void handleImportarPacoteMurade(event.target.files?.[0])} />
-          <button type="button" onClick={() => migrationInputRef.current?.click()} className="px-3 py-1.5 rounded-lg border border-blue-200 hover:bg-blue-50 text-blue-800 text-xs font-semibold">Importar pacote Murad</button>
+          <button type="button" onClick={() => migrationInputRef.current?.click()} className="px-3 py-1.5 rounded-lg border border-blue-200 hover:bg-blue-50 text-blue-800 text-xs font-semibold">Importar pacote Rumvex</button>
           {empresasCadastradas.length > 0 && <button type="button" onClick={() => baixarPacoteEmpresasMurade(empresasCadastradas.map((item) => ({
             id: item.id, cnpj: item.cnpj, razaoSocial: item.razaoSocial, nomeFantasia: item.nomeFantasia,
             uf: item.uf, municipio: item.municipio, cidade: item.municipio, regime: item.regime,
@@ -952,7 +952,7 @@ export const EmpresaTab: React.FC<EmpresaTabProps> = ({
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-sm sm:text-base font-black tracking-tight text-white flex items-center gap-1.5">
-                  <span>Conexão Murad: puxar empresas do Murad Fiscal e do Murad DP</span>
+                  <span>Conexão Rumvex: puxar empresas do Rumvex Fiscal e do Rumvex DP</span>
                 </h3>
               </div>
               <p className="text-xs text-blue-100 mt-0.5">
@@ -1168,7 +1168,7 @@ export const EmpresaTab: React.FC<EmpresaTabProps> = ({
                         Contabilidade Responsável
                       </span>
                       <p className="font-semibold text-slate-800 truncate">
-                        {emp.contadorNome || "Murad Contábil"}
+                        {emp.contadorNome || "Rumvex Contábil"}
                       </p>
                       <p className="text-[11px] text-slate-500">
                         CRC: {emp.contadorCrc || "GO-024589/O-1"}
@@ -1653,14 +1653,14 @@ export const EmpresaTab: React.FC<EmpresaTabProps> = ({
               </span>
             ) : (
               <span className="text-[11px] text-slate-500">
-                O certificado A1 da empresa fica no Murad Fiscal
+                O certificado A1 da empresa fica no Rumvex Fiscal
               </span>
             )}
           </div>
 
           <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-[11px] text-blue-900 leading-relaxed">
-            <strong>Onde coloco o certificado e a senha?</strong> No <strong>Murad Fiscal</strong>, no botão <strong>Certificado A1</strong> do topo. O certificado é cadastrado uma única vez lá, com a senha, e o Fiscal o usa para as notas. Aqui no Contábil não é preciso enviar nada, por isso não há campo de senha.
-            <a href="https://murade-fiscal-1.onrender.com" target="_blank" rel="noopener noreferrer" className="ml-1 font-bold text-blue-800 underline">Abrir o Murad Fiscal</a>
+            <strong>Onde coloco o certificado e a senha?</strong> No <strong>Rumvex Fiscal</strong>, no botão <strong>Certificado A1</strong> do topo. O certificado é cadastrado uma única vez lá, com a senha, e o Fiscal o usa para as notas. Aqui no Contábil não é preciso enviar nada, por isso não há campo de senha.
+            <a href="https://murade-fiscal-1.onrender.com" target="_blank" rel="noopener noreferrer" className="ml-1 font-bold text-blue-800 underline">Abrir o Rumvex Fiscal</a>
           </div>
 
           {/* ÁREA DE SELEÇÃO / DRAG & DROP DO COMPUTADOR */}
@@ -1695,7 +1695,7 @@ export const EmpresaTab: React.FC<EmpresaTabProps> = ({
                     <span className="text-[10px] text-slate-500 font-mono">({formCertTamanho || "arquivo"})</span>
                   </div>
                   <p className="text-[11px] text-amber-700 font-semibold">
-                    Arquivo escolhido só para conferência. O certificado e a senha são cadastrados no Murad Fiscal, não aqui.
+                    Arquivo escolhido só para conferência. O certificado e a senha são cadastrados no Rumvex Fiscal, não aqui.
                   </p>
                   <div className="flex items-center justify-center gap-2 pt-1">
                     <button
@@ -1726,7 +1726,7 @@ export const EmpresaTab: React.FC<EmpresaTabProps> = ({
                     Arraste o arquivo do Certificado Digital (.pfx / .p12) aqui
                   </p>
                   <p className="text-[11px] text-slate-500">
-                    Opcional: escolher o arquivo aqui só serve para conferência. O certificado com senha vai no Murad Fiscal.
+                    Opcional: escolher o arquivo aqui só serve para conferência. O certificado com senha vai no Rumvex Fiscal.
                   </p>
                   <button
                     type="button"
@@ -1781,7 +1781,7 @@ export const EmpresaTab: React.FC<EmpresaTabProps> = ({
                 />
                 <span className="font-bold text-indigo-900">%</span>
               </div>
-              <p className="text-slate-500 text-[11px] mt-1.5">Substituição não-cumulativa de PIS/COFINS pelo Robô Murad.</p>
+              <p className="text-slate-500 text-[11px] mt-1.5">Substituição não-cumulativa de PIS/COFINS pelo Robô Rumvex.</p>
             </div>
           </div>
         </div>

@@ -17,7 +17,7 @@ export type TelaJeito = {
 
 export const MODULOS_JEITO_PADRAO: TelaJeito[] = [
   { id: 'inicio', rotulo: 'Tela Inicial', resumo: 'Painel de entrada: mostra o estado das integrações com o Fiscal, o Departamento Pessoal e os órgãos, e tem a caixinha "Pedir para alguém" para passar serviço à equipe.', arquivo: 'InicioTab' },
-  { id: 'empresa', rotulo: 'Cadastro de Empresa', resumo: 'Cadastro e gestão das empresas do escritório (CNPJ, regime e dados fiscais); também puxa as empresas do Murad Fiscal e do DP.', arquivo: 'EmpresaTab' },
+  { id: 'empresa', rotulo: 'Cadastro de Empresa', resumo: 'Cadastro e gestão das empresas do escritório (CNPJ, regime e dados fiscais); também puxa as empresas do Rumvex Fiscal e do DP.', arquivo: 'EmpresaTab' },
   { id: 'plano-contas', rotulo: 'Plano de Contas', resumo: 'Plano de contas e saldos iniciais; os saldos geram partidas dobradas que aguardam aprovação.', arquivo: 'PlanoContasTab' },
   { id: 'integracao', rotulo: 'Integrações', resumo: 'Estado da recepção do Fiscal e do DP e da preparação automática de rascunhos, com botões para reprocessar a recepção.', arquivo: 'IntegracaoTab' },
   { id: 'revisao-origens', rotulo: 'Revisar dados recebidos', resumo: 'Revisão do que veio do Fiscal e do DP: mapeamento de contas, prévias contábeis das notas e da folha, conciliação e aprovação final.', arquivo: 'RevisaoOrigensTab' },
@@ -36,7 +36,7 @@ export const MODULOS_JEITO_PADRAO: TelaJeito[] = [
   { id: 'tarefas-equipe', rotulo: 'Tarefas da equipe', resumo: 'Pedidos feitos à equipe, com acompanhamento de quando foram vistos e concluídos.', arquivo: 'TarefasEquipeTab' },
   { id: 'calculadora', rotulo: 'Calculadora 3D', resumo: 'Calculadora com teclas compactas e acumulado por empresa.', arquivo: 'CalculadoraTab' },
   { id: 'migracao', rotulo: 'Migração Contábil', resumo: 'Importação de plano de contas, centros de custo e lançamentos de outros sistemas em 4 etapas, com validação antes de gravar.', arquivo: 'MigracaoContabilTab' },
-  { id: 'backups', rotulo: 'Backups', resumo: 'Backup do escritório em arquivo próprio do Murad, cifrado: agendar (todo dia, semana ou mês), guardar no computador ou na nuvem do escritório e restaurar; o mensal automático continua.', arquivo: 'BackupsTab' },
+  { id: 'backups', rotulo: 'Backups', resumo: 'Backup do escritório em arquivo próprio do Rumvex, cifrado: agendar (todo dia, semana ou mês), guardar no computador ou na nuvem do escritório e restaurar; o mensal automático continua.', arquivo: 'BackupsTab' },
   { id: 'conexoes', rotulo: 'Conexão Órgãos', resumo: 'Mostra o estado das conexões com o Fiscal, o Departamento Pessoal e os órgãos públicos.', arquivo: 'ConexoesTab' },
   { id: 'meu-jeito', rotulo: 'Meu jeito', resumo: 'O nome pelo qual a Agente te chama e o que ela aprendeu do seu jeito de trabalhar: você vê, muda o nome ou volta ao jeito padrão, uma regra por vez.', arquivo: 'MeuJeitoTab' },
 ];

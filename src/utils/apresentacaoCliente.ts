@@ -66,7 +66,7 @@ export function intencaoApresentacao(texto: string, contexto: { tocando: boolean
   }
   if (/\b(o que|oque) (e|eh) (integrado|que integra)\b|\bintegracoes?\b.{0,25}\b(sistema|contabil|fiscal|dp)\b|\bcom quem (o )?(sistema|contabil)\b.{0,20}\b(conversa|integra|fala)/.test(t)) return 'integracoes';
   if (/\b(o que|oque) (e|eh) automatico\b|\bo que (os )?robos? (faz|fazem)\b|\bo que roda sozinho\b/.test(t)) return 'automatico';
-  if (/\b(o que|oque) (o )?(sistema|contabil|murade|murade contabil) faz\b|\bme (conta|conte|fala|fale) (tudo|o que o (sistema|contabil))\b|\b(apresenta|apresente|apresentacao)\b.{0,20}\b(sistema|contabil)\b|\bfala isso (para|pra) mim\b|\bconta tudo\b/.test(t)) return 'iniciar';
+  if (/\b(o que|oque) (o )?(sistema|contabil|murade|murade contabil|rumvex|rumvex contabil) faz\b|\bme (conta|conte|fala|fale) (tudo|o que o (sistema|contabil))\b|\b(apresenta|apresente|apresentacao)\b.{0,20}\b(sistema|contabil)\b|\bfala isso (para|pra) mim\b|\bconta tudo\b/.test(t)) return 'iniciar';
   return null;
 }
 export const secaoDaIntencao = (i: IntencaoApresentacao): SecaoApresentacao | undefined => (i === 'integracoes' ? 'integracoes' : i === 'automatico' ? 'automatico' : undefined);

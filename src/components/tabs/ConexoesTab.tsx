@@ -40,8 +40,8 @@ export const ConexoesTab: React.FC<ConexoesTabProps> = ({
 
   const orgaosFiltrados = orgaos.filter((org) => {
     if (filtroEsfera === "todos") return true;
-    if (filtroEsfera === "Murad") {
-      return org.esfera?.toLowerCase().includes("murade");
+    if (filtroEsfera === "Rumvex") {
+      return org.esfera?.toLowerCase().includes("rumvex");
     }
     return org.esfera?.toLowerCase() === filtroEsfera.toLowerCase();
   });
@@ -54,12 +54,12 @@ export const ConexoesTab: React.FC<ConexoesTabProps> = ({
         return "bg-purple-50 text-purple-700 border-purple-200";
       case "Municipal":
         return "bg-amber-50 text-amber-700 border-amber-200";
-      case "Murad Fiscal":
+      case "Rumvex Fiscal":
         return "bg-emerald-50 text-emerald-700 border-emerald-200";
-      case "Murad DP":
+      case "Rumvex DP":
         return "bg-indigo-50 text-indigo-700 border-indigo-200";
-      case "Murad Fisco IA":
-      case "Murad Fisco IA":
+      case "Rumvex Fisco IA":
+      case "Rumvex Fisco IA":
         return "bg-violet-50 text-violet-700 border-violet-200";
       default:
         return "bg-slate-50 text-slate-700 border-slate-200";
@@ -97,7 +97,7 @@ export const ConexoesTab: React.FC<ConexoesTabProps> = ({
               className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Zap className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
-              <span>Puxar Empresa do Murad Fiscal</span>
+              <span>Puxar Empresa do Rumvex Fiscal</span>
             </button>
           )}
 
@@ -206,37 +206,37 @@ export const ConexoesTab: React.FC<ConexoesTabProps> = ({
           <span>Municipal (Prefeitura / ISS / CND)</span>
         </button>
         <button
-          onClick={() => setFiltroEsfera("Murad Fiscal")}
+          onClick={() => setFiltroEsfera("Rumvex Fiscal")}
           className={`px-3 py-1.5 rounded-md text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
-            filtroEsfera === "Murad Fiscal"
+            filtroEsfera === "Rumvex Fiscal"
               ? "bg-emerald-600 text-white shadow-xs"
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
           <Sparkles className="w-3.5 h-3.5" />
-          <span>Murad Fiscal</span>
+          <span>Rumvex Fiscal</span>
         </button>
         <button
-          onClick={() => setFiltroEsfera("Murad DP")}
+          onClick={() => setFiltroEsfera("Rumvex DP")}
           className={`px-3 py-1.5 rounded-md text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
-            filtroEsfera === "Murad DP"
+            filtroEsfera === "Rumvex DP"
               ? "bg-indigo-600 text-white shadow-xs"
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
           <Cpu className="w-3.5 h-3.5" />
-          <span>Murad DP</span>
+          <span>Rumvex DP</span>
         </button>
         <button
-          onClick={() => setFiltroEsfera("Murad Fisco IA")}
+          onClick={() => setFiltroEsfera("Rumvex Fisco IA")}
           className={`px-3 py-1.5 rounded-md text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
-            filtroEsfera === "Murad Fisco IA"
+            filtroEsfera === "Rumvex Fisco IA"
               ? "bg-purple-700 text-white shadow-xs"
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
           <Bot className="w-3.5 h-3.5" />
-          <span>Murad Fisco IA</span>
+          <span>Rumvex Fisco IA</span>
         </button>
       </div>
 

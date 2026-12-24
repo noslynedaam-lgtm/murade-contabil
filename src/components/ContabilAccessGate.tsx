@@ -206,7 +206,7 @@ export const ContabilAccessGate: React.FC<{ children: React.ReactNode }> = ({ ch
       setLoginExistente(""); const list = await fetch(`/api/auth/users?cnpj=${encodeURIComponent(cnpjUsuarios)}`, { credentials: "include", cache: "no-store" }).then((r) => r.json()); setUsuarios(Array.isArray(list.usuarios) ? list.usuarios : []);
     } catch (error) { setErroConvite(error instanceof Error ? error.message : "Falha ao vincular usuário."); }
   };
-  if (auth?.precisaAtivar2fa) return <SegurancaConta sistema="Murad Contábil" obrigatorio aoMudar={atualizarAcesso} aoSair={() => void sair()} />;
+  if (auth?.precisaAtivar2fa) return <SegurancaConta sistema="Rumvex Contábil" obrigatorio aoMudar={atualizarAcesso} aoSair={() => void sair()} />;
   // Altura da tela visível (100dvh): a faixa da conta + o sistema cabem exatamente na tela do celular, sem rolar a página
   // inteira. Antes a página tinha 100vh + a faixa e, com a barra de endereço do celular, o topo com o botão do menu sumia.
   if (auth) return <AuthContext.Provider value={value!}>
@@ -214,12 +214,12 @@ export const ContabilAccessGate: React.FC<{ children: React.ReactNode }> = ({ ch
     {/* A faixa preta "Conta" saiu (25/11/2026): conta, letra, usuários, segurança e Sair ficam no menu da conta da barra azul, igual ao DP. */}
     <div className="min-h-0 w-full flex-1">{children}</div>
     </div>
-    {mostrarSeguranca && <SegurancaConta sistema="Murad Contábil" aoMudar={atualizarAcesso} aoFechar={() => setMostrarSeguranca(false)} />}
+    {mostrarSeguranca && <SegurancaConta sistema="Rumvex Contábil" aoMudar={atualizarAcesso} aoFechar={() => setMostrarSeguranca(false)} />}
     {painelUsuarios && <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 p-4"><section className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-5 text-slate-900 shadow-2xl"><header className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">Usuários e licenças por empresa</h2><button onClick={() => setPainelUsuarios(false)} aria-label="Fechar"><X /></button></header>
       {auth.donoSistema && <PainelEscritorios />}{auth.donoSistema && <PainelDuvidasSupervisor />}{auth.administrador && <PainelEquipe />}{(auth.administrador || auth.donoSistema) && <AvisosPrazoGuarda />}<label className="block text-sm font-semibold">Empresa<select value={cnpjUsuarios} onChange={(e) => setCnpjUsuarios(e.target.value)} className="mt-1 w-full rounded-lg border p-2">{empresasAdministradas.map((cnpj) => <option key={cnpj}>{cnpj}</option>)}</select></label>
       <form onSubmit={criarConvite} className="mt-4 space-y-3 rounded-xl border border-slate-200 p-4"><h3 className="font-semibold">Convidar usuário individual</h3><p className="text-xs text-slate-600">A pessoa define a própria senha ao ativar o convite; você não recebe nem compartilha a senha.</p><label className="block text-sm">Login<input required value={novoLogin} onChange={(e) => setNovoLogin(e.target.value)} className="mt-1 w-full rounded-lg border p-2" /></label><label className="block text-sm">Acesso<select value={novoPerfil} onChange={(e) => setNovoPerfil(e.target.value as Membership["role"])} className="mt-1 w-full rounded-lg border p-2"><option value="operator">Operador</option><option value="viewer">Somente leitura</option><option value="admin">Administrador da empresa</option></select></label><button className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white"><KeyRound className="mr-1 inline h-4 w-4" /> Gerar convite (válido por 30 dias)</button></form>
       <form onSubmit={vincularExistente} className="mt-3 space-y-2 rounded-xl border border-slate-200 p-4"><h3 className="font-semibold">Dar acesso a uma conta existente</h3><p className="text-xs text-slate-600">A senha que o usuário já escolheu não muda nem é compartilhada.</p><input required value={loginExistente} onChange={(e) => setLoginExistente(e.target.value)} placeholder="Login cadastrado" className="w-full rounded-lg border p-2" /><div className="flex gap-2"><select value={perfilExistente} onChange={(e) => setPerfilExistente(e.target.value as Membership["role"])} className="flex-1 rounded-lg border p-2"><option value="operator">Operador</option><option value="viewer">Somente leitura</option><option value="admin">Administrador da empresa</option></select><button className="rounded-lg bg-slate-800 px-3 text-white">Vincular</button></div></form>
-      {codigoConvite && <div className="mt-3 break-all rounded-lg border border-green-300 bg-green-50 p-3 text-sm"><strong>Link de convite (válido por 30 dias):</strong><p className="mt-1"><a className="font-semibold text-blue-800 underline" href={codigoConvite}>{codigoConvite}</a></p><button type="button" className="mt-2 rounded bg-green-800 px-3 py-1.5 font-semibold text-white" onClick={() => void navigator.clipboard.writeText(codigoConvite)}>Copiar link</button><a className="ml-2 mt-2 inline-block rounded bg-emerald-700 px-3 py-1.5 font-semibold text-white" href={`https://wa.me/?text=${encodeURIComponent(`Convite de acesso ao Murad Contábil (válido por 30 dias). Abra o link e crie sua senha: ${codigoConvite}`)}`} target="_blank" rel="noreferrer">Enviar pelo WhatsApp</a><p className="mt-1 text-xs">Envie o link em particular pelo WhatsApp. Ao abrir, a pessoa cria a própria senha.</p></div>}{erroConvite && <p role="alert" className="mt-3 text-sm text-red-700">{erroConvite}</p>}
+      {codigoConvite && <div className="mt-3 break-all rounded-lg border border-green-300 bg-green-50 p-3 text-sm"><strong>Link de convite (válido por 30 dias):</strong><p className="mt-1"><a className="font-semibold text-blue-800 underline" href={codigoConvite}>{codigoConvite}</a></p><button type="button" className="mt-2 rounded bg-green-800 px-3 py-1.5 font-semibold text-white" onClick={() => void navigator.clipboard.writeText(codigoConvite)}>Copiar link</button><a className="ml-2 mt-2 inline-block rounded bg-emerald-700 px-3 py-1.5 font-semibold text-white" href={`https://wa.me/?text=${encodeURIComponent(`Convite de acesso ao Rumvex Contábil (válido por 30 dias). Abra o link e crie sua senha: ${codigoConvite}`)}`} target="_blank" rel="noreferrer">Enviar pelo WhatsApp</a><p className="mt-1 text-xs">Envie o link em particular pelo WhatsApp. Ao abrir, a pessoa cria a própria senha.</p></div>}{erroConvite && <p role="alert" className="mt-3 text-sm text-red-700">{erroConvite}</p>}
       <div className="mt-5"><h3 className="mb-2 font-semibold">Acessos ativos</h3>{usuarios.map((user) => <div key={user.login} className="flex items-center justify-between border-t py-2 text-sm"><span>{user.login} <span className="text-slate-500">· {user.role}</span></span>{user.login !== auth.usuario && <button onClick={() => void revogar(user.login)} className="text-red-700 hover:underline">Revogar</button>}</div>)}</div>
     </section></div>}
     {dialogo}
@@ -228,10 +228,14 @@ export const ContabilAccessGate: React.FC<{ children: React.ReactNode }> = ({ ch
   return (
     <main className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
       <section className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
-        <div className="bg-[#082B66] px-6 py-5 text-white">
-          <div className="text-xs font-semibold uppercase tracking-widest text-blue-200">Murad Contábil · acesso seguro</div>
-          <h1 className="mt-2 text-2xl font-black">{status.primeiroAcesso ? "Configurar primeiro acesso" : "Entrar"}</h1>
-          <p className="mt-1 text-sm text-blue-100">Os dados contábeis ficam separados por CNPJ e vinculados à sua sessão.</p>
+        {/* Fundo igual ao da arte do logo (#070b15), para não aparecer emenda. */}
+        <div className="bg-[#070b15] px-6 pb-4 pt-2 text-white">
+          <div className="flex flex-col items-center">
+            <img src="/logo-rumvex-fundo-escuro.png" width={218} height={110} alt="Rumvex" draggable={false} className="block" />
+            <p className="-mt-1 text-xs font-semibold tracking-[0.3em] text-[#38BDF8]">SISTEMA CONTÁBIL</p>
+          </div>
+          <h1 className="mt-3 text-xl font-black">{status.primeiroAcesso ? "Configurar primeiro acesso" : "Entrar"}</h1>
+          <p className="mt-1 text-sm text-slate-300">Os dados contábeis ficam separados por CNPJ e vinculados à sua sessão.</p>
         </div>
         <form className="space-y-4 p-6" onSubmit={enviar}>
           {status.carregando && <p className="text-sm text-slate-600">Verificando banco persistente…</p>}

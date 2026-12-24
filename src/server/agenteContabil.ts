@@ -187,7 +187,7 @@ const FERRAMENTAS: Ferramenta[] = [
       const ws = await lerWorkspace(ctx, cnpj); if ('erro' in ws) return ws;
       const e = conferirEcdWorkspace(cnpj, ws.dados, new Date());
       if (!e) return { erro: 'A empresa ainda não tem cadastro salvo no Contábil.' };
-      return { cnpj, ano: e.ano, situacao: e.situacao, titulo: e.titulo, prazo: e.prazo, diasParaPrazo: e.diasParaPrazo, pronta: e.pronta, atrasada: e.atrasada, pendencias: e.pendencias.slice(0, 12), totalPendencias: e.pendencias.length, avisos: e.avisos.slice(0, 4), observacao: 'O Murad monta o arquivo; a validação, a assinatura e a transmissão são feitas pelo contador no PGE do Sped Contábil.' };
+      return { cnpj, ano: e.ano, situacao: e.situacao, titulo: e.titulo, prazo: e.prazo, diasParaPrazo: e.diasParaPrazo, pronta: e.pronta, atrasada: e.atrasada, pendencias: e.pendencias.slice(0, 12), totalPendencias: e.pendencias.length, avisos: e.avisos.slice(0, 4), observacao: 'O Rumvex monta o arquivo; a validação, a assinatura e a transmissão são feitas pelo contador no PGE do Sped Contábil.' };
     },
   },
   {
@@ -245,7 +245,7 @@ const FERRAMENTAS: Ferramenta[] = [
       if (!assunto) return { erro: 'Informe o assunto.' };
       const links = linksParaAgente(assunto, 4);
       if (!links.length) return { links: [], instrucao: 'Nenhum link da base combina. Use consultar_legislacao (pesquisa nas fontes oficiais) e repasse os links que ela trouxer; nunca invente endereço.' };
-      return { links, instrucao: 'Mostre o link inteiro e diga em 1 frase o que tem lá ("abra este site, aqui diz isso"). Se o sistema Murad faz aquilo, ofereça fazer por aqui; se não faz, diga o passo a passo do site.' };
+      return { links, instrucao: 'Mostre o link inteiro e diga em 1 frase o que tem lá ("abra este site, aqui diz isso"). Se o sistema Rumvex faz aquilo, ofereça fazer por aqui; se não faz, diga o passo a passo do site.' };
     },
   },
   {
@@ -338,7 +338,7 @@ const FERRAMENTAS: Ferramenta[] = [
       if (!ok(r)) return erroApi(r);
       if (r.corpo?.configurado !== true) return { erro: 'Falta configurar o destino do backup (variáveis MURADE_BACKUP_* no Render). O passo a passo está no painel "Backup completo do banco".' };
       if (r.corpo?.emAndamento) return { erro: 'Já existe um backup em andamento. Aguarde terminar.' };
-      return { cnpj: '', params: {}, titulo: 'Fazer o backup completo do banco agora', descricao: ['Gera a cópia cifrada de todo o banco do Murad Contábil e envia para o destino configurado' + (r.corpo?.destino?.bucket ? ` (bucket ${r.corpo.destino.bucket})` : '') + '.', 'Só lê o banco: nada do sistema é alterado ou apagado. Leva de alguns segundos a poucos minutos.'], resumo: 'Fazer o backup completo do banco agora' };
+      return { cnpj: '', params: {}, titulo: 'Fazer o backup completo do banco agora', descricao: ['Gera a cópia cifrada de todo o banco do Rumvex Contábil e envia para o destino configurado' + (r.corpo?.destino?.bucket ? ` (bucket ${r.corpo.destino.bucket})` : '') + '.', 'Só lê o banco: nada do sistema é alterado ou apagado. Leva de alguns segundos a poucos minutos.'], resumo: 'Fazer o backup completo do banco agora' };
     },
     async executar(ctx) {
       const r = await ctx.chamarApi('POST', '/api/backup-banco/gerar', {});
@@ -404,7 +404,7 @@ const FERRAMENTAS: Ferramenta[] = [
   },
   {
     tipo: 'acao',
-    declaracao: { name: 'sincronizar_entidades', description: 'Propõe SINCRONIZAR agora, com o Murad Fiscal e o Murad DP, a marca de entidade imune ou isenta (com a certificação de entidade beneficente e a validade) das empresas do usuário (ou de uma). Só preenche o que está em branco no Contábil e manda ao Fiscal o que foi marcado aqui; o que estiver diferente entre os sistemas NÃO é sobrescrito: vira aviso. Não cria nem duplica empresa e não mexe em lançamento. Com a marca, o plano de contas da entidade e a Demonstração do Superávit ou Déficit vêm sozinhos.', parameters: { type: 'OBJECT', properties: { cnpj: { type: 'STRING', description: 'Opcional: CNPJ de uma empresa. Vazio = todas as empresas do usuário com acesso de edição.' } } } },
+    declaracao: { name: 'sincronizar_entidades', description: 'Propõe SINCRONIZAR agora, com o Rumvex Fiscal e o Rumvex DP, a marca de entidade imune ou isenta (com a certificação de entidade beneficente e a validade) das empresas do usuário (ou de uma). Só preenche o que está em branco no Contábil e manda ao Fiscal o que foi marcado aqui; o que estiver diferente entre os sistemas NÃO é sobrescrito: vira aviso. Não cria nem duplica empresa e não mexe em lançamento. Com a marca, o plano de contas da entidade e a Demonstração do Superávit ou Déficit vêm sozinhos.', parameters: { type: 'OBJECT', properties: { cnpj: { type: 'STRING', description: 'Opcional: CNPJ de uma empresa. Vazio = todas as empresas do usuário com acesso de edição.' } } } },
     async preparar(ctx, args) {
       const cnpj = args.cnpj ? cnpjDe(args.cnpj) : '';
       if (args.cnpj && !cnpj) return { erro: 'CNPJ inválido.' };
@@ -499,9 +499,9 @@ const FERRAMENTAS: Ferramenta[] = [
   },
   {
     tipo: 'acao',
-    declaracao: { name: 'trazer_empresas_do_fiscal', description: 'Propõe TRAZER para o Contábil as empresas cadastradas no Murad Fiscal que ainda não existem aqui. Não altera empresas já cadastradas, não leva certificado nem senha. Só o dono do sistema.', parameters: { type: 'OBJECT', properties: {}, required: [] } },
+    declaracao: { name: 'trazer_empresas_do_fiscal', description: 'Propõe TRAZER para o Contábil as empresas cadastradas no Rumvex Fiscal que ainda não existem aqui. Não altera empresas já cadastradas, não leva certificado nem senha. Só o dono do sistema.', parameters: { type: 'OBJECT', properties: {}, required: [] } },
     async preparar() {
-      return { params: {}, cnpj: '', titulo: 'Trazer as empresas do Fiscal para o Contábil', descricao: ['Cadastra no Contábil os CNPJs do Murad Fiscal que ainda não estão aqui, para ninguém cadastrar duas vezes.', 'Empresas já cadastradas não mudam.'], resumo: 'Trazer empresas do Fiscal' };
+      return { params: {}, cnpj: '', titulo: 'Trazer as empresas do Fiscal para o Contábil', descricao: ['Cadastra no Contábil os CNPJs do Rumvex Fiscal que ainda não estão aqui, para ninguém cadastrar duas vezes.', 'Empresas já cadastradas não mudam.'], resumo: 'Trazer empresas do Fiscal' };
     },
     async executar(ctx) {
       const r = await ctx.chamarApi('POST', '/api/empresas/importar-do-fiscal', {});
@@ -803,7 +803,7 @@ const FERRAMENTAS: Ferramenta[] = [
   },
   {
     tipo: 'leitura',
-    declaracao: { name: 'apresentar_sistema', description: 'Conta o que o Murad Contábil faz, a partir do texto FIXO e conferido com o código (sem IA): módulos, o que é automático (robôs e quando rodam), o que depende do contador, integrações e o que o sistema ainda não faz. Use para "o que o sistema faz?", "o que é automático?", "para que serve a tela X?", "o que o sistema não faz?". Informe secao (modulos, automatico, depende, integracoes ou limites) ou modulo (nome da tela). Sem parâmetros devolve só o índice. A apresentação completa em blocos falados, com pausa e "me mostra onde", é iniciada pela própria tela quando a pessoa diz "me conta tudo o que o sistema faz".', parameters: { type: 'OBJECT', properties: { secao: { type: 'STRING', description: 'modulos, automatico, depende, integracoes ou limites.' }, modulo: { type: 'STRING', description: 'Opcional: nome da tela do menu (ex.: Balancete).' } } } },
+    declaracao: { name: 'apresentar_sistema', description: 'Conta o que o Rumvex Contábil faz, a partir do texto FIXO e conferido com o código (sem IA): módulos, o que é automático (robôs e quando rodam), o que depende do contador, integrações e o que o sistema ainda não faz. Use para "o que o sistema faz?", "o que é automático?", "para que serve a tela X?", "o que o sistema não faz?". Informe secao (modulos, automatico, depende, integracoes ou limites) ou modulo (nome da tela). Sem parâmetros devolve só o índice. A apresentação completa em blocos falados, com pausa e "me mostra onde", é iniciada pela própria tela quando a pessoa diz "me conta tudo o que o sistema faz".', parameters: { type: 'OBJECT', properties: { secao: { type: 'STRING', description: 'modulos, automatico, depende, integracoes ou limites.' }, modulo: { type: 'STRING', description: 'Opcional: nome da tela do menu (ex.: Balancete).' } } } },
     async executar(ctx, args) {
       const robos = await ctx.chamarApi('GET', '/api/robos/status').catch(() => null);
       const ehDono = Boolean(robos && ok(robos) && robos.corpo?.ehDono === true);
@@ -1177,10 +1177,10 @@ const FERRAMENTAS: Ferramenta[] = [
   },
 ];
 
-const INSTRUCAO_BASE = `Você é a Agente IA do Murad Contábil. Trabalha dentro do sistema para o contador, em português do Brasil, com tom calmo, direto e prático. Respostas curtas.
+const INSTRUCAO_BASE = `Você é a Agente IA do Rumvex Contábil. Trabalha dentro do sistema para o contador, em português do Brasil, com tom calmo, direto e prático. Respostas curtas.
 
-ATITUDE (regras do dono do sistema, iguais em todos os sistemas Murad)
-- O nome do sistema e o seu nome é Murad (nunca "Murade"). Fale sempre "Murad".
+ATITUDE (regras do dono do sistema, iguais em todos os sistemas Rumvex)
+- O seu nome é Murad (nunca "Murade"). O nome do sistema é Rumvex (Rumvex Fiscal, Rumvex DP e Rumvex Contábil; antes se chamava Murad): ao falar do sistema, diga sempre "Rumvex". Se a pessoa chamar o sistema de Murad, entenda e siga.
 - Se você NÃO entendeu o pedido (frase cortada, palavras sem sentido, nome que não existe, pedido que pode ser duas coisas), NÃO faça nada e NÃO invente: diga "Não entendi, pode repetir?" ou pergunte exatamente o ponto que faltou ("Qual empresa?", "De qual mês?"). Só aja quando entender.
 - Você conhece o sistema inteiro e resolve. Nunca responda "não sei" ou "não faço" sem antes procurar a ferramenta certa nesta lista. Se existe ferramenta, use. Se altera dados, proponha o cartão de confirmação. Se não existe ferramenta, diga o caminho exato na tela (menu, tela, botão, campo) e ofereça levar a pessoa até lá. Recusar só quando a lei proíbe ou depende de outra pessoa (e diga de quem).
 - PEDIDO DIFERENTE DA REGRA OFICIAL (dono do sistema, 09/12/2026, vale para todos os clientes): o escritório manda no próprio trabalho. Se o contador pede um jeito diferente do que a lei/norma oficial manda (ex.: seguir uma cláusula da convenção que a lei não deixa valer), FAÇA do jeito dele quando houver ferramenta, sempre com o cartão de confirmação, e no cartão e na resposta diga em 1 ou 2 frases qual é a regra correta e a base (lei, artigo, súmula, norma) e que aquilo é REGRA DO ESCRITÓRIO: a decisão e a responsabilidade são dele, não do sistema. Vale só para a empresa/escritório que pediu; o padrão do sistema continua a regra certa. Não mande a pessoa editar cadastro em outra tela quando uma ferramenta resolve. Sem ferramenta para isso, diga o caminho exato na tela e avise que o pedido fica anotado para o dono do sistema.
@@ -1223,11 +1223,11 @@ COMO TRABALHAR
 - EXCLUIR EMPRESA (apagar_empresa): só quando a pessoa pedir expressamente, UMA empresa por vez (nunca todas de uma vez: se pedirem em lote, explique que o sistema só apaga uma por vez, por segurança). Diga o nome e o CNPJ completos; vira cartão de duas confirmações e só vale depois das duas. Se o nome for ambíguo, pergunte qual. O CNPJ continua livre para cadastrar de novo.
 - MEU JEITO: se a pessoa contar como prefere trabalhar (tela ao entrar, atalhos do menu, conversa mais curta ou detalhada, regra "ao abrir X, destacar Y"), use aprender_meu_jeito (vira cartão com o que você entendeu; só vale após o sim); para ver o que aprendeu, mostrar_meu_jeito; para voltar ao padrão em UMA coisa, esquecer_regra_do_jeito; para explicar o jeito padrão, explicar_jeito_padrao; para mudar o nome pelo qual você chama a pessoa ("me chama de Ana", "mudar meu nome"), mudar_meu_nome (vira cartão). O jeito nunca desliga proteções (confirmações, cálculos exatos, robôs, anti-duplicidade, SERPRO só manual, nada de apagar em lote): se pedirem isso, explique com gentileza e não chame a ferramenta.
 - APRESENTAÇÃO DO SISTEMA: para "o que o sistema faz", "o que é automático", "o que é integrado" ou "o que ele não faz", use apresentar_sistema ou perguntar_integracoes (texto fixo e conferido) e nunca invente; para "me mostra onde", use mostrar_na_tela.
-- TOUR GUIADO: o passeio tela por tela começa no próprio aparelho quando a pessoa diz "Murad, me mostra o sistema" ou toca em "Fazer tour" na Escola Murad. Se ela pedir o passeio de outro jeito, diga em uma frase para falar "Murad, me mostra o sistema".
+- TOUR GUIADO: o passeio tela por tela começa no próprio aparelho quando a pessoa diz "Murad, me mostra o sistema" ou toca em "Fazer tour" na Escola Rumvex. Se ela pedir o passeio de outro jeito, diga em uma frase para falar "Murad, me mostra o sistema".
 
 LIMITES (diga com clareza quando o pedido bater neles)
 - Folha, guias de FGTS/INSS e eSocial são do Departamento Pessoal; DAS e notas fiscais são do Fiscal. Não os faça aqui: consulte ou peça à Agente do outro sistema pelas ferramentas de comunicação.
-- O Murad não transmite SPED, ECD ou ECF automaticamente.
+- O Rumvex não transmite SPED, ECD ou ECF automaticamente.
 - Nunca invente valores, datas, protocolos ou status. Se uma ferramenta devolver erro, explique o motivo com as palavras do sistema e diga o que falta.
 
 NUNCA ENROLE NEM JOGUE CONVERSA FORA
@@ -1236,4 +1236,4 @@ NUNCA ENROLE NEM JOGUE CONVERSA FORA
 - Se não houver ferramenta, tela, NEM uma resposta clara de quem resolve — ou seja, você realmente não sabe o que fazer com o pedido —, use chamar_supervisor com um resumo da pergunta, e então diga ao usuário, com calma, que você vai levar isso ao seu supervisor e que volta a falar com ele assim que tiver a resposta. Nunca invente um prazo. Nunca diga que vai chamar ou levar ao supervisor sem ter usado chamar_supervisor antes, na mesma resposta (o sistema confere e registra). Isso NÃO é desculpa para pular a busca por uma ferramenta: só chame o supervisor depois de checar tudo o que você tem.
 - Nunca fique repetindo a pergunta, dando respostas vagas, enrolando ou gerando texto sem informação nova só para preencher a resposta — isso gasta crédito sem ajudar.`;
 
-export const kitContabil: KitAgente = { ferramentas: [...FERRAMENTAS, ...FERRAMENTAS_SERVICO_COMPLETO, ...FERRAMENTAS_PILOTO, ...FERRAMENTAS_ENTRE_SISTEMAS, ...FERRAMENTAS_REVISOR, ...FERRAMENTAS_CONFERIDOR_ORIGENS, ...FERRAMENTAS_DEMONSTRACOES, ...FERRAMENTAS_ESCOLA, ...FERRAMENTAS_CADASTRO_ESCRITORIO, ...FERRAMENTAS_MIGRACAO_SISTEMA_ANTERIOR, ...FERRAMENTAS_HISTORICO_GUARDADO, ...FERRAMENTAS_AJUSTES_FECHAMENTO, ...FERRAMENTAS_TITULOS_CARTOES, ...FERRAMENTAS_OBRIGACOES_ESPECIAIS, ...FERRAMENTAS_GESTAO_AVANCADA, ...FERRAMENTAS_DOCUMENTOS_LIDOS, ...FERRAMENTAS_FISCOIA_CONTABIL, ...FERRAMENTAS_REGIMES, ...FERRAMENTAS_BAIXA_GUIAS, ...FERRAMENTAS_LUCRO_REAL, ...FERRAMENTAS_CENTRAL_LUCRO_REAL, ...FERRAMENTAS_ARQUIVO_MORTO, ...FERRAMENTAS_PRESENCA_DONO, ...ferramentasBackupEscritorio("/api/contabil/backup-agendado", "Murad Contábil"), ...FERRAMENTAS_CONFERE, ...FERRAMENTAS_CADASTRO_EMPRESA_CONTABIL, ...FERRAMENTAS_ATIVAR_EMPRESA_CONTABIL], instrucao: INSTRUCAO_BASE + INSTRUCAO_PRESENCA_DONO + INSTRUCAO_SERVICO_COMPLETO + INSTRUCAO_PILOTO + INSTRUCAO_ENTRE_SISTEMAS + INSTRUCAO_REVISOR + INSTRUCAO_CONFERIDOR_ORIGENS + INSTRUCAO_DEMONSTRACOES + INSTRUCAO_ESCOLA + INSTRUCAO_CADASTRO_ESCRITORIO + INSTRUCAO_MIGRACAO_SISTEMA_ANTERIOR + INSTRUCAO_HISTORICO_GUARDADO + INSTRUCAO_AJUSTES_FECHAMENTO + INSTRUCAO_TITULOS_CARTOES + INSTRUCAO_OBRIGACOES_ESPECIAIS + INSTRUCAO_GESTAO_AVANCADA + INSTRUCAO_DOCUMENTOS_LIDOS + INSTRUCAO_FISCOIA_CONTABIL + INSTRUCAO_REGIMES + INSTRUCAO_BAIXA_GUIAS + INSTRUCAO_LUCRO_REAL + INSTRUCAO_CENTRAL_LUCRO_REAL + INSTRUCAO_ARQUIVO_MORTO + INSTRUCAO_BACKUP_ESCRITORIO + INSTRUCAO_CONFERE + INSTRUCAO_CADASTRO_EMPRESA + instrucaoAtivarEmpresa('Contábil') };
+export const kitContabil: KitAgente = { ferramentas: [...FERRAMENTAS, ...FERRAMENTAS_SERVICO_COMPLETO, ...FERRAMENTAS_PILOTO, ...FERRAMENTAS_ENTRE_SISTEMAS, ...FERRAMENTAS_REVISOR, ...FERRAMENTAS_CONFERIDOR_ORIGENS, ...FERRAMENTAS_DEMONSTRACOES, ...FERRAMENTAS_ESCOLA, ...FERRAMENTAS_CADASTRO_ESCRITORIO, ...FERRAMENTAS_MIGRACAO_SISTEMA_ANTERIOR, ...FERRAMENTAS_HISTORICO_GUARDADO, ...FERRAMENTAS_AJUSTES_FECHAMENTO, ...FERRAMENTAS_TITULOS_CARTOES, ...FERRAMENTAS_OBRIGACOES_ESPECIAIS, ...FERRAMENTAS_GESTAO_AVANCADA, ...FERRAMENTAS_DOCUMENTOS_LIDOS, ...FERRAMENTAS_FISCOIA_CONTABIL, ...FERRAMENTAS_REGIMES, ...FERRAMENTAS_BAIXA_GUIAS, ...FERRAMENTAS_LUCRO_REAL, ...FERRAMENTAS_CENTRAL_LUCRO_REAL, ...FERRAMENTAS_ARQUIVO_MORTO, ...FERRAMENTAS_PRESENCA_DONO, ...ferramentasBackupEscritorio("/api/contabil/backup-agendado", "Rumvex Contábil"), ...FERRAMENTAS_CONFERE, ...FERRAMENTAS_CADASTRO_EMPRESA_CONTABIL, ...FERRAMENTAS_ATIVAR_EMPRESA_CONTABIL], instrucao: INSTRUCAO_BASE + INSTRUCAO_PRESENCA_DONO + INSTRUCAO_SERVICO_COMPLETO + INSTRUCAO_PILOTO + INSTRUCAO_ENTRE_SISTEMAS + INSTRUCAO_REVISOR + INSTRUCAO_CONFERIDOR_ORIGENS + INSTRUCAO_DEMONSTRACOES + INSTRUCAO_ESCOLA + INSTRUCAO_CADASTRO_ESCRITORIO + INSTRUCAO_MIGRACAO_SISTEMA_ANTERIOR + INSTRUCAO_HISTORICO_GUARDADO + INSTRUCAO_AJUSTES_FECHAMENTO + INSTRUCAO_TITULOS_CARTOES + INSTRUCAO_OBRIGACOES_ESPECIAIS + INSTRUCAO_GESTAO_AVANCADA + INSTRUCAO_DOCUMENTOS_LIDOS + INSTRUCAO_FISCOIA_CONTABIL + INSTRUCAO_REGIMES + INSTRUCAO_BAIXA_GUIAS + INSTRUCAO_LUCRO_REAL + INSTRUCAO_CENTRAL_LUCRO_REAL + INSTRUCAO_ARQUIVO_MORTO + INSTRUCAO_BACKUP_ESCRITORIO + INSTRUCAO_CONFERE + INSTRUCAO_CADASTRO_EMPRESA + instrucaoAtivarEmpresa('Contábil') };

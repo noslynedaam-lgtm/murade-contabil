@@ -1,4 +1,4 @@
-# Manual do Murade Contábil
+# Manual do Rumvex Contábil
 
 Este manual foi escrito a partir do código e dos arquivos deste repositório (situação de 20/11/2026, último commit antes deste manual: `3472e10`).
 Onde aparece **"conferir"**, a informação não pôde ser confirmada só pelo código e precisa ser verificada no painel do Render ou no próprio sistema.
@@ -43,10 +43,10 @@ Não há neste manual nenhuma senha, chave, token ou dado de cliente. Os valores
 
 ## 1. O que o sistema faz
 
-O Murade Contábil é o sistema de **contabilidade** da família Murade (Fiscal, DP, Contábil, Fisco IA, Agente IA). Ele:
+O Rumvex Contábil é o sistema de **contabilidade** da família Rumvex (Fiscal, DP, Contábil, Fisco IA, Agente IA). Ele:
 
-- **Recebe** do Murade Fiscal as notas fiscais (NF-e/CT-e) e as apurações de tributo já confirmadas (DIFAL, IRPJ/CSLL/PIS/COFINS do Presumido).
-- **Recebe** do Murade DP os resumos da folha (só totais, sem nome nem CPF de funcionário), o pró-labore e os eventos de 13º e rescisão.
+- **Recebe** do Rumvex Fiscal as notas fiscais (NF-e/CT-e) e as apurações de tributo já confirmadas (DIFAL, IRPJ/CSLL/PIS/COFINS do Presumido).
+- **Recebe** do Rumvex DP os resumos da folha (só totais, sem nome nem CPF de funcionário), o pró-labore e os eventos de 13º e rescisão.
 - **Prepara sozinho os pré-lançamentos** (rascunhos em partidas dobradas) a partir desses dados, quando a empresa tem o "mapeamento de contas" feito.
 - **Não contabiliza sozinho**: o lançamento definitivo só nasce quando uma pessoa aprova (tela **Aprovar lançamentos** ou **Revisar dados recebidos**). Isso é regra do código, de propósito.
 - Mantém **plano de contas**, **lançamentos manuais**, **balancete**, **DRE e Balanço gerenciais**, **livros** (Diário, Razão) em PDF/XLS.
@@ -83,7 +83,7 @@ Menu da esquerda (arquivo `src/components/Sidebar.tsx`), na ordem padrão. Cada 
 | **Tarefas da equipe** | Pedidos que a administradora faz à equipe. |
 | **Backups** | Backup mensal cifrado do escritório: ver, **Gerar agora** e **Baixar**. |
 | **Meu jeito** | Preferências pessoais aprendidas pela Agente (ordem do menu etc.). |
-| **IA Murade Premium** | Tela da IA (voz). |
+| **IA Murad Premium** | Tela da IA (voz). |
 
 Barra escura no topo (arquivo `src/components/ContabilAccessGate.tsx`):
 
@@ -100,7 +100,7 @@ Os robôs de verdade rodam **no servidor** (arquivo `server.ts`). Eles começam 
 |---|---|---|---|
 | **Robô Reconciliador** | Lê o que o Fiscal e o DP mandaram, aplica sozinho o mapeamento padrão de contas quando código e descrição batem e prepara os pré-lançamentos. Nunca aprova nada. | 1 s depois de ligar e a cada **1 minuto** | Sim |
 | **Robô Contabilizador** | Transformaria pré-lançamento em lançamento definitivo. **Não tem rotina automática por regra**: lançamento definitivo só com aprovação de uma pessoa. Aparece como "aguardando configuração". | Nunca sozinho | Não (de propósito) |
-| **Robô Mensageiro** | Reenvia os pedidos entre as Agentes dos sistemas Murade que não chegaram ao destino. | A cada **1 minuto** | Sim |
+| **Robô Mensageiro** | Reenvia os pedidos entre as Agentes dos sistemas Rumvex que não chegaram ao destino. | A cada **1 minuto** | Sim |
 | **Robô Conferidor** | Confere todas as empresas: o que falta para fechar o mês (aprovações, rascunhos do Fiscal e do DP, folha do DP que não virou partida, depreciação, partidas) e se a ECD do ano anterior está pronta (Balanço, DRE, assinaturas, plano referencial). | 45 s depois de ligar e a cada **30 minutos** | Sim (e também o botão **Conferir fechamento agora**) |
 | **Robô de Empresas do Fiscal** | Traz do Fiscal as empresas que ainda não existem no Contábil. Não altera o que já existe, não traz certificado nem senha e nunca recria empresa excluída. | 2 min depois de ligar e a cada **1 hora** | Sim |
 | **Robô Conferidor de Empresas Excluídas** | Só lê: avisa se uma empresa excluída no Fiscal ainda sobrou no Contábil. Nunca apaga sozinho. | 2,5 min depois de ligar e a cada **1 hora** | Sim |
@@ -155,7 +155,7 @@ Ordem do fluxo: **Fiscal → DP → Contábil** e **Fiscal → Contábil**. Quem
 
 **Como conferir se está chegando:**
 
-1. Menu **Integrações**: os quadros "Murade Fiscal" e "Murade Departamento Pessoal" mostram quantos documentos/resumos foram recebidos para a empresa selecionada e se a API do outro sistema respondeu.
+1. Menu **Integrações**: os quadros "Rumvex Fiscal" e "Rumvex Departamento Pessoal" mostram quantos documentos/resumos foram recebidos para a empresa selecionada e se a API do outro sistema respondeu.
 2. Menu **Revisar dados recebidos**: lista os documentos do Fiscal e os resumos do DP por competência e mostra o que falta mapear.
 3. Se chegou mas não virou pré-lançamento, normalmente falta o **Mapeamento de contas por empresa** (em **Revisar dados recebidos**). O Robô Conferidor também aponta folha que não virou partida.
 
@@ -186,12 +186,12 @@ Atenção: o `render.yaml` diz `plan: free`. No plano gratuito o Render pode "ad
 1. Entre em `https://dashboard.render.com`.
 2. Clique no serviço **murade-contabil**.
 3. No menu da esquerda do serviço, clique em **Logs**.
-4. Aparecem as mensagens do servidor em tempo real. Erros costumam ter as palavras "Falha", "Erro" ou "[Murad Contábil]".
+4. Aparecem as mensagens do servidor em tempo real. Erros costumam ter as palavras "Falha", "Erro" ou "[Rumvex Contábil]".
 5. Use a caixa de busca dos Logs para procurar, por exemplo, `Falha no Robô` ou o nome de um robô.
 
 Mensagens úteis que o sistema escreve:
-- `[Murad Contábil] Servidor ativo em ...` — o sistema ligou.
-- `[Murad Contábil] Reconciliação de rascunhos habilitada a cada 60 segundos ...` — o Robô Reconciliador foi ligado.
+- `[Rumvex Contábil] Servidor ativo em ...` — o sistema ligou.
+- `[Rumvex Contábil] Reconciliação de rascunhos habilitada a cada 60 segundos ...` — o Robô Reconciliador foi ligado.
 - `Falha no Robô ...` — um robô deu erro naquela rodada (ele tenta de novo na próxima).
 - `Exceção não capturada; reiniciando` — erro grave; o processo sai e o Render liga de novo sozinho.
 
@@ -230,7 +230,7 @@ Para publicar na mão:
 
 ### 7.6 Banco de dados
 
-O banco é PostgreSQL, **compartilhado** com os outros sistemas Murade (código interno `dpg-db80ev0u01pc738eju5g-a`). No Render, ele aparece como um item separado (tipo "PostgreSQL") na lista de serviços. Plano, backups e janela de recuperação do banco: **conferir** no painel do banco.
+O banco é PostgreSQL, **compartilhado** com os outros sistemas Rumvex (código interno `dpg-db80ev0u01pc738eju5g-a`). No Render, ele aparece como um item separado (tipo "PostgreSQL") na lista de serviços. Plano, backups e janela de recuperação do banco: **conferir** no painel do banco.
 
 ## 8. Variáveis de ambiente (só os nomes e para que servem)
 
@@ -388,7 +388,7 @@ npm test                  # tsx --test scripts/testes/*.test.ts
 
 ## 16. Banco de dados e tabelas principais
 
-PostgreSQL **compartilhado** com os outros sistemas Murade (`dpg-db80ev0u01pc738eju5g-a`). Por isso as tabelas do Contábil têm prefixo `contabil_` ou `murade_..._origem`; **nunca** apague/renomeie tabelas sem prefixo do Contábil — podem ser de outro sistema. As tabelas são criadas sozinhas na inicialização.
+PostgreSQL **compartilhado** com os outros sistemas Rumvex (`dpg-db80ev0u01pc738eju5g-a`). Por isso as tabelas do Contábil têm prefixo `contabil_` ou `murade_..._origem`; **nunca** apague/renomeie tabelas sem prefixo do Contábil — podem ser de outro sistema. As tabelas são criadas sozinhas na inicialização.
 
 | Tabela | O que guarda | Onde é criada |
 |---|---|---|
@@ -409,7 +409,7 @@ PostgreSQL **compartilhado** com os outros sistemas Murade (`dpg-db80ev0u01pc738
 | `murade_folhas_dp_origem` | Resumos agregados da folha vindos do DP. | `src/server/dadosDpStore.ts` |
 | `murade_prolabore_dp_origem` | Pró-labore vindo do DP. | `src/server/dadosProLaboreStore.ts` |
 | `murade_eventos_dp_origem` | 13º e rescisões vindos do DP. | `src/server/dadosDpEventosStore.ts` |
-| `agente_pedidos` | Pedidos entre as Agentes dos sistemas Murade. | `src/server/agentesEntreSistemas.ts` |
+| `agente_pedidos` | Pedidos entre as Agentes dos sistemas Rumvex. | `src/server/agentesEntreSistemas.ts` |
 | `contabil_atividade_equipe` | Atividade da equipe do escritório. | `src/server/atividadeEscritorio.ts` (nome passado em `server.ts`) |
 | `contabil_tarefas_equipe`, `contabil_tarefas_equipe_avisos` | Tarefas da equipe e avisos. | `src/server/tarefasEquipe.ts` |
 | `contabil_meu_jeito` | Preferências aprendidas por pessoa. | `src/server/meuJeito.ts` |

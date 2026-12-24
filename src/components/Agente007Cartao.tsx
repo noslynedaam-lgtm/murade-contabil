@@ -8,7 +8,7 @@ interface Status007 { texto: string; ultima: string | null; aguardando: number; 
 interface LinhaCofre { tabela: string; coluna: string; registros: number; empresas: number; escritorios: number; formato: string; situacao: string; sugestao: string; implantados: number }
 
 const dataHora = (iso: string | null) => (iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'ainda não rodou');
-const SITUACAO: Record<string, string> = { sem_lugar: 'Sem campo no Murad (urgente)', campo_no_mapa_sem_implantador: 'Campo no mapa, falta implantar', implantado: 'Implantado' };
+const SITUACAO: Record<string, string> = { sem_lugar: 'Sem campo no Rumvex (urgente)', campo_no_mapa_sem_implantador: 'Campo no mapa, falta implantar', implantado: 'Implantado' };
 
 export const Agente007Cartao: React.FC = () => {
   const [st, setSt] = useState<Status007 | null>(null);
@@ -72,7 +72,7 @@ export const Agente007Cartao: React.FC = () => {
       {cofre && cofre.linhas.length > 0 && (
         <div className="mt-2 border-t border-slate-100 pt-2">
           <h3 className={`text-xs font-semibold flex items-center gap-1 ${cofre.urgentes ? 'text-red-700' : 'text-slate-700'}`}>
-            {cofre.urgentes ? <AlertTriangle size={12} /> : null} Campos do backup sem lugar no Murad (só você vê) — {cofre.urgentes} para resolver
+            {cofre.urgentes ? <AlertTriangle size={12} /> : null} Campos do backup sem lugar no Rumvex (só você vê) — {cofre.urgentes} para resolver
           </h3>
           <div className="overflow-auto max-h-64">
             <table className="w-full text-[11px] mt-1">

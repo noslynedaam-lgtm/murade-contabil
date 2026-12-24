@@ -29,7 +29,7 @@ export const FALAS_TOUR_CONTABIL: Record<string, string> = {
   inicio: 'O resumo do dia, com as pendências e os lembretes.',
   empresa: 'O cadastro da empresa: CNPJ, regime e certificado digital.',
   'plano-contas': 'O plano de contas, com os saldos iniciais.',
-  integracao: 'A integração com o Murad Fiscal e o Murad DP.',
+  integracao: 'A integração com o Rumvex Fiscal e o Rumvex DP.',
   'revisao-origens': 'A conferência do que chegou do Fiscal e do DP antes de lançar.',
   lancamentos: 'Os lançamentos contábeis, em partidas dobradas.',
   aprovacoes: 'Os pré-lançamentos que esperam a sua aprovação.',

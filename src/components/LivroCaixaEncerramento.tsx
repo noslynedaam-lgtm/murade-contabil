@@ -45,7 +45,7 @@ export const LivroCaixaPainel: React.FC<{ empresa: EmpresaDados; contas: ContaPl
       ${meses}
       <div class="termo quebra">${escapar(termos.encerramento)}</div>
       <div class="ass">${termos.assinaturas.map((a) => `<div>${escapar(a)}</div>`).join("")}</div>
-      <p><small>Gerado pelo Murad Contábil em ${new Date().toLocaleString("pt-BR")} a partir de lançamentos aprovados. Res. CGSN nº 140/2018, art. 63.</small></p>
+      <p><small>Gerado pelo Rumvex Contábil em ${new Date().toLocaleString("pt-BR")} a partir de lançamentos aprovados. Res. CGSN nº 140/2018, art. 63.</small></p>
       <script>window.onload=function(){window.print()}</script></body></html>`);
     w.document.close();
     void registrar();

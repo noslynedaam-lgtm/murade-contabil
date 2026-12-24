@@ -230,7 +230,7 @@ export function registrarRotasObrigacoesEspeciais(app: express.Express, deps: { 
       const meus = new Set(tenantsDaSessao(a.sessao));
       const r = await enviarAvisosCelularEspeciais(q, achadosObrigacoesEspeciais().filter((x) => meus.has(x.tenant)), deps.avisoCelular || depsAvisoEspeciaisReais(q), hojeBR(), horaBrasilia(), true);
       const msg = !r.importantes ? "Nenhum aviso importante agora (DARF do carnê-leão vencendo, LCDPR com prazo ou pendência, ECD da SCP perto do prazo)."
-        : `${textoResumoAvisoEspecial(r)}${r.semAparelho ? " Para receber, toque em \"Ativar avisos neste aparelho\" no Início do Murad Contábil, no celular." : ""}`;
+        : `${textoResumoAvisoEspecial(r)}${r.semAparelho ? " Para receber, toque em \"Ativar avisos neste aparelho\" no Início do Rumvex Contábil, no celular." : ""}`;
       return res.json({ sucesso: true, resumo: r, mensagem: msg });
     } catch (e) { return erro(res, e, "Não foi possível mandar os avisos agora."); }
   });

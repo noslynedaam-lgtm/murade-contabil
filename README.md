@@ -1,4 +1,4 @@
-# Murade Contábil
+# Rumvex Contábil
 
 Aplicação React + Vite servida por um backend Express/TypeScript. O repositório ainda não usa Next.js.
 
@@ -50,7 +50,7 @@ O pipeline atual confere campos básicos dos registros locais. A recepção fisc
 
 ## Próximos passos para produção
 
-> Atualização (28/10/2026): ECD (Leiaute 9) e ECF (Presumido e Real) já geram arquivo no sistema; a IA Murade responde dúvidas da Reforma (IBS/CBS) na hora. Pendentes que dependem da contadora: teste Fiscal → Contábil → DP com empresa real, regras de mapeamento das partidas automáticas e ensaio de isolamento entre empresas. Pendente do dono: backup externo diário do banco e cota do Gemini.
+> Atualização (28/10/2026): ECD (Leiaute 9) e ECF (Presumido e Real) já geram arquivo no sistema; a IA Murad responde dúvidas da Reforma (IBS/CBS) na hora. Pendentes que dependem da contadora: teste Fiscal → Contábil → DP com empresa real, regras de mapeamento das partidas automáticas e ensaio de isolamento entre empresas. Pendente do dono: backup externo diário do banco e cota do Gemini.
 
 1. Configurar e confirmar no Render `DATABASE_URL`, `PGSSLMODE` e o mesmo `MURADE_INTEGRATION_TOKEN` no Contábil e nos serviços de origem.
 2. Concluir o primeiro acesso do Contábil e confirmar a persistência dos workspaces por CNPJ no Render.
@@ -63,13 +63,13 @@ O pipeline atual confere campos básicos dos registros locais. A recepção fisc
 Não foi feita migração para Next.js: o projeto existente usa Vite e contém um servidor Express próprio. A conversão requer uma decisão de arquitetura e revisão das rotas de API, configuração e implantação. O guia acima instala e executa a estrutura React/Vite atual.
 
 
-## Integração Murade Fiscal
+## Integração Rumvex Fiscal
 
 ## Validar banco após migração
 
 Quando `DATABASE_URL` estiver configurada no serviço, rode `npm run db:validate` no Shell do Render para conferir a estrutura e a integridade básica em modo somente leitura. Para restringir a saída a uma empresa/competência, substitua o CNPJ pelo da empresa: `npm run db:validate -- --cnpj SEU_CNPJ_SEM_PONTUACAO --competencia 2026-10`. O roteiro de comparação entre origem e destino está em [`docs/VALIDACAO_MIGRACAO_BANCO.md`](docs/VALIDACAO_MIGRACAO_BANCO.md). Essa checagem não substitui a comparação dos dados por empresa/competência nem a confirmação de backup recuperável.
 
-## Integração Murade Fiscal
+## Integração Rumvex Fiscal
 
 Ao receber documentos fiscais ou resumos agregados do DP, o servidor também prepara e persiste rascunhos pendentes quando os dados estão completos, autorizados e mapeados. A preparação executa ainda ao salvar mapeamentos e na reconciliação de inicialização do serviço. Ela é idempotente e isolada por CNPJ; não cria lançamentos definitivos nem transmite obrigações. A tela de revisão apenas consulta e aprova os rascunhos.
 

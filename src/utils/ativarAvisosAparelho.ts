@@ -54,7 +54,7 @@ export function mesmaChave(sub: AssinaturaLike, chave: Uint8Array): boolean {
 
 /** O que fazer quando o navegador bloqueou os avisos deste site, no jeito de cada aparelho. */
 export function comoLiberar(amb: Pick<AmbienteAvisos, 'ios' | 'android' | 'samsung'>): string {
-  if (amb.ios) return 'No iPhone: abra Ajustes › Notificações › Murad e ligue "Permitir Notificações". Depois volte aqui e toque de novo em "Ativar".';
+  if (amb.ios) return 'No iPhone: abra Ajustes › Notificações › Rumvex (se você instalou antes da troca do nome, aparece como Murad) e ligue "Permitir Notificações". Depois volte aqui e toque de novo em "Ativar".';
   if (amb.samsung) return 'No Samsung Internet: toque no cadeado ao lado do endereço › Permissões › Notificações › Permitir (ou menu ≡ › Configurações › Sites e downloads › Notificações). Confira também em Configurações do celular › Aplicativos › Samsung Internet › Notificações. Depois toque de novo em "Ativar".';
   if (amb.android) return 'No Android: toque no cadeado ao lado do endereço › Permissões › Notificações › Permitir. Confira também em Configurações do celular › Aplicativos › Chrome › Notificações. Depois toque de novo em "Ativar".';
   return 'No computador: clique no cadeado ao lado do endereço › Notificações › Permitir. Depois clique de novo em "Ativar".';
@@ -75,7 +75,7 @@ export function comTempo<T>(promessa: Promise<T>, ms: number, passo: string): Pr
   });
 }
 
-const INSTALAR_IPHONE = 'No iPhone o aviso só funciona com o Murad instalado: abra no Safari, toque em Compartilhar › "Adicionar à Tela de Início", abra o Murad pelo ícone novo e toque de novo em "Ativar".';
+const INSTALAR_IPHONE = 'No iPhone o aviso só funciona com o Rumvex instalado: abra no Safari, toque em Compartilhar › "Adicionar à Tela de Início", abra o Rumvex pelo ícone novo e toque de novo em "Ativar".';
 const texto = (e: unknown) => String((e as any)?.name ? `${(e as any).name}: ${(e as any).message || ''}` : (e as any)?.message || e || 'erro').slice(0, 200);
 
 export async function ativarAvisosNoAparelho(amb: AmbienteAvisos, api: ApiAvisos, tempos: TemposAvisos = TEMPOS_AVISOS): Promise<ResultadoAtivacao> {
@@ -86,7 +86,7 @@ export async function ativarAvisosNoAparelho(amb: AmbienteAvisos, api: ApiAvisos
   // 1) O navegador aceita aviso?
   if (!amb.temServiceWorker || !amb.temPush || !amb.temNotificacao) {
     if (amb.ios && !amb.instalado) return falhar('iphone_sem_instalar', INSTALAR_IPHONE);
-    return falhar('sem_suporte', amb.ios ? INSTALAR_IPHONE : 'Este navegador não aceita avisos. Use o Chrome, o Edge ou o Samsung Internet atualizados (no iPhone, o Murad instalado na Tela de Início).');
+    return falhar('sem_suporte', amb.ios ? INSTALAR_IPHONE : 'Este navegador não aceita avisos. Use o Chrome, o Edge ou o Samsung Internet atualizados (no iPhone, o Rumvex instalado na Tela de Início).');
   }
   // 2) Chave do servidor.
   let c: { ativo: boolean; chave: string };
@@ -95,7 +95,7 @@ export async function ativarAvisosNoAparelho(amb: AmbienteAvisos, api: ApiAvisos
   const chave = chaveParaBytes(c.chave);
   if (!chaveValida(chave)) return falhar('chave_invalida', 'A chave de aviso do servidor está errada. Já avisamos o suporte; tente mais tarde.', `tamanho ${(chave as Uint8Array | null)?.length ?? 0}`);
   // 3) Permissão do navegador (bloqueada antes não mostra pergunta: tem que liberar nas configurações).
-  if (amb.permissaoAtual() === 'denied') return falhar('permissao_negada', `O navegador está bloqueando os avisos do Murad. ${comoLiberar(amb)}`);
+  if (amb.permissaoAtual() === 'denied') return falhar('permissao_negada', `O navegador está bloqueando os avisos do Rumvex. ${comoLiberar(amb)}`);
   let p: string;
   try { p = await comTempo(amb.pedirPermissao(), tempos.permissao, 'permissão'); }
   catch (e) {
@@ -107,8 +107,8 @@ export async function ativarAvisosNoAparelho(amb: AmbienteAvisos, api: ApiAvisos
   if (p !== 'granted') return falhar('permissao_fechada', 'A pergunta do navegador fechou sem resposta. Toque de novo em "Ativar" e escolha "Permitir".');
   // 4) Aplicativo do navegador (service worker) pronto.
   let reg: RegistroLike | null = null;
-  try { reg = await comTempo(amb.registro(), tempos.preparo, 'preparo do aplicativo'); } catch (e) { return falhar('service_worker', 'O Murad não conseguiu se preparar neste aparelho. Recarregue a página e toque de novo em "Ativar".', texto(e)); }
-  if (!reg) return falhar('service_worker', 'O Murad não conseguiu se preparar neste aparelho. Recarregue a página e toque de novo em "Ativar".', 'registro não ficou pronto');
+  try { reg = await comTempo(amb.registro(), tempos.preparo, 'preparo do aplicativo'); } catch (e) { return falhar('service_worker', 'O Rumvex não conseguiu se preparar neste aparelho. Recarregue a página e toque de novo em "Ativar".', texto(e)); }
+  if (!reg) return falhar('service_worker', 'O Rumvex não conseguiu se preparar neste aparelho. Recarregue a página e toque de novo em "Ativar".', 'registro não ficou pronto');
   // 5) Assinatura do aviso (troca a antiga feita com outra chave).
   let sub: AssinaturaLike | null = null;
   try {
@@ -127,7 +127,7 @@ export async function ativarAvisosNoAparelho(amb: AmbienteAvisos, api: ApiAvisos
       }
     }
   } catch (e) {
-    if (e instanceof TempoEsgotado) return falhar('assinatura', `O serviço de avisos do celular não respondeu a tempo. Confira a internet, feche e abra o Murad de novo e toque em "Ativar". Se continuar: ${comoLiberar(amb)}`, texto(e));
+    if (e instanceof TempoEsgotado) return falhar('assinatura', `O serviço de avisos do celular não respondeu a tempo. Confira a internet, feche e abra o Rumvex de novo e toque em "Ativar". Se continuar: ${comoLiberar(amb)}`, texto(e));
     return falhar('assinatura', `O navegador não aceitou ligar o aviso agora. Confira a internet e tente de novo. Se continuar: ${comoLiberar(amb)}`, texto(e));
   }
   // 6) Grava no servidor.

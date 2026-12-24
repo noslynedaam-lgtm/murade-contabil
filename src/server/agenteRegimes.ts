@@ -6,7 +6,7 @@ const reais = (c: number | null | undefined) => (c === null || c === undefined ?
 const ATIVIDADES = ['comercio', 'industria', 'combustiveis', 'transporte_carga', 'servicos_hospitalares', 'transporte_passageiros', 'servicos'];
 
 export const INSTRUCAO_REGIMES = `
-REGIMES E PAGO A MAIOR: para "qual regime compensa", "quanto pagaria no Presumido/Real", "pagou imposto a mais?" use comparar_regimes (só lê). Para o Presumido é preciso a atividade (comércio, indústria, serviços etc.): se não souber, pergunte. Diga sempre que é ESTIMATIVA com a base legal, que a simulação do Simples é feita no Murad Fiscal (Tabela Tributária) e que quem decide o regime é o contador. Pago a maior "a conferir" pode ser multa e juros: não chame de indevido. Para restituir: DAS em "Minhas Restituições de DAS"; DARF no PER/DCOMP Web (IN RFB nº 2.055/2021, prazo de 5 anos — CTN, art. 168, I). conferir_pago_a_maior_agora roda o conferidor nas empresas do usuário.`;
+REGIMES E PAGO A MAIOR: para "qual regime compensa", "quanto pagaria no Presumido/Real", "pagou imposto a mais?" use comparar_regimes (só lê). Para o Presumido é preciso a atividade (comércio, indústria, serviços etc.): se não souber, pergunte. Diga sempre que é ESTIMATIVA com a base legal, que a simulação do Simples é feita no Rumvex Fiscal (Tabela Tributária) e que quem decide o regime é o contador. Pago a maior "a conferir" pode ser multa e juros: não chame de indevido. Para restituir: DAS em "Minhas Restituições de DAS"; DARF no PER/DCOMP Web (IN RFB nº 2.055/2021, prazo de 5 anos — CTN, art. 168, I). conferir_pago_a_maior_agora roda o conferidor nas empresas do usuário.`;
 
 export const FERRAMENTAS_REGIMES: Ferramenta[] = [
   {

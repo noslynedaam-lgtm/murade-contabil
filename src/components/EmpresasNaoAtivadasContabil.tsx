@@ -55,7 +55,7 @@ export const EmpresasNaoAtivadasContabil: React.FC = () => {
       )}
       {aberto && lista.length > 0 && (
         <>
-          <p className="text-[11px] text-slate-600 leading-snug">Vieram do Murad Fiscal e o escritório ainda não disse que faz o Contábil delas: não contam no painel nem nos avisos, e nenhum robô age nelas (as notas do Fiscal ficam guardadas). Se este escritório faz a contabilidade de alguma, clique em <b>"{TEXTO_BOTAO_ATIVAR_CONTABIL}"</b>. Fazer um lançamento nela também ativa.</p>
+          <p className="text-[11px] text-slate-600 leading-snug">Vieram do Rumvex Fiscal e o escritório ainda não disse que faz o Contábil delas: não contam no painel nem nos avisos, e nenhum robô age nelas (as notas do Fiscal ficam guardadas). Se este escritório faz a contabilidade de alguma, clique em <b>"{TEXTO_BOTAO_ATIVAR_CONTABIL}"</b>. Fazer um lançamento nela também ativa.</p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {lista.map((e) => (
               <div key={e.cnpj} className="rounded-lg border border-slate-200 bg-white p-2.5 space-y-1.5">

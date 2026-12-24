@@ -1,3 +1,4 @@
+import { comMarcaNova } from "../../utils/marca";
 import React, { useState } from "react";
 import {
   ArrowLeft,
@@ -127,9 +128,9 @@ export const AgendaTab: React.FC<AgendaTabProps> = ({
     }
 
     const origensMap: Record<string, string> = {
-      contabil: "📙 Origem: MURAD Contábil",
-      dp: "📘 Origem: MURAD DP",
-      fiscal: "📕 Origem: MURAD FISCAL",
+      contabil: "📙 Origem: RUMVEX Contábil",
+      dp: "📘 Origem: RUMVEX DP",
+      fiscal: "📕 Origem: RUMVEX FISCAL",
       fiscoia: "📗 Origem: FISCO IA",
     };
 
@@ -144,7 +145,7 @@ export const AgendaTab: React.FC<AgendaTabProps> = ({
       diaDoMes: diaParsed,
       tipo: "futuro",
       statusTexto: "No prazo",
-      origem: origensMap[novaOrigem] || "📙 Origem: MURAD Contábil",
+      origem: origensMap[novaOrigem] || "📙 Origem: RUMVEX Contábil",
       corTag: "border-[#2E7D32] bg-[#E8F5E9]",
       acaoTexto1: "Ver",
       acaoTexto2: "Gerar Guia",
@@ -633,7 +634,7 @@ export const AgendaTab: React.FC<AgendaTabProps> = ({
                       <span>{item.data}</span>
                     </div>
                     <div className="text-[11px] text-slate-500 font-medium">
-                      {item.origem} • Código: {item.codigoReceita || "Geral"}
+                      {comMarcaNova(item.origem)} • Código: {item.codigoReceita || "Geral"}
                     </div>
                   </div>
 
@@ -837,9 +838,9 @@ export const AgendaTab: React.FC<AgendaTabProps> = ({
                     onChange={(e) => setNovaOrigem(e.target.value)}
                     className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:border-[#6A1B9A] bg-white cursor-pointer"
                   >
-                    <option value="contabil">📙 MURAD Contábil</option>
-                    <option value="dp">📘 MURAD Departamento Pessoal</option>
-                    <option value="fiscal">📕 MURAD Fiscal</option>
+                    <option value="contabil">📙 RUMVEX Contábil</option>
+                    <option value="dp">📘 RUMVEX Departamento Pessoal</option>
+                    <option value="fiscal">📕 RUMVEX Fiscal</option>
                     <option value="fiscoia">📗 FISCO IA</option>
                   </select>
                 </div>

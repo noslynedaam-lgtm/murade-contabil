@@ -143,7 +143,7 @@ export function obrigacoesExtras(ano: number, jcp: JcpRegistrado[], retencoes: R
 /** Tipos de diferença que bloqueiam o PIS/COFINS do mês. "pis_cofins_fiscal" não entra: ela só diz que o Fiscal ainda não confirmou (seria um círculo). */
 export const TIPOS_QUE_BLOQUEIAM_PIS_COFINS = new Set(["notas_x_receita", "folha_x_contabil"]);
 export function motivoBloqueioPisCofins(competencia: string, divergenciasAbertas: Array<{ id: string; competencia: string; tipo: string }>, conferencia: { conferidoEm: string | null; motivo: string | null }): string | null {
-  if (!conferencia.conferidoEm) return `A Central do Lucro Real (Contábil) ainda não conferiu ${competencia.slice(5)}/${competencia.slice(0, 4)}: abra Murad Contábil › Livros › Apuração do Lucro Real › Central do Lucro Real e clique em "Conferir agora".`;
+  if (!conferencia.conferidoEm) return `A Central do Lucro Real (Contábil) ainda não conferiu ${competencia.slice(5)}/${competencia.slice(0, 4)}: abra Rumvex Contábil › Livros › Apuração do Lucro Real › Central do Lucro Real e clique em "Conferir agora".`;
   if (conferencia.motivo) return `Cálculo não conferido pela Central do Lucro Real (Contábil): ${conferencia.motivo}`;
   const doMes = divergenciasAbertas.filter((d) => d.competencia === competencia && TIPOS_QUE_BLOQUEIAM_PIS_COFINS.has(d.tipo));
   if (!doMes.length) return null;

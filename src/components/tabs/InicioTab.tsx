@@ -1,3 +1,4 @@
+import { comMarcaNova } from "../../utils/marca";
 import React, { useState } from "react";
 import { TabId, EmpresaDados, LancamentoContabil, OrgaoConectado, LembreteItem } from "../../types";
 import {
@@ -207,7 +208,7 @@ export const InicioTab: React.FC<InicioTabProps> = ({
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-              <span>Bem-vindo à Tela Inicial do Murad Contábil</span>
+              <span>Bem-vindo à Tela Inicial do Rumvex Contábil</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 max-w-3xl leading-relaxed">
               Visão geral centralizada para gerenciar a escrituração, conciliação bancária,
@@ -250,7 +251,7 @@ export const InicioTab: React.FC<InicioTabProps> = ({
                       className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-black transition cursor-pointer shadow-2xs flex items-center justify-center gap-1"
                     >
                       <Zap className="w-3.5 h-3.5 text-amber-300" />
-                      <span>Verificar conexão com Murad Fiscal</span>
+                      <span>Verificar conexão com Rumvex Fiscal</span>
                     </button>
                   )}
                   <button
@@ -463,7 +464,7 @@ export const InicioTab: React.FC<InicioTabProps> = ({
                   </div>
                 )}
                 <div className="text-[10px] text-slate-500 font-medium">
-                  {item.origem}
+                  {comMarcaNova(item.origem || "")}
                 </div>
               </div>
 

@@ -14,7 +14,7 @@ export interface DecisaoSincronia { aplicar: { tipo?: "imune" | "isenta"; certif
 const EU: Origem = "contabil";
 const soAlfanum = (v: unknown) => String(v ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const data = (v: unknown) => { const s = String(v ?? "").slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null; };
-export const nomeSistema = (o: Origem) => (o === "fiscal" ? "Murad Fiscal" : o === "contabil" ? "Murad Contábil" : "Murad DP");
+export const nomeSistema = (o: Origem) => (o === "fiscal" ? "Rumvex Fiscal" : o === "contabil" ? "Rumvex Contábil" : "Rumvex DP");
 const br = (d: string | null) => (d ? d.split("-").reverse().join("/") : "sem data");
 const textoCert = (m: { certificada: boolean; certificacaoValidade: string | null }) => (m.certificada ? `certificada até ${br(m.certificacaoValidade)}` : "sem certificação");
 
@@ -103,7 +103,7 @@ export async function sincronizarEntidadesContabil(consultar: Consultar, o: Opco
   await prepararSincroniaEntidadeContabil(consultar);
   const r: ResultadoSincroniaContabil = { ok: false, motivo: "", conferidas: 0, aplicadas: [], divergentes: 0, enviadas: 0, retiradas: 0, atencao: false };
   const f = await o.buscarFiscal();
-  if (!f.ok) { r.motivo = f.motivo || "O Murad Fiscal não respondeu."; r.atencao = true; return r; }
+  if (!f.ok) { r.motivo = f.motivo || "O Rumvex Fiscal não respondeu."; r.atencao = true; return r; }
   const filtro = o.cnpjs ? new Set(o.cnpjs.map(soAlfanum)) : null;
   const doFiscal = new Map<string, MarcaEntidade[]>();
   for (const e of f.empresas || []) { const c = soAlfanum(e?.cnpj); if (c.length === 14 && (!filtro || filtro.has(c))) doFiscal.set(c, marcasRecebidas(e)); }
@@ -171,17 +171,17 @@ export function criarLigacaoFiscalEntidade(env: Record<string, string | undefine
       if (!token) return { ok: false, motivo: "Token de integração (MURADE_INTEGRATION_TOKEN) não configurado neste sistema.", empresas: [] };
       try {
         const r = await buscar(`${urlDoSistema("fiscal", env)}/api/integracao/fiscal/empresas`, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(30000) });
-        if (!r.ok) return { ok: false, motivo: `O Murad Fiscal respondeu com erro (${r.status}).`, empresas: [] };
+        if (!r.ok) return { ok: false, motivo: `O Rumvex Fiscal respondeu com erro (${r.status}).`, empresas: [] };
         const corpo: any = await r.json().catch(() => null);
         return { ok: true, empresas: Array.isArray(corpo?.empresas) ? corpo.empresas : [] };
-      } catch { return { ok: false, motivo: "O Murad Fiscal não respondeu a tempo.", empresas: [] }; }
+      } catch { return { ok: false, motivo: "O Rumvex Fiscal não respondeu a tempo.", empresas: [] }; }
     },
     async enviarFiscal(corpo) {
       if (!token) return { ok: false, motivo: "Token de integração não configurado." };
       try {
         const r = await buscar(`${urlDoSistema("fiscal", env)}/api/integracao/fiscal/entidade`, { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify(corpo), signal: AbortSignal.timeout(30000) });
         return r.ok ? { ok: true } : { ok: false, motivo: `HTTP ${r.status}` };
-      } catch { return { ok: false, motivo: "O Murad Fiscal não respondeu a tempo." }; }
+      } catch { return { ok: false, motivo: "O Rumvex Fiscal não respondeu a tempo." }; }
     },
   };
 }

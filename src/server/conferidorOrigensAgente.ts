@@ -83,7 +83,7 @@ export const FERRAMENTAS_CONFERIDOR_ORIGENS: Ferramenta[] = [
     tipo: 'acao',
     declaracao: {
       name: 'completar_plano_padrao',
-      description: 'CONFERIDOR DAS ORIGENS: propõe COMPLETAR o plano de contas de UMA empresa com as contas do plano padrão do Murad que cabem nele — só acrescenta, nunca troca, renomeia nem apaga conta. Grupos com outro significado que o padrão (ex.: o "3" ser Patrimônio Líquido na empresa e Receita no padrão) ficam como estão. Vira cartão de confirmação. Use para "completa o plano de contas da empresa X".',
+      description: 'CONFERIDOR DAS ORIGENS: propõe COMPLETAR o plano de contas de UMA empresa com as contas do plano padrão do Rumvex que cabem nele — só acrescenta, nunca troca, renomeia nem apaga conta. Grupos com outro significado que o padrão (ex.: o "3" ser Patrimônio Líquido na empresa e Receita no padrão) ficam como estão. Vira cartão de confirmação. Use para "completa o plano de contas da empresa X".',
       parameters: { type: 'OBJECT', properties: { cnpj: { type: 'STRING', description: 'CNPJ da empresa.' }, nome: { type: 'STRING', description: 'Ou parte do nome da empresa.' } } },
     },
     async preparar(ctx, args) {

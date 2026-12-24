@@ -93,12 +93,12 @@ test('formato: arquivo próprio cifrado — abre só no mesmo sistema e escritó
   assert.equal(lerCabecalho(arquivo).id, cabecalho.id);
   assert.deepEqual(abrirArquivo(arquivo, 'dp', 'esc-A', env).conteudo, conteudo);
   assert.throws(() => abrirArquivo(arquivo, 'dp', 'esc-B', env), /outro escritório/);
-  assert.throws(() => abrirArquivo(arquivo, 'fiscal', 'esc-A', env), /Murad DP/);
+  assert.throws(() => abrirArquivo(arquivo, 'fiscal', 'esc-A', env), /Rumvex DP/);
   const alterado = Buffer.from(arquivo); alterado[alterado.length - 3] ^= 1;
   assert.throws(() => abrirArquivo(alterado, 'dp', 'esc-A', env), /alterado ou está corrompido/);
   const cab = Buffer.from(arquivo); cab[20] = cab[20] === 0x61 ? 0x62 : 0x61;
   assert.throws(() => abrirArquivo(cab, 'dp', 'esc-A', env));
-  assert.throws(() => lerCabecalho(Buffer.from('PK\u0003\u0004qualquer zip')), /não é um backup do Murad/);
+  assert.throws(() => lerCabecalho(Buffer.from('PK\u0003\u0004qualquer zip')), /não é um backup do Rumvex/);
   assert.throws(() => abrirArquivo(arquivo, 'dp', 'esc-A', { MURADE_BACKUP_MASTER_KEY: 'c'.repeat(64) } as any), /corrompido/);
   assert.ok(nomeArquivo('dp', 'completo', new Date('2026-11-20T21:00:00Z'), 'abcdef12-0000').endsWith(EXTENSAO));
   assert.match(nomeArquivo('dp', 'completo', new Date('2026-11-20T21:00:00Z'), 'abcdef12-0000'), /^murade-dp-20261120-1800-completo-abcdef12\.murade$/);

@@ -137,7 +137,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={onConectarFiscal}
               className="flex h-7 shrink-0 items-center gap-1.5 rounded-[5px] px-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black transition cursor-pointer shadow-xs"
-              title="Consultar a integração com o Murad Fiscal"
+              title="Consultar a integração com o Rumvex Fiscal"
             >
               <Zap className="w-3.5 h-3.5 text-slate-950" />
               <span className="hidden 2xl:inline">Puxar do Fiscal</span>

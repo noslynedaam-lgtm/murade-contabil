@@ -229,7 +229,7 @@ export function conferirOrdemDoMenuContabil(sidebar: string): string[] {
   if (!itens.length) return ['Menu: não achei as etapas (grupo) dos itens do menu lateral no Sidebar.'];
   const problemas: string[] = [];
   if (itens[0].id !== 'inicio') problemas.push('Menu: o primeiro item tem que ser a Tela Inicial.');
-  if (itens[itens.length - 1].id !== 'escola') problemas.push('Menu: "Aprender (Escola Murad)" tem que ser o último item.');
+  if (itens[itens.length - 1].id !== 'escola') problemas.push('Menu: "Aprender (Escola Rumvex)" tem que ser o último item.');
   const etapas = itens.map((i) => i.grupo).filter((g, k, a) => g && g !== a[k - 1]);
   if (etapas.join('|') !== ETAPAS_MENU_CONTABIL.join('|')) problemas.push(`Menu: as etapas saíram da ordem do serviço (${etapas.join(' → ')}).`);
   return problemas;

@@ -158,7 +158,7 @@ export function gerarArquivoLcdpr(ano: number, p: ProdutorLcdpr, lancamentos: La
   const total = L.length + 1;
   L.push(["9999", txt(ct?.nome, 999), dig(ct?.documento), txt(ct?.crc, 20), txt(ct?.email, 115), dig(ct?.fone).slice(0, 15), String(total)].join("|"));
   if (!ct?.nome) avisos.push("Contador não informado no registro 9999 (campo opcional).");
-  avisos.push("Antes de transmitir, valide e assine no programa do LCDPR (e-CAC › Cobrança e fiscalização › Obrigação Acessória), com o certificado digital do produtor ou do procurador. O Murad não transmite.");
+  avisos.push("Antes de transmitir, valide e assine no programa do LCDPR (e-CAC › Cobrança e fiscalização › Obrigação Acessória), com o certificado digital do produtor ou do procurador. O Rumvex não transmite.");
   return { ok: true, erros: [], avisos, conteudo: L.join("\r\n") + "\r\n", linhas: total };
 }
 

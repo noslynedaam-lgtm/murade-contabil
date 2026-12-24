@@ -4,8 +4,8 @@ import React, { useEffect, useState } from "react";
 import { CheckCircle2, AlertTriangle, Globe, Users, Zap } from "lucide-react";
 import { textoOrigem, type EstadoOrigem } from "../utils/integracaoTexto";
 
-export const NOME_FISCAL = "Murad Fiscal";
-export const NOME_DP = "Murad DP";
+export const NOME_FISCAL = "Rumvex Fiscal";
+export const NOME_DP = "Rumvex DP";
 
 export function useEstadoIntegracoes() {
   const [estado, setEstado] = useState<{ fiscal: EstadoOrigem | null; dp: EstadoOrigem | null } | null>(null);

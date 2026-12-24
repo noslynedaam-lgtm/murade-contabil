@@ -28,7 +28,7 @@ export const RegrasIntegracaoSistemaAnterior: React.FC<{ cnpj: string }> = ({ cn
       <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Procurar CNPJ/CPF do fornecedor ou CFOP" className="mt-2 min-h-[40px] w-full rounded border border-slate-300 px-2 sm:w-80" />
       <div className="mt-2 max-h-96 overflow-auto">
         <table className="w-full text-left text-xs">
-          <thead className="text-slate-500"><tr><th className="p-1">Tipo</th><th className="p-1">Fornecedor / CFOP</th><th className="p-1">Descrição</th><th className="p-1">Conta no Murad</th></tr></thead>
+          <thead className="text-slate-500"><tr><th className="p-1">Tipo</th><th className="p-1">Fornecedor / CFOP</th><th className="p-1">Descrição</th><th className="p-1">Conta no Rumvex</th></tr></thead>
           <tbody>{regras.slice(0, 300).map((x: any) => (
             <tr key={`${x.tipo}-${x.chave}`} className="border-t border-slate-100">
               <td className="p-1">{TIPOS[x.tipo] || x.tipo}</td><td className="p-1">{x.tipo === "fornecedor" ? docBr(x.chave) : x.tipo.startsWith("grupo_") ? "—" : x.chave}</td><td className="p-1">{x.descricao}</td>

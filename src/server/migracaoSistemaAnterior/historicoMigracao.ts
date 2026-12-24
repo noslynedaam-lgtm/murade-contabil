@@ -126,7 +126,7 @@ export async function juntarComHistorico(atual: Record<string, any> | null, dado
   // ---- com histórico: junta o documento (exercícios em aberto) ----
   const migAntigos = dados.partes ? [] : dados.lancamentos.filter((l) => mes(l) <= corte);
   const fechadaAntiga = migAntigos.find((l) => fechadas.has(mes(l)));
-  if (fechadaAntiga) return vazio(`A competência ${mes(fechadaAntiga)} está fechada no Murad e tem lançamentos do sistema anterior. Reabra a competência (ou deixe como está) antes de migrar esta empresa.`);
+  if (fechadaAntiga) return vazio(`A competência ${mes(fechadaAntiga)} está fechada no Rumvex e tem lançamentos do sistema anterior. Reabra a competência (ou deixe como está) antes de migrar esta empresa.`);
   const m = mesclarMigracao(base, { ...dados, lancamentos: docMig }, { ...opcoesMesclar, semLimiteDeTamanho: true });
   if (!m.payload) return { ...vazio(m.bloqueio || ''), ...m, conferencia: null, lancamentosGravados: 0, naoEntraram, periodo: '', historico: null };
   const payload = m.payload;
@@ -164,7 +164,7 @@ export async function juntarComHistorico(atual: Record<string, any> | null, dado
     for (const ano of anosArquivoAntigos) {
       const r = await dados.partes.converterAno(ano);
       const fechada = r.lancamentos.find((l) => fechadas.has(mes(l)));
-      if (fechada) return vazio(`A competência ${mes(fechada)} está fechada no Murad e tem lançamentos do sistema anterior. Reabra a competência (ou deixe como está) antes de migrar esta empresa.`);
+      if (fechada) return vazio(`A competência ${mes(fechada)} está fechada no Rumvex e tem lançamentos do sistema anterior. Reabra a competência (ou deixe como está) antes de migrar esta empresa.`);
       naoEntraram.push(...r.naoEntraram);
       // O nome da conta como ficou no plano final (igual à junção do documento).
       const nomes = new Map(contas.map((c: any) => [String(c.codigo), String(c.descricao)]));
