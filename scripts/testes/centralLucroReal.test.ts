@@ -84,7 +84,7 @@ test("conferidor cruzado: receita × notas, folha × contabilizado e PIS/COFINS 
   assert.equal(bloqueiosDoAno(2026, aps, d.map((x) => ({ ...x, estado: "aceita" }))).size, 0, "decidida pelo contador: libera");
 });
 
-test("obrigações do ano: IRPJ/CSLL pelo estado da apuração, PIS/COFINS do Fiscal, DCTFWeb, EFD-Contribuições só até 12/2026, ECD/ECF", () => {
+test("obrigações do ano: IRPJ/CSLL pelo estado da apuração, PIS/COFINS do Fiscal, DCTFWeb, EFD-Contribuições só até 02/2027, ECD/ECF", () => {
   const cfg = { ...CONFIG_LR_PADRAO, forma: "estimativa" as const };
   const lista = montarObrigacoes(2026, { hoje: "2026-03-10", config: cfg, apuracoes: [{ periodo: "A01", status: "confirmado", irpjCentavos: 1000, csllCentavos: 0, resultado: { darfs: [{ tributo: "irpj", codigo: "2362", vencimento: "2026-02-27" }] } } as any],
     pagamentos: [], pisCofinsFiscal: [{ tributo: "PIS_NAO_CUMULATIVO", competencia: "2026-01", valorCentavos: 500 }], competenciasComSaida: new Set(["2026-01", "2026-02"]), entregasSped: { "ECD-2025": { entregueEm: "x" } }, baixas: new Set(["dctfweb:2026-01"]), bloqueios: new Map() });
@@ -94,6 +94,6 @@ test("obrigações do ano: IRPJ/CSLL pelo estado da apuração, PIS/COFINS do Fi
   assert.equal(est("pis_nc:2026-01"), "confirmada"); assert.equal(est("pis_nc:2026-02"), "aguardando_apuracao"); assert.equal(est("cofins_nc:2026-01"), "aguardando_apuracao");
   assert.equal(est("dctfweb:2026-01"), "baixada"); assert.equal(est("efd_contribuicoes:2026-02"), "confirmada");
   assert.equal(est("ecd:2025"), "baixada"); assert.equal(est("ecf:2025"), "confirmada");
-  const em2027 = montarObrigacoes(2027, { hoje: "2027-03-10", config: null, apuracoes: [], pagamentos: [], pisCofinsFiscal: [], competenciasComSaida: new Set(), entregasSped: {}, baixas: new Set(), bloqueios: new Map() });
-  assert.equal(em2027.some((o) => o.tipo === "efd_contribuicoes"), false, "EFD-Contribuições regular acaba em 12/2026 (NT 013/2026)");
+  const em2027 = montarObrigacoes(2027, { hoje: "2027-05-10", config: null, apuracoes: [], pagamentos: [], pisCofinsFiscal: [], competenciasComSaida: new Set(), entregasSped: {}, baixas: new Set(), bloqueios: new Map() });
+  assert.deepEqual(em2027.filter((o) => o.tipo === "efd_contribuicoes").map((o) => o.periodo), ["2027-01", "2027-02"], "EFD-Contribuições vai até 02/2027 (reforma adiada, comunicado conjunto RFB/CGIBS de 23/12/2026)");
 });

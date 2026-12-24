@@ -17,7 +17,7 @@ const REFORMA: RespostaRapida = {
     "• **O que são:** a **CBS** (federal) substituirá PIS e Cofins; o **IBS** (estados e municípios) substituirá ICMS e ISS. Também cria o Imposto Seletivo. Cobrança no destino, \"por fora\" do preço e com crédito amplo sobre as compras.",
     "• **2026 é ano de teste:** CBS de **0,9%** e IBS de **0,1%** destacados nos documentos fiscais. O valor é compensado com PIS/Cofins e, para quem cumpre as obrigações acessórias, o recolhimento é dispensado (LC 214/2025, art. 348). PIS, Cofins, ICMS, ISS e IPI continuam valendo normalmente.",
     "• **Documentos fiscais:** os campos de IBS/CBS são obrigatórios na NF-e, NFC-e e CT-e desde 03/08/2026 e na NFS-e desde 01/10/2026 (Ato Conjunto RFB/CGIBS nº 4/2026).",
-    "• **Transição:** 2027 — CBS plena e fim de PIS/Cofins; 2029 a 2032 — troca gradual de ICMS e ISS pelo IBS; 2033 — transição completa.",
+    "• **Transição:** janeiro e fevereiro de 2027 — as notas mostram CBS de 10,4% e IBS de 0,1% só como teste, e PIS, Cofins e IPI continuam; **01/03/2027** — começa a cobrança da CBS, do IBS e do Imposto Seletivo e acabam PIS/Cofins (adiamento: comunicado conjunto da Receita Federal e do Comitê Gestor do IBS, de 23/12/2026); 2029 a 2032 — troca gradual de ICMS e ISS pelo IBS; 2033 — transição completa.",
     "• **Simples Nacional e MEI:** continuam existindo; as regras de crédito e de opção pelo regime regular estão na LC 214/2025.",
     "",
     "⚠️ Orientação informativa. Confirme na legislação oficial e com o contador responsável antes de aplicar em uma empresa. Se quiser, me diga o regime e a UF da empresa e eu detalho o impacto.",

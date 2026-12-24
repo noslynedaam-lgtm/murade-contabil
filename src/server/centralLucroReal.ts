@@ -25,7 +25,7 @@
 import { calcularAcrescimosFederais, lerSerieSelicBcb, FONTE_ACRESCIMOS_FEDERAIS, type TabelaSelic } from "../utils/acrescimosFederais";
 import { estimarMultaDeclaracao, type DeclaracaoMulta } from "../utils/multaAtrasoDeclaracao";
 import { ehDiaUtil, diaUtilDepois, ultimoDiaUtilDoMes } from "../utils/prazosFederaisContabil";
-import { vigenteNaCompetencia } from "../utils/vigenciaObrigacoes";
+import { ULTIMA_COMPETENCIA_PIS_COFINS_REFORMA, vigenteNaCompetencia } from "../utils/vigenciaObrigacoes";
 import { listarJcp, listarRetencoes, obrigacoesExtras, registrarConferencia, lerConferencia, motivoBloqueioPisCofins, prepararExtrasLucroReal } from "./lucroRealObrigacoesExtras";
 import { lerConfigLucroReal, listarApuracoesReal, listarPagamentosReal, mesesDaContabilidade, prepararLucroReal, type Consultar, type LinhaApuracaoReal, type ConfigLucroReal } from "./lucroRealApuracao";
 
@@ -35,7 +35,7 @@ const dataBR = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d.slice(8, 10)
 const diasEntre = (de: string, ate: string) => Math.round((Date.parse(`${ate}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / 86_400_000);
 const proxMes = (a: number, m: number) => (m === 12 ? { a: a + 1, m: 1 } : { a, m: m + 1 });
 export const DIAS_AVISO = [10, 5, 3, 1] as const;
-export const ULTIMA_EFD_CONTRIBUICOES = "2026-12";
+export const ULTIMA_EFD_CONTRIBUICOES = ULTIMA_COMPETENCIA_PIS_COFINS_REFORMA;
 
 // ---------------------------------------------------------------------------------------------
 // Vencimentos
@@ -109,7 +109,7 @@ export function montarObrigacoes(ano: number, e: EntradaObrigacoes): Obrigacao[]
   // PIS/COFINS não cumulativos (Fiscal), DCTFWeb e EFD-Contribuições — mês a mês
   for (let m = 1; m <= ultimoMesTerminado; m += 1) {
     const c = `${ano}-${dois(m)}`;
-    // Vigência (src/utils/vigenciaObrigacoes.ts): PIS e Cofins acabam depois de dez/2026 (EC 132/2023, art. 126, II) — sem cobrança de período novo.
+    // Vigência (src/utils/vigenciaObrigacoes.ts): PIS e Cofins acabam depois de fev/2027 (adiamento da reforma) — sem cobrança de período novo.
     if (vigenteNaCompetencia("pis_cofins", c)) for (const [tipo, deb, pag, nome] of [["pis_nc", "PIS_NAO_CUMULATIVO", "PIS_NC_PAGO", "PIS"], ["cofins_nc", "COFINS_NAO_CUMULATIVA", "COFINS_NC_PAGO", "COFINS"]] as const) {
       const id = `${tipo}:${c}`;
       const debito = e.pisCofinsFiscal.find((x) => x.tributo === deb && x.competencia === c);

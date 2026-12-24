@@ -361,7 +361,7 @@ export function gerarRascunhosApuracoes(cnpj: string, apuracoes: ApuracaoFiscalA
     if (!origem) continue;
     const valor = valorNumerico(apuracao.valorCentavos);
     if (valor === null || valor <= 0 || !/^\d{4}-(0[1-9]|1[0-2])$/.test(apuracao.competencia)) continue;
-    // Vigência: PIS/Cofins depois de dez/2026 (EC 132/2023, art. 126, II) e CPRB depois de dez/2027 (Lei 12.546/2011, art. 9º-A) não viram provisão nova.
+    // Vigência: PIS/Cofins depois de fev/2027 (comunicado conjunto RFB/CGIBS de 23/12/2026) e CPRB depois de dez/2027 (Lei 12.546/2011, art. 9º-A) não viram provisão nova.
     if (!tributoVigenteNaCompetencia(apuracao.tributo, apuracao.competencia)) continue;
     const mapping = mapeamentoValido(mapeamentos, mapeamentosOrigem[origem], contasAnaliticas);
     if (!mapping) continue;

@@ -2660,10 +2660,10 @@ const reconciliacaoRascunhosStatus: {
   registrarRotinaManual("empresas_fiscal", rodarEmpresasFiscal);
   registrarRotinaManual("sincronia_entidades", rodarSincroniaEntidades);
   registrarRotinaManual("conferidor_sincronia_entidades", rodarConferidorSincroniaEntidades);
-  // Vigência das obrigações (lista única nos três sistemas, src/utils/vigenciaObrigacoes.ts): PIS/Cofins depois de dez/2026 e CPRB depois
-  // de dez/2027 não viram provisão nova; CBS e IBS começam em 2027. Os períodos antigos continuam (Obrigações encerradas) até os 5 anos do CTN.
+  // Vigência das obrigações (lista única nos três sistemas, src/utils/vigenciaObrigacoes.ts): PIS/Cofins depois de fev/2027 e CPRB depois
+  // de dez/2027 não viram provisão nova; CBS e IBS começam em 03/2027. Os períodos antigos continuam (Obrigações encerradas) até os 5 anos do CTN.
   const hojeVigenciaContabil = () => new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
-  registrarRobo({ id: "vigencia_obrigacoes", nome: "Robô de Vigência das Obrigações", posto: "conferidor", missao: "Uma vez por dia (e no \"Rodar agora\") confere, pela lista única com fonte oficial, o que acaba e o que começa no Contábil (provisão de PIS/Cofins depois de dez/2026, CPRB depois de dez/2027, CBS e IBS a partir de 2027) e avisa 30 dias antes na tela Vigência das obrigações e no painel dos robôs, uma vez só. O que acaba não vira provisão nova; os períodos antigos ficam em \"Obrigações encerradas\" até os 5 anos do CTN. Nunca apaga lançamento nem dado.", intervaloMs: 24 * 60 * 60_000 });
+  registrarRobo({ id: "vigencia_obrigacoes", nome: "Robô de Vigência das Obrigações", posto: "conferidor", missao: "Uma vez por dia (e no \"Rodar agora\") confere, pela lista única com fonte oficial, o que acaba e o que começa no Contábil (provisão de PIS/Cofins depois de fev/2027, CPRB depois de dez/2027, CBS e IBS a partir de mar/2027) e avisa 30 dias antes na tela Vigência das obrigações e no painel dos robôs, uma vez só. O que acaba não vira provisão nova; os períodos antigos ficam em \"Obrigações encerradas\" até os 5 anos do CTN. Nunca apaga lançamento nem dado.", intervaloMs: 24 * 60 * 60_000 });
   registrarRobo({ id: "conferidor_vigencia", nome: "Robô Conferidor de Vigência", posto: "conferidor", missao: "De 6 em 6 horas confere, só em leitura, se o gerador de provisões, as apurações recebidas do Fiscal e do DP ou os pré-lançamentos ainda trazem obrigação encerrada nos períodos novos. Avisa no painel dos robôs; nunca apaga nada.", intervaloMs: 6 * 60 * 60_000 });
   const rodarVigenciaContabil = async (aoAndar?: (e: EtapaVigencia) => void) => {
     if (!bancoContabilConfigurado()) throw new Error("Configure o PostgreSQL do Contábil.");

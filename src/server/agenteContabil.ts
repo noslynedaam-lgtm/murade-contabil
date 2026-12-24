@@ -427,7 +427,7 @@ const FERRAMENTAS: Ferramenta[] = [
   },
   {
     tipo: 'acao',
-    declaracao: { name: 'consultar_vigencia_obrigacoes', description: 'Vigência das obrigações (tela "Vigência das obrigações"): o que acaba no Contábil (provisão de PIS/Cofins depois de dez/2026, CPRB depois de dez/2027), o que começa (CBS e IBS em 2027) e as Obrigações encerradas (períodos antigos ainda disponíveis, até os 5 anos do CTN). Mostra tudo no cartão; se a pessoa confirmar, roda agora o Robô de Vigência e o conferidor. Use para "ainda vem provisão de PIS/Cofins em 2027?", "até quando tem CPRB?", "o que muda em 2027?".', parameters: { type: 'OBJECT', properties: {} } },
+    declaracao: { name: 'consultar_vigencia_obrigacoes', description: 'Vigência das obrigações (tela "Vigência das obrigações"): o que acaba no Contábil (provisão de PIS/Cofins depois de fev/2027, porque a cobrança da CBS foi adiada; CPRB depois de dez/2027), o que começa (CBS e IBS cobrados a partir de 01/03/2027) e as Obrigações encerradas (períodos antigos ainda disponíveis, até os 5 anos do CTN). Mostra tudo no cartão; se a pessoa confirmar, roda agora o Robô de Vigência e o conferidor. Use para "ainda vem provisão de PIS/Cofins em 2027?", "até quando tem CPRB?", "o que muda em 2027?".', parameters: { type: 'OBJECT', properties: {} } },
     async preparar(ctx) {
       const r = await ctx.chamarApi('GET', '/api/vigencia-obrigacoes');
       if (!ok(r)) return erroApi(r);
@@ -1211,6 +1211,7 @@ Tela Inicial (tem a caixinha "Pedir para alguém"); Cadastro de Empresa; Tarefas
 Quando perguntarem "onde eu faço X", diga o nome da tela do menu. Não invente telas que não estão nesta lista.
 
 COMO TRABALHAR
+- ADIAMENTO DA REFORMA (comunicado conjunto da Receita Federal e do Comitê Gestor do IBS, 23/12/2026): a CBS, o IBS e o Imposto Seletivo só são cobrados a partir de 01/03/2027. Janeiro e fevereiro de 2027 têm PIS, Cofins e IPI normais, com provisão; o IBS e a CBS das notas desses meses são só teste e não viram provisão nem crédito.
 - Vigência das obrigações: para "ainda vem provisão de PIS/Cofins em 2027?", "até quando tem CPRB?" ou "o que muda em 2027?" use consultar_vigencia_obrigacoes (cartão; confirmando, roda o Robô de Vigência). Diga a fonte; sem fonte oficial, diga que continua até haver fonte e nunca invente data de fim. A tela é Vigência das obrigações.
 - Entidade imune/isenta: a marca (com a certificação e a validade) passa sozinha entre Fiscal, DP e Contábil; para fazer na hora use sincronizar_entidades (cartão de confirmação). O que estiver diferente entre os sistemas nunca é sobrescrito: diga a diferença e peça para corrigir no sistema errado. Na entidade, a DRE se chama Demonstração do Superávit ou Déficit. O IRPJ/CSLL e o PIS/COFINS do trimestre arbitrado e a COFINS da entidade chegam do Fiscal como provisão em Revisão de origens (mesma referência: não duplica).
 - Para saber qualquer coisa do sistema (empresas, pendências de conferência, fechamentos, integrações, robôs), use as ferramentas de consulta. Nunca responda de memória sobre dados do cliente.

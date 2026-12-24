@@ -1,3 +1,4 @@
+import { LINK_ADIAMENTO_REFORMA } from '../utils/vigenciaObrigacoes';
 import React, { useState } from "react";
 import { Scale, CheckCircle2, AlertTriangle, ArrowRight, Sparkles, RefreshCw, Calendar } from "lucide-react";
 
@@ -171,7 +172,8 @@ export const IbsCbsReformaCard: React.FC<IbsCbsReformaCardProps> = ({
         {isFaseAtual && (
           <>
             📅 <strong>2026 — Ano de teste:</strong> IBS 0,1% e CBS 0,9%, conforme obrigações e regras aplicáveis.<br />
-            ⏳ <strong>2027–2028:</strong> Início da CBS e extinção de PIS/COFINS; IBS com alíquota de 0,1 ponto percentual.<br />
+            ⏳ <strong>Janeiro e fevereiro de 2027:</strong> CBS e IBS só aparecem nas notas, como teste; PIS/COFINS e IPI continuam.<br />
+            📅 <strong>01/03/2027 a 2028:</strong> Início da cobrança da CBS e fim de PIS/COFINS; IBS com alíquota de 0,1 ponto percentual (<a className="underline" href={LINK_ADIAMENTO_REFORMA} target="_blank" rel="noreferrer">comunicado da Receita Federal</a>).<br />
             ✅ <strong>2029–2032:</strong> Transição gradual de ICMS/ISS para IBS.<br />
             🏁 <strong>2033:</strong> Vigência integral do novo modelo; extinção de ICMS e ISS.
           </>
@@ -179,7 +181,8 @@ export const IbsCbsReformaCard: React.FC<IbsCbsReformaCardProps> = ({
 
         {isFaseCalculo && (
           <>
-            📅 <strong>2027–2028:</strong> Início da CBS e extinção de PIS/COFINS; IBS com alíquota de 0,1 ponto percentual.<br />
+            📅 <strong>Janeiro e fevereiro de 2027:</strong> CBS e IBS só aparecem nas notas, como teste; PIS/COFINS e IPI continuam.<br />
+            📅 <strong>01/03/2027 a 2028:</strong> Início da cobrança da CBS e fim de PIS/COFINS; IBS com alíquota de 0,1 ponto percentual (<a className="underline" href={LINK_ADIAMENTO_REFORMA} target="_blank" rel="noreferrer">comunicado da Receita Federal</a>).<br />
             ⏳ <strong>2029–2032:</strong> Transição gradual de ICMS/ISS para IBS.<br />
             🏁 <strong>2033:</strong> Vigência integral do novo modelo.
           </>
