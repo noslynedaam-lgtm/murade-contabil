@@ -117,7 +117,7 @@ export function pagoAMaior(apuracoes: ApuracaoComparacao[], hoje: string): PagoA
 }
 
 export const BASE_LEGAL_COMPARACAO = [
-  "Simples Nacional: LC 123/2006 (limite de R$ 4,8 milhões, art. 3º, II; Anexos I a V) — simulação no Rumvex Fiscal (Tabela Tributária).",
+  "Simples Nacional: LC 123/2006 (limite de R$ 4,8 milhões, art. 3º, II; Anexos I a V) — simulação no Fiscal (Tabela Tributária).",
   "Lucro Presumido: Lei 9.249/1995, arts. 15 e 20 (presunção) e art. 3º, § 1º (adicional de 10% acima de R$ 20.000 por mês); Lei 9.430/1996, arts. 1º e 25 (apuração trimestral); CSLL 9% (Lei 7.689/1988, art. 3º, III); PIS 0,65% e COFINS 3% cumulativos (Lei 9.715/1998, art. 8º, I; Lei 9.718/1998, art. 8º); limite de R$ 78 milhões (Lei 9.718/1998, art. 13).",
   "Lucro Real: IRPJ 15% + adicional de 10% (Lei 9.249/1995, art. 3º); CSLL 9%; PIS 1,65% e COFINS 7,6% não cumulativos (Lei 10.637/2002, art. 2º; Lei 10.833/2003, art. 2º).",
   "Contribuição patronal (CPP) de 20% sobre salários e pró-labore fora do Simples (Lei 8.212/1991, art. 22, I e III).",
@@ -152,7 +152,7 @@ export function compararRegimes(e: EntradaComparacao): ResultadoComparacao {
   const simples: EstimativaRegime = atual === "Simples Nacional" || atual === "MEI"
     ? { regime: "Simples Nacional", atual: true, podeOptar: true, totalCentavos: porTributo.get("DAS_SIMPLES")?.apuradoCentavos ?? null, linhas: porTributo.get("DAS_SIMPLES") ? [{ nome: "DAS apurado nos 12 meses (inclui a CPP, menos no Anexo IV)", centavos: porTributo.get("DAS_SIMPLES")!.apuradoCentavos, base: "Apurações do Fiscal" }] : [], observacoes: porTributo.get("DAS_SIMPLES") ? [] : ["O Fiscal ainda não mandou o DAS apurado destes meses."] }
     : { regime: "Simples Nacional", atual: false, podeOptar: receita <= LIMITE_SIMPLES_CENTAVOS, motivo: receita > LIMITE_SIMPLES_CENTAVOS ? "Receita dos 12 meses acima de R$ 4,8 milhões (LC 123/2006, art. 3º, II)." : undefined, totalCentavos: null, linhas: [],
-      observacoes: ["A simulação do Simples (anexo, faixa, Fator R e vedações por atividade) é feita no Rumvex Fiscal — Tabela Tributária —, com a receita e a folha abaixo. Não é refeita aqui para não haver duas tabelas do Simples."] };
+      observacoes: ["A simulação do Simples (anexo, faixa, Fator R e vedações por atividade) é feita no Fiscal — Tabela Tributária —, com a receita e a folha abaixo. Não é refeita aqui para não haver duas tabelas do Simples."] };
 
   // Lucro Presumido (estimativa).
   let presumido: EstimativaRegime;

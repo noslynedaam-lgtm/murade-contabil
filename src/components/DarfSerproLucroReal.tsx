@@ -45,7 +45,7 @@ export const DarfSerproLucroReal: React.FC<{ base: string; ano: number; periodo:
           <ul className="mt-2 list-disc space-y-1 pl-4">
             <li><b>São 2 CONSULTAS PAGAS ao Serpro</b> (Integra Contador, SICALC): uma para o código de barras e outra para o PDF. Saem só por este clique; nenhum robô faz isso.</li>
             <li>O DARF sai consolidado para pagar hoje (ou no próximo dia útil). Nada é pago: você paga no banco com o código de barras.</li>
-            <li>O pedido vai pelo Rumvex Fiscal, com a procuração do seu escritório no e-CAC. Sem ela, ou sem a liberação da empresa, nada é enviado nem cobrado.</li>
+            <li>O pedido vai pelo Fiscal, com a procuração do seu escritório no e-CAC. Sem ela, ou sem a liberação da empresa, nada é enviado nem cobrado.</li>
             {gerado && <li>Este DARF já foi gerado antes: gerar de novo gasta mais 2 consultas.</li>}
           </ul>
           <div className="mt-3 flex flex-wrap gap-2">

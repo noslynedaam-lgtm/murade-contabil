@@ -12,7 +12,7 @@ import { urlDoSistema } from "./agentesEntreSistemas";
 export type Consultar = (sql: string, params?: unknown[]) => Promise<{ rows: any[]; rowCount?: number | null }>;
 type Buscar = typeof fetch;
 
-export const ORIGEM_BACKUP_FISCAL = "veio do backup do sistema anterior pelo Rumvex Fiscal — confira";
+export const ORIGEM_BACKUP_FISCAL = "veio do backup do sistema anterior pelo Fiscal — confira";
 const soAlfanum = (v: unknown) => String(v ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const ehData = (v: unknown) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? ""));
 const ehComp = (v: unknown) => /^\d{4}-(0[1-9]|1[0-2])$/.test(String(v ?? ""));
@@ -28,15 +28,15 @@ const REGIMES: ReadonlySet<string> = new Set(["Simples Nacional", "Lucro Presumi
 const CAMPOS = ["cnae", "inscricaoEstadual", "inscricaoMunicipal", "uf", "cidade", "endereco", "bairro", "cep", "complemento", "dataAbertura", "naturezaJuridica"] as const;
 
 export function limparDadosBackupFiscal(corpo: any, cnpj: string): ResultadoBackupFiscal {
-  if (!corpo || corpo.sucesso !== true || soAlfanum(corpo.cnpj) !== cnpj || typeof corpo.temBackup !== "boolean") return { ok: false, motivo: "O Rumvex Fiscal respondeu fora do combinado." };
+  if (!corpo || corpo.sucesso !== true || soAlfanum(corpo.cnpj) !== cnpj || typeof corpo.temBackup !== "boolean") return { ok: false, motivo: "O Fiscal respondeu fora do combinado." };
   const regimeHistorico: PeriodoRegime[] = [];
   for (const p of Array.isArray(corpo.regimeHistorico) ? corpo.regimeHistorico : []) {
-    if (!REGIMES.has(p?.regime) || !ehData(p?.inicio) || !(p?.fim === null || ehData(p?.fim))) return { ok: false, motivo: "O Rumvex Fiscal enviou um período de regime inválido." };
+    if (!REGIMES.has(p?.regime) || !ehData(p?.inicio) || !(p?.fim === null || ehData(p?.fim))) return { ok: false, motivo: "O Fiscal enviou um período de regime inválido." };
     regimeHistorico.push({ regime: p.regime, inicio: p.inicio, fim: p.fim, origem: limpo(p.origem, 40) });
   }
   const receitaMensal: MesReceita[] = [];
   for (const m of Array.isArray(corpo.receitaMensal) ? corpo.receitaMensal : []) {
-    if (!ehComp(m?.competencia) || !(typeof m?.centavos === "number" && Number.isSafeInteger(m.centavos) && m.centavos >= 0)) return { ok: false, motivo: "O Rumvex Fiscal enviou uma receita inválida." };
+    if (!ehComp(m?.competencia) || !(typeof m?.centavos === "number" && Number.isSafeInteger(m.centavos) && m.centavos >= 0)) return { ok: false, motivo: "O Fiscal enviou uma receita inválida." };
     receitaMensal.push({ competencia: m.competencia, centavos: m.centavos, incompleto: m.incompleto === true, fonte: limpo(m.fonte, 40) });
   }
   const cadastro: Record<string, string> = {};
@@ -50,11 +50,11 @@ export async function buscarDadosBackupDoFiscal(cnpj: string, env: Record<string
   if (!token) return { ok: false, motivo: "Token de integração (MURADE_INTEGRATION_TOKEN) não configurado neste sistema." };
   try {
     const r = await buscar(`${urlDoSistema("fiscal", env)}/api/integracao/fiscal/dados-backup?cnpj=${encodeURIComponent(cnpj)}`, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(30000) });
-    if (r.status === 404) return { ok: false, naoTem: true, motivo: "O Rumvex Fiscal ainda não tem esta consulta (versão anterior)." };
-    if (r.status === 401) return { ok: false, motivo: "O Rumvex Fiscal recusou a credencial de integração (401): confira se MURADE_INTEGRATION_TOKEN é o mesmo nos dois sistemas." };
-    if (!r.ok) return { ok: false, motivo: `O Rumvex Fiscal respondeu com erro (${r.status}).` };
+    if (r.status === 404) return { ok: false, naoTem: true, motivo: "O Fiscal ainda não tem esta consulta (versão anterior)." };
+    if (r.status === 401) return { ok: false, motivo: "O Fiscal recusou a credencial de integração (401): confira se MURADE_INTEGRATION_TOKEN é o mesmo nos dois sistemas." };
+    if (!r.ok) return { ok: false, motivo: `O Fiscal respondeu com erro (${r.status}).` };
     return limparDadosBackupFiscal(await r.json().catch(() => null), cnpj);
-  } catch { return { ok: false, motivo: "O Rumvex Fiscal não respondeu a tempo." }; }
+  } catch { return { ok: false, motivo: "O Fiscal não respondeu a tempo." }; }
 }
 
 export function regimeNoDia(historico: PeriodoRegime[], dia: string): Regime | null {
@@ -174,11 +174,11 @@ export async function aproveitarBackupDoFiscalContabil(consultar: Consultar, o: 
   }
   r.ok = !(r.semResposta > 0 && r.comBackup === 0 && r.empresas > 0 && !r.fiscalAntigo);
   r.atencao = !r.ok || r.empresasCompletadas > 0;
-  const partes = [`${r.empresas} empresa(s) conferida(s); ${r.comBackup} com backup do sistema anterior no Rumvex Fiscal (${r.comRegime} com histórico de regime, ${r.comReceita} com receita mensal, guardados para os conferidores)`];
+  const partes = [`${r.empresas} empresa(s) conferida(s); ${r.comBackup} com backup do sistema anterior no Fiscal (${r.comRegime} com histórico de regime, ${r.comReceita} com receita mensal, guardados para os conferidores)`];
   partes.push(r.empresasCompletadas ? `${r.empresasCompletadas} completada(s) (${r.camposPreenchidos} campo(s) que estavam vazios; origem "${ORIGEM_BACKUP_FISCAL}")` : "nada vazio para completar");
   if (r.adiadas) partes.push(`${r.adiadas} adiada(s) porque alguém salvou a empresa agora (confere de novo na próxima rodada)`);
-  if (r.fiscalAntigo) partes.push("o Rumvex Fiscal ainda não tem a consulta dos dados do backup (publique o Fiscal)");
-  else if (r.semResposta) partes.push(`${r.semResposta} sem resposta do Rumvex Fiscal nesta rodada`);
+  if (r.fiscalAntigo) partes.push("o Fiscal ainda não tem a consulta dos dados do backup (publique o Fiscal)");
+  else if (r.semResposta) partes.push(`${r.semResposta} sem resposta do Fiscal nesta rodada`);
   r.resumo = `${partes.join(". ")}. Só preenche o que está vazio; não mexe em lançamento, plano de contas, fechamento nem guia.`;
   return r;
 }

@@ -1063,12 +1063,12 @@ const reconciliacaoRascunhosStatus: {
   app.get("/api/integracao/fiscal/empresa-ativa", (req, res) => {
     const empresa = empresasMuradFiscal[0] || null;
     if (!empresa) {
-      return res.status(404).json({ error: "Nenhuma empresa cadastrada no Rumvex Fiscal." });
+      return res.status(404).json({ error: "Nenhuma empresa cadastrada no Fiscal." });
     }
     res.json({
       origem: "RUMVEX FISCAL",
       status: "desconectado",
-      mensagem: "Empresa recuperada com sucesso do módulo Rumvex Fiscal.",
+      mensagem: "Empresa recuperada com sucesso do módulo Fiscal.",
       empresa,
       timestamp: new Date().toISOString(),
     });
@@ -1076,17 +1076,17 @@ const reconciliacaoRascunhosStatus: {
 
   // API de Integração Murad Fiscal: Conectar e sincronizar
   app.post("/api/integracao/fiscal/conectar", (req, res) => {
-    res.status(503).json({ error: "Integração com Rumvex Fiscal ainda não configurada. Nenhum documento foi sincronizado." });
+    res.status(503).json({ error: "Integração com Fiscal ainda não configurada. Nenhum documento foi sincronizado." });
   });
 
   // API de Integração Murad DP: Dados de folha e funcionários
   app.get("/api/integracao/dp/dados", (req, res) => {
-    res.status(503).json({ error: "Integração com Rumvex DP ainda não configurada. Nenhum dado de folha foi importado." });
+    res.status(503).json({ error: "Integração com DP ainda não configurada. Nenhum dado de folha foi importado." });
   });
 
   // API de Integração Murad DP: Conectar
   app.post("/api/integracao/dp/conectar", (req, res) => {
-    res.status(503).json({ error: "Integração com Rumvex DP ainda não configurada. Nenhum evento do eSocial foi transmitido ou importado." });
+    res.status(503).json({ error: "Integração com DP ainda não configurada. Nenhum evento do eSocial foi transmitido ou importado." });
   });
 
   // Escrita persistente exige autenticação, autorização por empresa e banco de dados.
@@ -1734,7 +1734,7 @@ const reconciliacaoRascunhosStatus: {
   const enviarAvisosLR = async (cnpjs: string[], manual: boolean) => enviarAvisosCelular(depsLucroReal.consultar, await itensAvisoLR(cnpjs), enviarPeloFiscal(), depsLucroReal.hoje(), horaSP(), manual);
   const atualizarRetencoesLR = async (cnpj: string, ano: number) => { const meses = await buscarRetencoesNoFiscal(cnpj, ano); await gravarRetencoes(depsLucroReal.consultar, cnpj, ano, meses); return meses.length; };
   registrarRotasCentralLucroReal(app, { exigirSessao: exigirSessaoContabil, exigirOrigem: exigirOrigemNavegador }, { ...depsCentralLR, sessao: (req) => sessaoDaRequisicaoContabil(req) ?? undefined, empresasLucroReal: (cnpjs) => empresasLucroReal(cnpjs), negarIntegracao, enviarAvisosAgora: (cnpjs) => enviarAvisosLR(cnpjs, true), atualizarRetencoes: atualizarRetencoesLR });
-  registrarRobo({ id: "aviso_celular_lucro_real", nome: "Robô do Aviso no Celular do Lucro Real", posto: "integrador", missao: "De 2 em 2 horas (a partir das 8h de Brasília), manda para o celular do contador, uma vez por dia por empresa, os avisos da Central do Lucro Real (sem confirmar, vencendo em 10, 5, 3 e 1 dia, no dia, atrasado, guia bloqueada) — sem valores na tela bloqueada. Usa o mesmo aviso do Rumvex Fiscal (Central Anti-Multa: mesmos aparelhos, silêncio e horário silencioso); cada escritório só recebe as suas empresas. Conferidor: depois das 10h, empresa com aviso vermelho sem aviso entregue ao Fiscal hoje, ou sem ninguém com o aviso ativado no aparelho, vira ATENÇÃO. Só avisa; nunca paga nem transmite.", intervaloMs: 2 * 60 * 60_000 });
+  registrarRobo({ id: "aviso_celular_lucro_real", nome: "Robô do Aviso no Celular do Lucro Real", posto: "integrador", missao: "De 2 em 2 horas (a partir das 8h de Brasília), manda para o celular do contador, uma vez por dia por empresa, os avisos da Central do Lucro Real (sem confirmar, vencendo em 10, 5, 3 e 1 dia, no dia, atrasado, guia bloqueada) — sem valores na tela bloqueada. Usa o mesmo aviso do Fiscal (Central Anti-Multa: mesmos aparelhos, silêncio e horário silencioso); cada escritório só recebe as suas empresas. Conferidor: depois das 10h, empresa com aviso vermelho sem aviso entregue ao Fiscal hoje, ou sem ninguém com o aviso ativado no aparelho, vira ATENÇÃO. Só avisa; nunca paga nem transmite.", intervaloMs: 2 * 60 * 60_000 });
   const rodarAvisoCelularLR = (manual = false) => void executarRobo("aviso_celular_lucro_real", async () => {
     if (!bancoContabilConfigurado()) return;
     const cnpjs = await empresasLucroReal(); const hoje = depsLucroReal.hoje(); const h = horaSP();
@@ -1745,13 +1745,13 @@ const reconciliacaoRascunhosStatus: {
     if (!manual && h < 8) partes.push("Antes das 8h de Brasília o aviso não sai (sai na primeira rodada depois das 8h).");
     if (r.falhasFiscal) partes.push(`${r.falhasFiscal} empresa(s) sem aviso porque o Fiscal não respondeu (${r.erros.join("; ")}); tenta de novo na próxima rodada.`);
     if (c.semEnvio.length) partes.push(`Conferidor: ${c.semEnvio.length} empresa(s) com aviso vermelho e sem aviso no celular hoje (${c.semEnvio.slice(0, 5).join(", ")}).`);
-    if (c.semAparelho.length) partes.push(`Conferidor: ninguém ativou o aviso no aparelho para ${c.semAparelho.slice(0, 5).join(", ")} — ative em Rumvex Fiscal › Federal & Simples › Central Anti-Multa › "Ativar avisos neste aparelho".`);
+    if (c.semAparelho.length) partes.push(`Conferidor: ninguém ativou o aviso no aparelho para ${c.semAparelho.slice(0, 5).join(", ")} — ative em Fiscal › Federal & Simples › Central Anti-Multa › "Ativar avisos neste aparelho".`);
     registrarResultadoRobo("aviso_celular_lucro_real", `${r.falhasFiscal || c.semEnvio.length || c.semAparelho.length ? "ATENÇÃO: " : ""}${partes.join(" ")}`);
   }).catch((e) => console.error("Falha no Robô do Aviso no Celular do Lucro Real:", e?.message || e));
   registrarRotinaManual("aviso_celular_lucro_real", () => rodarAvisoCelularLR(true));
   setTimeout(() => rodarAvisoCelularLR(false), 300_000).unref();
   setInterval(() => rodarAvisoCelularLR(false), 2 * 60 * 60_000).unref();
-  registrarRobo({ id: "retencoes_lucro_real", nome: "Robô das Retenções do Lucro Real", posto: "coletor", missao: "De 2 em 2 horas busca no Rumvex Fiscal (rascunho da EFD-Reinf, R-4020, pelas NFS-e tomadas) o IRRF e a CSLL/COFINS/PIS retidos pela empresa do Lucro Real como tomadora de serviço, mês a mês, e põe na Central do Lucro Real como obrigação com o vencimento oficial (último dia útil do 2º decêndio do mês seguinte ao do pagamento — Lei 11.196/2005, art. 70, I, \"e\"; Lei 10.833/2003, art. 35). Conferidor: avisa quando o Fiscal não responde ou quando o rascunho tem nota com pendência. Só lê; nunca paga nem transmite.", intervaloMs: 2 * 60 * 60_000 });
+  registrarRobo({ id: "retencoes_lucro_real", nome: "Robô das Retenções do Lucro Real", posto: "coletor", missao: "De 2 em 2 horas busca no Fiscal (rascunho da EFD-Reinf, R-4020, pelas NFS-e tomadas) o IRRF e a CSLL/COFINS/PIS retidos pela empresa do Lucro Real como tomadora de serviço, mês a mês, e põe na Central do Lucro Real como obrigação com o vencimento oficial (último dia útil do 2º decêndio do mês seguinte ao do pagamento — Lei 11.196/2005, art. 70, I, \"e\"; Lei 10.833/2003, art. 35). Conferidor: avisa quando o Fiscal não responde ou quando o rascunho tem nota com pendência. Só lê; nunca paga nem transmite.", intervaloMs: 2 * 60 * 60_000 });
   const rodarRetencoesLR = () => void executarRobo("retencoes_lucro_real", async () => {
     if (!bancoContabilConfigurado()) return;
     const ano = Number(depsLucroReal.hoje().slice(0, 4)); let ok = 0, falhas = 0, meses = 0, comPend = 0; const erros: string[] = [];
@@ -1816,7 +1816,7 @@ const reconciliacaoRascunhosStatus: {
     const s = sessaoDaRequisicaoContabil(req); if (!s) return res.status(401).json({ sucesso: false });
     if (!pushConfiguradoContabil()) return res.json({ sucesso: false, motivo: "O servidor ainda não tem as chaves de aviso (VAPID) configuradas no Render." });
     try {
-      const r = await enviarAoUsuario(consultaBancoContabil, s.userId, { titulo: "Teste do aviso do Rumvex Contábil", corpo: "Se você recebeu este aviso, este aparelho está pronto para os vencimentos do Contábil.", tag: "contabil-teste" });
+      const r = await enviarAoUsuario(consultaBancoContabil, s.userId, { titulo: "Teste do aviso do Contábil", corpo: "Se você recebeu este aviso, este aparelho está pronto para os vencimentos do Contábil.", tag: "contabil-teste" });
       return res.json({ sucesso: r.enviados > 0, enviados: r.enviados, motivo: r.aparelhos === 0 ? "Este usuário ainda não ativou o aviso em nenhum aparelho." : r.enviados === 0 ? "O aviso não chegou ao aparelho; tente ativar de novo." : "" });
     } catch { return res.status(503).json({ sucesso: false, motivo: "Não foi possível enviar o teste." }); }
   });
@@ -1824,7 +1824,7 @@ const reconciliacaoRascunhosStatus: {
     console.warn(`[Avisos no aparelho] ${linhaFalhaAvisoAparelho(req.body, req.get("user-agent"))}`);
     return res.json({ sucesso: true });
   });
-  registrarRobo({ id: "alerta_urgente_contabil", nome: "Robô do Alerta Urgente de Vencimento do Contábil", posto: "conferidor", missao: "De 30 em 30 minutos, em cada empresa (cada escritório só as suas), avisa a equipe inteira no celular (nos aparelhos ativados no próprio Contábil e, para quem ainda não ativou aqui, pelo aviso do Rumvex Fiscal, sem aviso em dobro) dos vencimentos do Contábil — ECD, ECF, IRPJ/CSLL do Lucro Real (DARF 2362, 2484, trimestrais e ajuste) e IRRF sobre JCP (DARF 5706): 7, 3 e 1 dia antes; no dia às 7h, ao meio-dia e às 16h30; e todo dia no atraso (até 30 dias), com o motivo, o passo a passo e a multa se não resolver hoje pelos cálculos oficiais. Respeita quem desligou o tipo em Configurações e o \"Resolvido\". Conferidor: vencimento sem aviso aceito pelo Fiscal ou sem ninguém com o aparelho ativado vira ATENÇÃO. Só avisa; nunca paga, transmite nem faz consulta paga.", intervaloMs: 30 * 60_000 });
+  registrarRobo({ id: "alerta_urgente_contabil", nome: "Robô do Alerta Urgente de Vencimento do Contábil", posto: "conferidor", missao: "De 30 em 30 minutos, em cada empresa (cada escritório só as suas), avisa a equipe inteira no celular (nos aparelhos ativados no próprio Contábil e, para quem ainda não ativou aqui, pelo aviso do Fiscal, sem aviso em dobro) dos vencimentos do Contábil — ECD, ECF, IRPJ/CSLL do Lucro Real (DARF 2362, 2484, trimestrais e ajuste) e IRRF sobre JCP (DARF 5706): 7, 3 e 1 dia antes; no dia às 7h, ao meio-dia e às 16h30; e todo dia no atraso (até 30 dias), com o motivo, o passo a passo e a multa se não resolver hoje pelos cálculos oficiais. Respeita quem desligou o tipo em Configurações e o \"Resolvido\". Conferidor: vencimento sem aviso aceito pelo Fiscal ou sem ninguém com o aparelho ativado vira ATENÇÃO. Só avisa; nunca paga, transmite nem faz consulta paga.", intervaloMs: 30 * 60_000 });
   const rodarAlertaUrgenteContabil = () => void executarRobo("alerta_urgente_contabil", async () => {
     if (!bancoContabilConfigurado()) return;
     const t = await alertaUrgenteContabil.rodarRobo();
@@ -2118,7 +2118,7 @@ const reconciliacaoRascunhosStatus: {
     },
     conferidor: depsConferidorOrigens,
   });
-  registrarRobo({ id: "empresas_fiscal", nome: "Robô de Empresas do Fiscal", posto: "integrador", missao: "Trazer do Rumvex Fiscal as empresas que ainda não estão no Contábil, para a equipe não cadastrar duas vezes. Elas chegam como \"disponível — ainda não atendida no Contábil\" (bloco recolhido na tela de Empresa; nenhum robô age nelas até a pessoa ativar). Não altera o que já existe e não leva certificado nem senha.", intervaloMs: 10 * 60_000 });
+  registrarRobo({ id: "empresas_fiscal", nome: "Robô de Empresas do Fiscal", posto: "integrador", missao: "Trazer do Fiscal as empresas que ainda não estão no Contábil, para a equipe não cadastrar duas vezes. Elas chegam como \"disponível — ainda não atendida no Contábil\" (bloco recolhido na tela de Empresa; nenhum robô age nelas até a pessoa ativar). Não altera o que já existe e não leva certificado nem senha.", intervaloMs: 10 * 60_000 });
   const sincronizarEmpresasDoFiscal = async () => {
     const f = await buscarEmpresasDoFiscal();
     if (!f.ok) return { ok: false, motivo: f.motivo || "Fiscal indisponível.", criadas: [] as string[] };
@@ -2224,7 +2224,7 @@ const reconciliacaoRascunhosStatus: {
     await enfileirarCadastroContabil(consultarSinc, cnpj, escritorio, "contabil", nova);
     rodarEnvioCadastroLogo();
   }
-  registrarRobo({ id: "envio_cadastro_fiscal", nome: "Robô de Envio do Cadastro de Empresas ao Fiscal (e ao DP)", posto: "integrador", missao: "Na hora em que o cadastro de uma empresa é salvo ou alterado no Contábil, e de 10 em 10 minutos para o que não chegou (em lotes pequenos, pulando quando há migração gravando), manda o cadastro ao Rumvex Fiscal do MESMO escritório; o Fiscal completa só o que estiver vazio da empresa que já existe lá e repassa ao DP. Só cria a empresa nos outros sistemas quando ela é NOVA, cadastrada pela pessoa depois da publicação desta sincronia. Nada do que foi digitado nos outros sistemas é trocado (diferença vira aviso \"conferir\"). Nunca cria empresa duas vezes, nunca leva empresa para outro escritório e nunca leva certificado nem senha.", ...(bancoContabilConfigurado() ? { intervaloMs: 10 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
+  registrarRobo({ id: "envio_cadastro_fiscal", nome: "Robô de Envio do Cadastro de Empresas ao Fiscal (e ao DP)", posto: "integrador", missao: "Na hora em que o cadastro de uma empresa é salvo ou alterado no Contábil, e de 10 em 10 minutos para o que não chegou (em lotes pequenos, pulando quando há migração gravando), manda o cadastro ao Fiscal do MESMO escritório; o Fiscal completa só o que estiver vazio da empresa que já existe lá e repassa ao DP. Só cria a empresa nos outros sistemas quando ela é NOVA, cadastrada pela pessoa depois da publicação desta sincronia. Nada do que foi digitado nos outros sistemas é trocado (diferença vira aviso \"conferir\"). Nunca cria empresa duas vezes, nunca leva empresa para outro escritório e nunca leva certificado nem senha.", ...(bancoContabilConfigurado() ? { intervaloMs: 10 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
   const rodarEnvioCadastroJob = () => bancoContabilConfigurado() ? executarRobo("envio_cadastro_fiscal", async () => { const r = await rodarEnvioCadastroContabil(depsFilaCadastro()); registrarResultadoRobo("envio_cadastro_fiscal", r.resumo); definirAlertaRobo("envio_cadastro_fiscal", r.falharam.length ? { nivel: "aviso", texto: `${r.falharam.length} cadastro(s) de empresa ainda não chegaram ao Fiscal; o robô continua tentando.` } : null); }).catch((e) => console.error("Falha no Robô de Envio do Cadastro ao Fiscal:", e?.message || e)) : undefined;
   let envioCadastroAgendado: NodeJS.Timeout | null = null;
   const rodarEnvioCadastroLogo = () => { if (envioCadastroAgendado) return; envioCadastroAgendado = setTimeout(() => { envioCadastroAgendado = null; void rodarEnvioCadastroJob(); }, 4000); envioCadastroAgendado.unref?.(); };
@@ -2367,7 +2367,7 @@ const reconciliacaoRascunhosStatus: {
   });
   // Marca de entidade imune/isenta (tipo, certificação e validade) entre Fiscal, DP e Contábil: em branco recebe; diferente vira aviso.
   let ultimaSincroniaEntidades: { em: string | null; ok: boolean } = { em: null, ok: false };
-  registrarRobo({ id: "sincronia_entidades", nome: "Robô de Sincronia de Entidades (Fiscal, DP e Contábil)", posto: "integrador", missao: "De hora em hora lê no Rumvex Fiscal a marca de entidade imune ou isenta (com a certificação de entidade beneficente e a validade) feita no Fiscal ou no DP e preenche no Contábil só o que está em branco, na empresa que já existe (nunca cria nem duplica empresa). Se aqui foi marcado à mão algo diferente, não sobrescreve: guarda o aviso em Cadastro de Empresa. Manda ao Fiscal as marcas feitas no Contábil, para chegarem ao DP. Com a marca, o plano de contas da entidade e a Demonstração do Superávit ou Déficit vêm sozinhos. Nunca mexe em lançamento.", intervaloMs: 60 * 60_000 });
+  registrarRobo({ id: "sincronia_entidades", nome: "Robô de Sincronia de Entidades (Fiscal, DP e Contábil)", posto: "integrador", missao: "De hora em hora lê no Fiscal a marca de entidade imune ou isenta (com a certificação de entidade beneficente e a validade) feita no Fiscal ou no DP e preenche no Contábil só o que está em branco, na empresa que já existe (nunca cria nem duplica empresa). Se aqui foi marcado à mão algo diferente, não sobrescreve: guarda o aviso em Cadastro de Empresa. Manda ao Fiscal as marcas feitas no Contábil, para chegarem ao DP. Com a marca, o plano de contas da entidade e a Demonstração do Superávit ou Déficit vêm sozinhos. Nunca mexe em lançamento.", intervaloMs: 60 * 60_000 });
   const sincronizarEntidadesAgora = async (cnpjs?: string[]) => {
     const r = await sincronizarEntidadesContabil((sql, params) => consultaBancoContabil(sql, params), { ...criarLigacaoFiscalEntidade(), ...(cnpjs ? { cnpjs } : {}) });
     if (!cnpjs) ultimaSincroniaEntidades = { em: new Date().toISOString(), ok: r.ok };
@@ -2414,7 +2414,7 @@ const reconciliacaoRascunhosStatus: {
     } catch (e: any) { console.error("Falha na sincronia de entidades:", e?.message || e); return res.status(500).json({ sucesso: false, motivo: "Não foi possível sincronizar agora." }); }
   });
   // Contábil ← Fiscal: o que veio do backup do sistema anterior completa só o que está vazio no cadastro e dá o histórico do regime aos conferidores.
-  registrarRobo({ id: "dados_backup_fiscal", nome: "Robô de Aproveitamento do Backup pelo Fiscal (Contábil)", posto: "integrador", missao: "De 6 em 6 horas (e no \"Rodar agora\") busca no Rumvex Fiscal o que veio do backup do sistema anterior de cada empresa (histórico do regime tributário, receita mensal e cadastro: CNAE, inscrições, natureza jurídica, abertura e endereço) e preenche no Contábil SÓ o que está vazio, marcando \"veio do backup do sistema anterior pelo Rumvex Fiscal — confira\". Guarda o histórico do regime e a receita para os conferidores: o Robô Conferidor das Origens só cobra DAS do Simples nos meses em que a empresa estava no Simples. Nunca troca o que alguém digitou, nunca cria empresa e não mexe em lançamento, plano de contas, fechamento nem guia. O log só tem contagens.", ...(bancoContabilConfigurado() ? { intervaloMs: 6 * 60 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
+  registrarRobo({ id: "dados_backup_fiscal", nome: "Robô de Aproveitamento do Backup pelo Fiscal (Contábil)", posto: "integrador", missao: "De 6 em 6 horas (e no \"Rodar agora\") busca no Fiscal o que veio do backup do sistema anterior de cada empresa (histórico do regime tributário, receita mensal e cadastro: CNAE, inscrições, natureza jurídica, abertura e endereço) e preenche no Contábil SÓ o que está vazio, marcando \"veio do backup do sistema anterior pelo Fiscal — confira\". Guarda o histórico do regime e a receita para os conferidores: o Robô Conferidor das Origens só cobra DAS do Simples nos meses em que a empresa estava no Simples. Nunca troca o que alguém digitou, nunca cria empresa e não mexe em lançamento, plano de contas, fechamento nem guia. O log só tem contagens.", ...(bancoContabilConfigurado() ? { intervaloMs: 6 * 60 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
   const hojeBackupFiscalContabil = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
   const rodarDadosBackupFiscal = () => bancoContabilConfigurado() ? executarRobo("dados_backup_fiscal", async () => {
     const r = await aproveitarBackupDoFiscalContabil((sql, params) => consultaBancoContabil(sql, params), { hoje: hojeBackupFiscalContabil() });
@@ -2535,7 +2535,7 @@ const reconciliacaoRascunhosStatus: {
   });
   // Robô Conferidor de Empresas Excluídas: se o Fiscal diz que uma empresa foi excluída (lápide) e ela ainda tem acesso, cadastro ou workspace aqui,
   // avisa o dono no painel de Saúde dos robôs. Só lê: apagar é sempre uma empresa por vez, com confirmação de uma pessoa.
-  registrarRobo({ id: "empresas_excluidas", nome: "Robô Conferidor de Empresas Excluídas", posto: "conferidor", missao: "Conferir, só em leitura, se alguma empresa excluída no Rumvex Fiscal ainda sobrou no Contábil (acesso, cadastro ou workspace) e avisar o dono do sistema aqui. Nunca apaga nada sozinho: a exclusão é uma empresa por vez, com confirmação de uma pessoa, e nunca bloqueia o CNPJ para novo cadastro.", intervaloMs: 60 * 60_000 });
+  registrarRobo({ id: "empresas_excluidas", nome: "Robô Conferidor de Empresas Excluídas", posto: "conferidor", missao: "Conferir, só em leitura, se alguma empresa excluída no Fiscal ainda sobrou no Contábil (acesso, cadastro ou workspace) e avisar o dono do sistema aqui. Nunca apaga nada sozinho: a exclusão é uma empresa por vez, com confirmação de uma pessoa, e nunca bloqueia o CNPJ para novo cadastro.", intervaloMs: 60 * 60_000 });
   const rodarEmpresasExcluidas = () => bancoContabilConfigurado() ? executarRobo("empresas_excluidas", async () => {
     await prepararAuthContabil();
     const f = await buscarEmpresasDoFiscal();
@@ -2805,7 +2805,7 @@ const reconciliacaoRascunhosStatus: {
   const rodarEncerramento = () => bancoContabilConfigurado() ? executarRobo("encerramento", async () => registrarResultadoRobo("encerramento", await roboEncerramento(consultarEscrituracao))).catch((e) => console.error("Falha no Robô do Encerramento:", e?.message || e)) : undefined;
   registrarRobo({ id: "conciliacao", nome: "Robô da Conciliação Bancária", posto: "conferidor", missao: "Olhar o extrato guardado de cada empresa e sugerir, para cada movimento sem conciliação, o lançamento aprovado que casa (mesmo sentido e valor) ou a conta pela regra do escritório (quando o histórico tiver o texto) ou pelo histórico. Só grava sugestão: conciliar e lançar é sempre uma pessoa.", ...(bancoContabilConfigurado() ? { intervaloMs: 60 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
   const rodarConciliacao = () => bancoContabilConfigurado() ? executarRobo("conciliacao", async () => registrarResultadoRobo("conciliacao", await roboConciliacao(consultarEscrituracao))).catch((e) => console.error("Falha no Robô da Conciliação:", e?.message || e)) : undefined;
-  registrarRobo({ id: "baixa_guias_extrato", nome: "Robô da Baixa das Guias pelo Extrato", posto: "integrador", missao: "De hora em hora (e logo depois de cada extrato importado) manda ao Rumvex Fiscal os movimentos dos últimos 60 dias do extrato bancário guardado de cada empresa. O Fiscal baixa a guia do aplicativo do cliente só quando o débito tem o mesmo valor e a mesma data da guia ou o código dela no histórico, e o honorário quando o crédito cai no extrato do banco do escritório. O que serve para mais de uma guia fica para o contador. Não mexe no extrato, na conciliação nem nos lançamentos e não consulta o Serpro.", ...(bancoContabilConfigurado() ? { intervaloMs: 60 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
+  registrarRobo({ id: "baixa_guias_extrato", nome: "Robô da Baixa das Guias pelo Extrato", posto: "integrador", missao: "De hora em hora (e logo depois de cada extrato importado) manda ao Fiscal os movimentos dos últimos 60 dias do extrato bancário guardado de cada empresa. O Fiscal baixa a guia do aplicativo do cliente só quando o débito tem o mesmo valor e a mesma data da guia ou o código dela no histórico, e o honorário quando o crédito cai no extrato do banco do escritório. O que serve para mais de uma guia fica para o contador. Não mexe no extrato, na conciliação nem nos lançamentos e não consulta o Serpro.", ...(bancoContabilConfigurado() ? { intervaloMs: 60 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
   const rodarBaixaGuiasExtrato = () => bancoContabilConfigurado() ? executarRobo("baixa_guias_extrato", async () => { const r = await enviarExtratoParaBaixa((sql, params) => consultaBancoContabil(sql, params)); definirAlertaRobo("baixa_guias_extrato", r.atencao ? { nivel: "aviso", texto: r.resumo } : null); registrarResultadoRobo("baixa_guias_extrato", r.resumo); }).catch((e) => console.error("Falha no Robô da Baixa das Guias pelo Extrato:", e?.message || e)) : undefined;
   registrarRobo({ id: "conferidor_extratos_pdf", nome: "Robô Conferidor dos Extratos em PDF", posto: "conferidor", missao: "De 6 em 6 horas, em cada empresa que importou extrato bancário em PDF, confere se os movimentos guardados de cada extrato ainda somam o saldo final menos o saldo inicial (nenhum sumiu) e se o saldo inicial de um extrato é o saldo final do anterior da mesma conta (sem extrato faltando no meio). Só lê; o extrato em PDF só entra quando saldo inicial + movimentos = saldo final.", ...(bancoContabilConfigurado() ? { intervaloMs: 6 * 60 * 60_000 } : { motivoSemRotina: "Configure o PostgreSQL do Contábil." }) });
   const rodarConferidorExtratosPdf = () => bancoContabilConfigurado() ? executarRobo("conferidor_extratos_pdf", async () => { const t = await roboConferidorExtratosPdf(consultarEscrituracao); definirAlertaRobo("conferidor_extratos_pdf", t.startsWith("ATENÇÃO") ? { nivel: "aviso", texto: t } : null); registrarResultadoRobo("conferidor_extratos_pdf", t); }).catch((e) => console.error("Falha no Conferidor dos Extratos em PDF:", e?.message || e)) : undefined;

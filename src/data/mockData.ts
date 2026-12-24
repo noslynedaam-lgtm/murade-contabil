@@ -188,8 +188,8 @@ export const orgaosIniciais: OrgaoConectado[] = ([
   // --- MÓDULOS MURADE: FISCAL, DP E FISCO IA ---
   {
     id: "murade-fiscal",
-    nome: "Rumvex Fiscal",
-    sigla: "Rumvex Fiscal",
+    nome: "Fiscal",
+    sigla: "Fiscal",
     esfera: "Rumvex Fiscal",
     descricao: "Varredura 24h de DFe (NF-e, NFC-e, CT-e) • Livros Fiscais de Entrada e Saída • Manifesto Automático",
     status: "conectado",
@@ -204,8 +204,8 @@ export const orgaosIniciais: OrgaoConectado[] = ([
   },
   {
     id: "murade-dp",
-    nome: "Rumvex DP",
-    sigla: "Rumvex DP",
+    nome: "DP",
+    sigla: "DP",
     esfera: "Rumvex DP",
     descricao: "Eventos S-1000 a S-1299 • Folha de Pagamento • Pró-Labore • DCTFWeb • FGTS Digital • GPS",
     status: "conectado",
@@ -220,8 +220,8 @@ export const orgaosIniciais: OrgaoConectado[] = ([
   },
   {
     id: "murade-fisco-ia",
-    nome: "Rumvex Fisco IA",
-    sigla: "Rumvex Fisco IA",
+    nome: "Fisco IA",
+    sigla: "Fisco IA",
     esfera: "Rumvex Fisco IA",
     descricao: "Auditoria Preditiva Tributária com IA • Análise de IBS, CBS, ICMS, IPI e PIS/COFINS • Alerta de Inconsistências",
     status: "conectado",

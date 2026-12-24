@@ -55,7 +55,7 @@ export function cargaDoAviso(a: AchadoParaAviso): CargaEspecial {
   const nome = texto.split(/[:—]/)[0].trim();
   return {
     titulo: curto(`${NOME_TIPO[a.tipo]} — ${nome}`, 90),
-    corpo: curto(`${texto} Abra Rumvex Contábil › ${TELA_ESPECIAIS}.`, 400),
+    corpo: curto(`${texto} Abra Contábil › ${TELA_ESPECIAIS}.`, 400),
     tag: `especiais-${a.chave}`.slice(0, 60), url: "/",
   };
 }
@@ -64,7 +64,7 @@ export function cargaResumo(lista: AchadoParaAviso[]): CargaEspecial {
   const partes = (["carne_leao", "lcdpr", "scp"] as const).filter((t) => cont(t)).map((t) => `${cont(t)} de ${NOME_TIPO[t]}`);
   return {
     titulo: curto(`Obrigações especiais: ${lista.length} aviso(s) importante(s)`, 90),
-    corpo: curto(`${partes.join(", ")}. ${lista.slice(0, 2).map((a) => semValores(a.texto)).join(" · ")}${lista.length > 2 ? ` · +${lista.length - 2}` : ""} Abra Rumvex Contábil › ${TELA_ESPECIAIS} › Próximos vencimentos.`, 400),
+    corpo: curto(`${partes.join(", ")}. ${lista.slice(0, 2).map((a) => semValores(a.texto)).join(" · ")}${lista.length > 2 ? ` · +${lista.length - 2}` : ""} Abra Contábil › ${TELA_ESPECIAIS} › Próximos vencimentos.`, 400),
     tag: "especiais-resumo", url: "/",
   };
 }

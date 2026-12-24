@@ -36,7 +36,7 @@ test('sem valores na tela bloqueada; resumo quando são muitos', () => {
   const c = cargaDoAviso(achado({}));
   assert.doesNotMatch(`${c.titulo} ${c.corpo}`, /R\$/);
   assert.match(c.titulo, /^Carnê-leão — Ana/);
-  assert.match(c.corpo, /vence em 3 dia\(s\) \(30\/11\/2026\)\. Abra Rumvex Contábil › Obrigações & Gestão › Obrigações especiais\./);
+  assert.match(c.corpo, /vence em 3 dia\(s\) \(30\/11\/2026\)\. Abra (?:Rumvex )?Contábil › Obrigações & Gestão › Obrigações especiais\./);
   assert.equal(semValores('X (R$ 10,00) e R$ 5,00 fim.'), 'X e fim.');
   const r = cargaResumo([achado({}), achado({ chave: 'b:venc:1' }), achado({ tipo: 'scp', chave: 'x:ecd', texto: 'SCP Obra: a ECD vence' }), achado({ tipo: 'lcdpr', chave: 'y:prazo', texto: 'José — LCDPR 2025: prazo' })]);
   assert.match(r.titulo, /4 aviso/); assert.match(r.corpo, /2 de Carnê-leão, 1 de LCDPR, 1 de SCP/); assert.doesNotMatch(r.corpo, /R\$/);

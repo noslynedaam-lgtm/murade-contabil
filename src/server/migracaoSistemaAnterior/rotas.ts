@@ -47,7 +47,7 @@ export async function resolverEscritorioIntegracao(req: express.Request, integ: 
   if (!escritorio && !dono) return { ok: false, http: 400, motivo: 'Informe o login do escritório.' };
   try {
     const s = await integ.sessaoDoEscritorio(escritorio, dono);
-    if (!s) return { ok: false, http: 409, semEscritorio: true, motivo: `O escritório "${escritorio || 'dono do sistema'}" ainda não tem acesso no Rumvex Contábil. Crie o acesso do escritório no Contábil (mesmo login do DP) e clique em Reenviar.` };
+    if (!s) return { ok: false, http: 409, semEscritorio: true, motivo: `O escritório "${escritorio || 'dono do sistema'}" ainda não tem acesso no Contábil. Crie o acesso do escritório no Contábil (mesmo login do DP) e clique em Reenviar.` };
     if (!s.administrador) return { ok: false, http: 403, motivo: 'O login informado não é o administrador do escritório no Contábil.' };
     return { ok: true, sessao: s };
   } catch (e) {

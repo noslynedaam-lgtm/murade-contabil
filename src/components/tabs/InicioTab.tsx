@@ -209,7 +209,7 @@ export const InicioTab: React.FC<InicioTabProps> = ({
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-              <span>Bem-vindo à Tela Inicial do Rumvex Contábil</span>
+              <span>Bem-vindo à Tela Inicial do Contábil</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 max-w-3xl leading-relaxed">
               Visão geral centralizada para gerenciar a escrituração, conciliação bancária,
@@ -252,7 +252,7 @@ export const InicioTab: React.FC<InicioTabProps> = ({
                       className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-black transition cursor-pointer shadow-2xs flex items-center justify-center gap-1"
                     >
                       <Zap className="w-3.5 h-3.5 text-amber-300" />
-                      <span>Verificar conexão com Rumvex Fiscal</span>
+                      <span>Verificar conexão com Fiscal</span>
                     </button>
                   )}
                   <button

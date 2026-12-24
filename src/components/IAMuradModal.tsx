@@ -64,7 +64,7 @@ export const IAMuradModal = forwardRef<AssistenteHandle, IAMuradModalProps>(({
     {
       id: "msg-0",
       sender: "ia",
-      text: `Olá, quem fala é a ${NOME_ASSISTENTE}, do Rumvex Contábil. O que você deseja? Sou sua inteligência tributária e contábil. Posso analisar balancetes, explicar lançamentos de partidas dobradas, orientar sobre o IBS e CBS da Reforma Tributária 2026 ou auditar suas transmissões para a Receita e SEFAZ. Como posso ajudar agora?`,
+      text: `Olá, quem fala é a ${NOME_ASSISTENTE}, do Contábil. O que você deseja? Sou sua inteligência tributária e contábil. Posso analisar balancetes, explicar lançamentos de partidas dobradas, orientar sobre o IBS e CBS da Reforma Tributária 2026 ou auditar suas transmissões para a Receita e SEFAZ. Como posso ajudar agora?`,
       timestamp: "Agora",
     },
   ]);

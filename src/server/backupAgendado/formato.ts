@@ -103,7 +103,7 @@ export function lerCabecalho(arquivo: Buffer): CabecalhoBackup {
 /** Abre o arquivo: confere sistema e escritório, decifra (a etiqueta GCM detecta qualquer alteração) e confere o checksum. */
 export function abrirArquivo(arquivo: Buffer, sistema: SistemaMurade, tenantId: string, env: NodeJS.ProcessEnv = process.env): { cabecalho: CabecalhoBackup; conteudo: Buffer } {
   const cabecalho = lerCabecalho(arquivo);
-  const nomes: Record<string, string> = { dp: 'Rumvex DP', fiscal: 'Rumvex Fiscal', contabil: 'Rumvex Contábil' };
+  const nomes: Record<string, string> = { dp: 'DP', fiscal: 'Fiscal', contabil: 'Contábil' };
   if (cabecalho.sistema !== sistema) throw new ErroArquivoBackup(`Este backup é do ${nomes[cabecalho.sistema] || 'outro sistema'}; restaure-o lá.`, 'outro_sistema');
   if (cabecalho.escritorio !== impressaoEscritorio(tenantId)) throw new ErroArquivoBackup('Este backup é de outro escritório e não pode ser aberto nesta conta.', 'outro_escritorio');
   const tam = arquivo.readUInt32BE(9);

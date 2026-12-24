@@ -283,21 +283,21 @@ export const DESTINO_COLUNAS: Record<string, DestinoTabela> = {
     },
   },
   'wphd.socemp': {
-    bloco: 'socios_empresa', padrao: consulta('dado do sócio para a folha (pró-labore, RAIS, IRRF, CBO): é do Rumvex DP'), colunas: {
+    bloco: 'socios_empresa', padrao: consulta('dado do sócio para a folha (pró-labore, RAIS, IRRF, CBO): é do DP'), colunas: {
       alcapital: campo('Empresa › Quadro de sócios › Participação (%)'), vlcapital: campo('Empresa › Quadro de sócios › Capital'), dtadmissao: campo('Empresa › Quadro de sócios › Entrada'),
       stresponsavelcgc: campo('Empresa › Responsável legal'), stqualificacaosped: campo('ECD › Qualificação do responsável'), ecf_ecd_qualificacao_codigo: campo('ECD › Qualificação do responsável'),
       stgerente: campo('Empresa › Quadro de sócios (qualificação)'), cdsocio: campo('Empresa › Quadro de sócios'), dtdemissao: campo('sócio que saiu não entra no quadro'),
     },
   },
   'wphd.socios': {
-    bloco: 'socios', padrao: consulta('dado pessoal do sócio (documentos, endereço, família): fica com o Rumvex DP, que cuida do pró-labore'), colunas: {
+    bloco: 'socios', padrao: consulta('dado pessoal do sócio (documentos, endereço, família): fica com o DP, que cuida do pró-labore'), colunas: {
       nmsocio: campo('Empresa › Responsável legal / Quadro de sócios'), nome_completo: campo('Empresa › Responsável legal / Quadro de sócios'), nrcpf: campo('Empresa › CPF do responsável e Quadro de sócios › CPF'),
     },
   },
   'wphd.municipiosibge': { bloco: 'municipio', padrao: consulta('tabela de municípios'), colunas: { codmunicipio: campo('ECD/ECF › Código IBGE do município') } },
   'wphd.empresahistorico': { bloco: 'cadastro_historico_cnae', padrao: campo('Empresa › Mais dados › Histórico de CNAE'), colunas: { cdempresa: consulta('código interno') } },
   'wphd.historico_nire': { bloco: 'historico_nire', padrao: campo('Empresa › Mais dados › Histórico de NIRE'), colunas: { id: consulta('código interno'), empresa_id: consulta('código interno') } },
-  'wphd.historico_retencao': { bloco: 'historico_retencao', padrao: consulta('código de retenção do IR do pró-labore dos sócios: é do Rumvex DP'), colunas: {} },
+  'wphd.historico_retencao': { bloco: 'historico_retencao', padrao: consulta('código de retenção do IR do pró-labore dos sócios: é do DP'), colunas: {} },
   'wphd.travacontabil': { bloco: 'trava_contabil', padrao: consulta('trava interna do programa antigo; no Rumvex quem fecha a competência é a equipe (Fechamento)'), colunas: {} },
   'wfiscal.frninteg': {
     bloco: 'integracao_fornecedores', padrao: consulta('controle interno da integração do programa antigo'), colunas: {

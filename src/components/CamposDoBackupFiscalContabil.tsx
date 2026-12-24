@@ -21,7 +21,7 @@ export const CamposDoBackupFiscalContabil: React.FC<{ cnpj: string; campos: stri
   };
   return (
     <div data-campo="campos-backup-fiscal" className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-2 py-1.5 text-xs text-sky-950">
-      {campos.length > 0 && <span><b>Completado pelo backup:</b> {campos.map((c) => ROTULO[c] || c).join(", ")} — veio do backup do sistema anterior pelo Rumvex Fiscal — confira.</span>}
+      {campos.length > 0 && <span><b>Completado pelo backup:</b> {campos.map((c) => ROTULO[c] || c).join(", ")} — veio do backup do sistema anterior pelo Fiscal — confira.</span>}
       <button type="button" data-campo="campos-backup-fiscal-rodar" disabled={rodando} onClick={completar} className="rounded border border-sky-700 px-2 py-1 font-semibold text-sky-800 disabled:opacity-50">{rodando ? "Conferindo…" : "Completar agora"}</button>
       {msg && <span role="status" className="w-full">{msg}</span>}
     </div>

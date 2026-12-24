@@ -20,7 +20,7 @@ const ler = (c: string) => { try { return fs.readFileSync(path.join(RAIZ, c), 'u
 
 // ---------------------------------------------------------------- conteúdo
 test('Escola (Contábil): as 9 trilhas pedidas existem, cada uma com aulas', () => {
-  assert.deepEqual(TRILHAS.map((t) => t.titulo), ['Primeiros passos no Rumvex Contábil', 'Plano de contas e partidas dobradas', 'Lançamentos', 'Conciliação bancária', 'Fechamento do mês', 'Balancete, DRE e Balanço', 'Livro Caixa do Simples', 'ECD e ECF', 'Encerramento do exercício']);
+  assert.deepEqual(TRILHAS.map((t) => t.titulo), ['Primeiros passos no Contábil', 'Plano de contas e partidas dobradas', 'Lançamentos', 'Conciliação bancária', 'Fechamento do mês', 'Balancete, DRE e Balanço', 'Livro Caixa do Simples', 'ECD e ECF', 'Encerramento do exercício']);
   for (const t of TRILHAS) assert.ok(AULAS.some((a) => a.trilha === t.id), `trilha sem aula: ${t.id}`);
   assert.ok(AULAS.length >= 18, `${AULAS.length} aulas`);
 });

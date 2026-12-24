@@ -74,7 +74,7 @@ export function registrarRotasCentralLucroReal(app: express.Express, mw: { exigi
     if (deps.negarIntegracao(req, res)) return;
     const cnpj = normalizarCnpjAcesso(req.query.cnpj);
     if (!/^[A-Z0-9]{12}\d{2}$/.test(cnpj)) return res.status(400).json({ sucesso: false, motivo: "Informe o CNPJ." });
-    try { return res.json({ sucesso: true, cnpj, fonte: "Rumvex Contábil › Gestão contábil › Ativo imobilizado", ...bensParaFiscal(await deps.lerWorkspace(cnpj)) }); }
+    try { return res.json({ sucesso: true, cnpj, fonte: "Contábil › Gestão contábil › Ativo imobilizado", ...bensParaFiscal(await deps.lerWorkspace(cnpj)) }); }
     catch (e: any) { console.error("[central-lucro-real] imobilizado", e?.message || e); return res.status(503).json({ sucesso: false, motivo: "O Contábil não conseguiu ler o imobilizado agora." }); }
   });
   // JCP pago ou creditado: vira a obrigação do IRRF (DARF 5706) na Central.

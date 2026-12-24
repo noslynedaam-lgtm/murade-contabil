@@ -61,7 +61,7 @@ test("página, manifesto, service worker e páginas soltas usam o nome novo", ()
     assert.doesNotMatch(readFileSync(join(RAIZ, f), "utf8"), NOME_ANTIGO, f);
   }
   const m = JSON.parse(readFileSync(join(RAIZ, "public/manifest.webmanifest"), "utf8"));
-  assert.equal(m.name, NOME_SISTEMA); assert.equal(m.short_name, NOME_SISTEMA);
+  assert.equal(m.name, NOME_SISTEMA); assert.equal(m.short_name, "Contábil");
   assert.equal(m.start_url, "/"); assert.equal(m.scope, "/"); assert.equal(m.id, undefined, "não mudar o id: o aplicativo já instalado viraria outro");
   for (const i of m.icons) assert.ok(existsSync(join(RAIZ, "public", i.src.split("?")[0])), i.src);
   for (const n of ["simbolo-rumvex.png", "logo-rumvex-fundo-escuro.png", "apple-touch-icon.png", "favicon-48.png"]) assert.ok(existsSync(join(RAIZ, "public", n)), n);

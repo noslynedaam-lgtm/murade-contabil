@@ -92,7 +92,7 @@ export async function gerarDarfSerproLucroReal(d: DepsDarfSerpro, p: { cnpj: str
   const ja = (await d.consultar(`SELECT gerado_em, gerado_por FROM contabil_lr_darf_serpro WHERE cnpj=$1 AND ano=$2 AND periodo=$3 AND tributo=$4`, [p.cnpj, p.ano, p.periodo, p.tributo])).rows[0];
   if (ja && !p.gerarDeNovo) return { ok: false, status: 409, motivo: `Este DARF já foi gerado pelo Serpro em ${new Date(ja.gerado_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })} por ${ja.gerado_por}. Copie o código ou baixe o PDF; só gere de novo se for pagar em outra data (são mais 2 consultas pagas).` };
   const escritorio = (await d.escritorioCnpj(p.tenantId))?.replace(/\D/g, "") || "";
-  if (escritorio.length !== 14) return { ok: false, status: 409, motivo: "O CNPJ do seu escritório ainda não está cadastrado (cadastro único do escritório, no Rumvex DP). Sem ele não dá para saber qual procuração usar. Nada foi enviado nem cobrado." };
+  if (escritorio.length !== 14) return { ok: false, status: 409, motivo: "O CNPJ do seu escritório ainda não está cadastrado (cadastro único do escritório, no DP). Sem ele não dá para saber qual procuração usar. Nada foi enviado nem cobrado." };
   const r = await d.pedir({ confirmado: true, cnpj: p.cnpj, escritorioCnpj: escritorio, codigoReceita: darf!.codigo, periodoApuracao: darf!.periodoApuracao, referencia: ref, vencimento: darf!.vencimento, valorCentavos: darf!.valorCentavos, por: p.login });
   const c = r.corpo || {};
   if (!r.ok) return { ok: false, status: r.status >= 400 && r.status < 500 ? 409 : 503, motivo: String(c.motivo || `O Fiscal respondeu HTTP ${r.status}.`).slice(0, 400) };

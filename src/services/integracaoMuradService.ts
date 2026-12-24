@@ -65,10 +65,10 @@ export async function conectarEPuxarEmpresaMuradFiscal(): Promise<RespostaConexa
   const response = await fetch("/api/integracao/fiscal/empresa-ativa");
   if (!response.ok) {
     const details = await response.json().catch(() => ({}));
-    throw new Error(details.error || "Integração com Rumvex Fiscal indisponível.");
+    throw new Error(details.error || "Integração com Fiscal indisponível.");
   }
   const data = await response.json();
-  if (!data.empresa) throw new Error("Nenhuma empresa foi retornada pelo Rumvex Fiscal.");
+  if (!data.empresa) throw new Error("Nenhuma empresa foi retornada pelo Fiscal.");
   return {
     sucesso: true,
     empresa: normalizarEmpresa(data.empresa),

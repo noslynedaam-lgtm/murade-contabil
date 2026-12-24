@@ -53,10 +53,10 @@ export async function montarItensUrgentesContabil(deps: DepsUrgenteContabil, cnp
 export interface Progresso { inicio: number; fase: string; feito: number; total: number; fim?: number; resultado?: string; erro?: string }
 export function resumoTexto(r: ResumoUrgente, c: { semEnvio: string[]; semAparelho: string[]; semChave?: boolean }): string {
   const p = [`${r.itens} vencimento(s) do Contábil no alerta urgente; ${r.avisosNovos} aviso(s) novo(s) agora (${r.entregues} entregue(s) no celular, ${r.semAparelho} de quem ainda não ativou o aparelho, ${r.silenciados} desligado(s) pela pessoa); ${r.jaEnviados} já avisado(s) nesta etapa.`];
-  if (r.falhasFiscal) p.push(`${r.falhasFiscal} aviso(s) não saíram porque o Rumvex Fiscal não respondeu (${r.erros.join("; ")}); tenta de novo na próxima rodada.`);
+  if (r.falhasFiscal) p.push(`${r.falhasFiscal} aviso(s) não saíram porque o Fiscal não respondeu (${r.erros.join("; ")}); tenta de novo na próxima rodada.`);
   if (c.semEnvio.length) p.push(`Conferidor: ${c.semEnvio.length} vencimento(s) sem aviso aceito agora (${c.semEnvio.slice(0, 4).join("; ")}).`);
   if (c.semAparelho.length) p.push(`Conferidor: ninguém recebeu no celular (${c.semAparelho.slice(0, 4).join("; ")}) — peça para tocar em "Ativar avisos neste aparelho".`);
-  if (c.semChave) p.push("Conferidor: o Contábil está sem as chaves de aviso (VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY no Render): os avisos só saem pelo Rumvex Fiscal.");
+  if (c.semChave) p.push("Conferidor: o Contábil está sem as chaves de aviso (VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY no Render): os avisos só saem pelo Fiscal.");
   return `${r.falhasFiscal || c.semEnvio.length || c.semAparelho.length || c.semChave ? "ATENÇÃO: " : ""}${p.join(" ")}`;
 }
 

@@ -17,7 +17,7 @@ export type TelaJeito = {
 
 export const MODULOS_JEITO_PADRAO: TelaJeito[] = [
   { id: 'inicio', rotulo: 'Tela Inicial', resumo: 'Painel de entrada: mostra o estado das integrações com o Fiscal, o Departamento Pessoal e os órgãos, e tem a caixinha "Pedir para alguém" para passar serviço à equipe.', arquivo: 'InicioTab' },
-  { id: 'empresa', rotulo: 'Cadastro de Empresa', resumo: 'Cadastro e gestão das empresas do escritório (CNPJ, regime e dados fiscais); também puxa as empresas do Rumvex Fiscal e do DP.', arquivo: 'EmpresaTab' },
+  { id: 'empresa', rotulo: 'Cadastro de Empresa', resumo: 'Cadastro e gestão das empresas do escritório (CNPJ, regime e dados fiscais); também puxa as empresas do Fiscal e do DP.', arquivo: 'EmpresaTab' },
   { id: 'plano-contas', rotulo: 'Plano de Contas', resumo: 'Plano de contas e saldos iniciais; os saldos geram partidas dobradas que aguardam aprovação.', arquivo: 'PlanoContasTab' },
   { id: 'integracao', rotulo: 'Integrações', resumo: 'Estado da recepção do Fiscal e do DP e da preparação automática de rascunhos, com botões para reprocessar a recepção.', arquivo: 'IntegracaoTab' },
   { id: 'revisao-origens', rotulo: 'Revisar dados recebidos', resumo: 'Revisão do que veio do Fiscal e do DP: mapeamento de contas, prévias contábeis das notas e da folha, conciliação e aprovação final.', arquivo: 'RevisaoOrigensTab' },

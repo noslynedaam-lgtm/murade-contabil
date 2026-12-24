@@ -121,7 +121,7 @@ export const CabecalhoPadrao: React.FC<Props> = ({ usuario, soEmpresa, semLetra,
           type="button"
           onClick={abrir}
           className={`flex items-center gap-1 px-2 py-0.5 rounded border ${cor} ${(salvarLicenca && empresaCnpj) || urlGerenciarLicenca ? 'cursor-pointer' : 'cursor-default'}`}
-          title={salvarLicenca ? 'Licença da empresa (cadastrada e gerenciada pelo DP) — clique para editar' : urlGerenciarLicenca ? 'Licença da empresa — clique para abrir o Rumvex DP, onde ela é cadastrada' : 'Licença da empresa (gerenciada pelo Departamento Pessoal)'}
+          title={salvarLicenca ? 'Licença da empresa (cadastrada e gerenciada pelo DP) — clique para editar' : urlGerenciarLicenca ? 'Licença da empresa — clique para abrir o DP, onde ela é cadastrada' : 'Licença da empresa (gerenciada pelo Departamento Pessoal)'}
         >
           <KeyRound size={13} className="shrink-0" />
           <span className="truncate max-w-[210px]">{texto}</span>

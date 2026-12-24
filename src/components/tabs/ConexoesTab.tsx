@@ -97,7 +97,7 @@ export const ConexoesTab: React.FC<ConexoesTabProps> = ({
               className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Zap className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
-              <span>Puxar Empresa do Rumvex Fiscal</span>
+              <span>Puxar Empresa do Fiscal</span>
             </button>
           )}
 
@@ -214,7 +214,7 @@ export const ConexoesTab: React.FC<ConexoesTabProps> = ({
           }`}
         >
           <Sparkles className="w-3.5 h-3.5" />
-          <span>Rumvex Fiscal</span>
+          <span>Fiscal</span>
         </button>
         <button
           onClick={() => setFiltroEsfera("Rumvex DP")}
@@ -225,7 +225,7 @@ export const ConexoesTab: React.FC<ConexoesTabProps> = ({
           }`}
         >
           <Cpu className="w-3.5 h-3.5" />
-          <span>Rumvex DP</span>
+          <span>DP</span>
         </button>
         <button
           onClick={() => setFiltroEsfera("Rumvex Fisco IA")}
@@ -236,7 +236,7 @@ export const ConexoesTab: React.FC<ConexoesTabProps> = ({
           }`}
         >
           <Bot className="w-3.5 h-3.5" />
-          <span>Rumvex Fisco IA</span>
+          <span>Fisco IA</span>
         </button>
       </div>
 

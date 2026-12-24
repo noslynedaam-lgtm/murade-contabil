@@ -468,7 +468,7 @@ export async function lerArquivosContabeis(files: File[], origem: OrigemMigracao
             ...(typeof item.centroCustoDebitoCodigo === "string" ? { centroCustoDebitoCodigo: item.centroCustoDebitoCodigo.slice(0, 64) } : {}),
             ...(typeof item.centroCustoCreditoCodigo === "string" ? { centroCustoCreditoCodigo: item.centroCustoCreditoCodigo.slice(0, 64) } : {}),
           })));
-        } else result.erros.push({ arquivo: file.name, linha: 0, motivo: "JSON não é um pacote Rumvex Contábil compatível (versão 1)." });
+        } else result.erros.push({ arquivo: file.name, linha: 0, motivo: "JSON não é um pacote Contábil compatível (versão 1)." });
       } catch { result.erros.push({ arquivo: file.name, linha: 0, motivo: "JSON inválido." }); }
       continue;
     }

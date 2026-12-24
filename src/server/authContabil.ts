@@ -786,7 +786,7 @@ export async function novaSenhaPeloDonoContabil(req: Request, res: Response): Pr
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login) || login.length > 120) { res.status(400).json({ sucesso: false, motivo: 'Digite o e-mail (usuário) da pessoa.' }); return; }
   try {
     const conta = await obterBanco().query('SELECT id, disabled FROM contabil_auth_users WHERE login=$1 AND id<>$2', [login, sess.userId]);
-    if (!conta.rowCount) { res.status(404).json({ sucesso: false, motivo: 'Não existe usuário com este e-mail no Rumvex Contábil. Confira o e-mail ou gere um convite.' }); return; }
+    if (!conta.rowCount) { res.status(404).json({ sucesso: false, motivo: 'Não existe usuário com este e-mail no Contábil. Confira o e-mail ou gere um convite.' }); return; }
     if (conta.rows[0].disabled) { res.status(409).json({ sucesso: false, motivo: 'Este usuário está bloqueado. Libere antes de gerar o link.' }); return; }
     const base = process.env.PUBLIC_APP_URL?.trim() || process.env.RENDER_EXTERNAL_URL?.trim() || `${req.protocol}://${req.get('host')}`;
     await obterBanco().query(`CREATE TABLE IF NOT EXISTS contabil_auth_senha_resets (token_hash char(64) PRIMARY KEY, user_id uuid NOT NULL, expires_at timestamptz NOT NULL, created_at timestamptz NOT NULL DEFAULT now())`);

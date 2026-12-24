@@ -30,7 +30,7 @@ export function montarAvisoCelular(item: ItemAviso, hoje: string, sufixo = ""): 
   const titulo = curto(`Lucro Real — ${nome}: ${al.length} aviso(s)${verm ? `, ${verm} urgente(s)` : ""}`, 90);
   // Títulos da Central não têm valor em reais (só a obrigação e o prazo); o texto da diferença é trocado por uma frase sem números.
   const linhas = al.slice(0, 3).map((a) => (a.obrigacaoId.startsWith("divergencia:") ? `${a.titulo}: guia bloqueada até você decidir` : a.titulo.replace(/R\$\s?[\d.,]+/g, "").trim()));
-  const corpo = curto(`${linhas.join(" · ")}${al.length > 3 ? ` · +${al.length - 3}` : ""}. Abra Rumvex Contábil › Livros › Apuração do Lucro Real › Central do Lucro Real. Os avisos param com a confirmação e a baixa.`, 400);
+  const corpo = curto(`${linhas.join(" · ")}${al.length > 3 ? ` · +${al.length - 3}` : ""}. Abra Contábil › Livros › Apuração do Lucro Real › Central do Lucro Real. Os avisos param com a confirmação e a baixa.`, 400);
   return { chave: `central|${hoje}${sufixo}`, titulo, corpo };
 }
 
