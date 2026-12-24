@@ -1,3 +1,4 @@
+import { registrarErroDeTela } from './src/server/erroDeTela';
 import { NOME_ASSISTENTE } from "./src/utils/marca";
 import { mesmoSistema } from "./src/utils/marca";
 import { MAX_TURNOS_HISTORICO, aceitaTemperatura, configDoPerfil, fraseDaReconferencia, type PerfilPedido } from "./src/data/agenteAgil";
@@ -246,6 +247,7 @@ const reconciliacaoRascunhosStatus: {
   app.use(express.json({ limit: "2mb" }));
   const sessaoAtividade = (req: express.Request) => (req as express.Request & { sessaoContabil?: SessaoContabil }).sessaoContabil;
   const atividadeEquipe = criarAtividadeEscritorio({ consultar: consultaBancoContabil, tabela: "contabil_atividade_equipe", sessao: sessaoAtividade, podeVer: (req) => sessaoAtividade(req)?.administrador === true });
+  registrarErroDeTela(app); // erro de tela → registro do servidor → robô de plantão (antes do login)
   app.use("/api", atividadeEquipe.registrar);
   // Online / offline para o dono do sistema (Usuários e licenças › escritórios): último sinal de cada usuário logado.
   // Guarda só usuário, escritório, tela e horário (uma linha por usuário). Toda requisição com login conta como sinal
