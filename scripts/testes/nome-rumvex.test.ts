@@ -89,7 +89,7 @@ test("quem fala ou digita o nome novo é entendido (e o antigo continua valendo)
 // ===== Etapa 2 (dono, 24/12/2026: "não pode ter vestígio nenhum do Murad") =====
 /** Onde a palavra Murad ainda pode aparecer num texto do código, e por quê. Lista curta de propósito. */
 const PODE_FICAR: Array<{ re: RegExp; motivo: string }> = [
-  { re: /MURAD[E]? (?:Gestão)/i, motivo: 'outro sistema: o nome novo é decisão do dono' },
+  { re: /^"Murad Gestão"$/, motivo: 'valor gravado no extrato (ARQUIVO_GESTAO) que separa o Gestão do extrato do banco; não aparece em tela' },
   { re: /(?:chamar você de|sistema se chamava|antes se chamava|chamar o sistema de|sistema) Murad\b|"Murad (?:Fiscal|DP|Contábil)"/, motivo: 'instrução para a assistente entender quem usa o nome antigo' },
   { re: /DEFAULT 'Murad (?:Fiscal|Departamento Pessoal)'/, motivo: 'valor padrão de coluna que já existe no banco (não aparece em tela)' },
 ];
@@ -120,4 +120,12 @@ test('a palavra Murad não sobra solta: o nome da assistente vem só de NOME_ASS
   }
   assert.deepEqual(sobras, []);
   assert.deepEqual(PODE_FICAR.filter((_, i) => !usadas.has(i)).map((e) => e.motivo), [], 'exceção que não serve mais: tire da lista');
+});
+
+test('Gestão pelo nome curto e arquivos baixados com o nome novo (dono, 24/12/2026: "não ficar nada para trás")', () => {
+  const semComentario = (f: string) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8").replace(/\/\/.*$/gm, "");
+  assert.match(semComentario("src/components/ContasGestaoPainel.tsx"), /Contas do Gestão/);
+  assert.doesNotMatch(semComentario("src/components/ContasGestaoPainel.tsx"), /murade? gestão/i);
+  // Só fica o valor gravado no extrato (ARQUIVO_GESTAO), que separa o Gestão do extrato do banco: trocar perderia o que já está gravado.
+  assert.equal((semComentario("src/server/gestaoFinanceiro.ts").match(/murade? gestão/gi) || []).length, 1);
 });

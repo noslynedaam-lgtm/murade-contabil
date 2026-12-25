@@ -16,12 +16,12 @@ export const ContasGestaoPainel: React.FC<{ analiticas: ContaPlano[]; podeGravar
   const carregar = useCallback(async () => {
     const r = await rotaRef.current("GET", "gestao/contas");
     setContas(r.ok ? (r.corpo?.contas || []) : []);
-    if (!r.ok) setMsg({ ok: false, texto: String(r.corpo?.motivo || "Não foi possível ler as contas do Murad Gestão agora.") });
+    if (!r.ok) setMsg({ ok: false, texto: String(r.corpo?.motivo || "Não foi possível ler as contas do Gestão agora.") });
   }, []);
   useEffect(() => { void carregar(); }, [carregar]);
   if (contas && !contas.length && msg && !msg.ok) return ( // a leitura falhou: o quadro diz o motivo em vez de sumir
     <section data-campo="contas-gestao" className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-      <h3 className="mb-1 text-sm font-bold text-slate-900">Contas do Murad Gestão</h3>
+      <h3 className="mb-1 text-sm font-bold text-slate-900">Contas do Gestão</h3>
       <p className="mb-2 text-rose-800" role="alert">{msg.texto}</p>
       <button type="button" onClick={() => { setMsg(null); setContas(null); void carregar(); }} className="min-h-10 rounded border border-slate-300 px-3 py-1.5 font-bold">Tentar de novo</button>
     </section>
@@ -40,8 +40,8 @@ export const ContasGestaoPainel: React.FC<{ analiticas: ContaPlano[]; podeGravar
   };
   return (
     <section data-campo="contas-gestao" className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-      <h3 className="mb-1 text-sm font-bold text-slate-900">Contas do Murad Gestão ({contas.length})</h3>
-      <p className="mb-2 text-slate-600">O financeiro do cliente chega sozinho do Murad Gestão, sem arquivo. Ligue cada conta/caixa dele a uma conta do plano uma vez; os movimentos entram no extrato acima e o Robô da Conciliação prepara as sugestões para você aprovar. Não ligue numa conta que já recebe o extrato do banco (o mesmo dinheiro entraria duas vezes).</p>
+      <h3 className="mb-1 text-sm font-bold text-slate-900">Contas do Gestão ({contas.length})</h3>
+      <p className="mb-2 text-slate-600">O financeiro do cliente chega sozinho do Gestão, sem arquivo. Ligue cada conta/caixa dele a uma conta do plano uma vez; os movimentos entram no extrato acima e o Robô da Conciliação prepara as sugestões para você aprovar. Não ligue numa conta que já recebe o extrato do banco (o mesmo dinheiro entraria duas vezes).</p>
       <ul className="space-y-2">{contas.map((g) => <li key={g.contaGestao} className="flex flex-wrap items-end justify-between gap-2 border-b border-slate-100 pb-2">
         <span><strong>{g.nome}</strong>{g.contaBanco
           ? <span className="block text-emerald-800">Ligada a {nome(g.contaBanco)}{g.ligadaPor ? ` por ${g.ligadaPor}` : ""}{g.ligadaEm ? ` em ${new Date(g.ligadaEm).toLocaleDateString("pt-BR")}` : ""}</span>

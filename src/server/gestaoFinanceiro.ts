@@ -78,7 +78,7 @@ export async function receberDoGestao(d: DepsGestao, corpo: any): Promise<{ stat
     if (r.rows.length) novos++;
   }
   return { status: 200, corpo: { sucesso: true, recebidos: movimentos.length, novos, jaExistiam: movimentos.length - novos, aguardandoConta: true,
-    mensagem: "Guardado. A contadora precisa ligar esta conta do Gestão a uma conta do plano no Contábil (Extrato → Contas do Murad Gestão)." } };
+    mensagem: "Guardado. A contadora precisa ligar esta conta do Gestão a uma conta do plano no Contábil (Extrato → Contas do Gestão)." } };
 }
 
 export async function listarContasGestao(consultar: Consultar, cnpj: string) {
@@ -121,14 +121,14 @@ export function registrarRotasGestao(app: express.Express, d: DepsGestao & {
   app.post("/api/integracao/gestao/financeiro", async (req, res) => {
     res.setHeader("Cache-Control", "no-store"); res.setHeader("Vary", "Authorization");
     if (!process.env.MURAD_GESTAO_TOKEN) return res.status(503).json({ sucesso: false, motivo: "MURAD_GESTAO_TOKEN não configurado no Contábil." });
-    if (!tokenGestaoValido(req.header("authorization"))) return res.status(401).json({ sucesso: false, motivo: "Credencial do Murad Gestão inválida." });
+    if (!tokenGestaoValido(req.header("authorization"))) return res.status(401).json({ sucesso: false, motivo: "Credencial do Gestão inválida." });
     try { const r = await receberDoGestao(d, req.body); return res.status(r.status).json(r.corpo); }
     catch (e: any) { console.error("Falha ao receber o financeiro do Gestão:", e?.message || e); return res.status(503).json({ sucesso: false, motivo: "O Contábil não conseguiu guardar agora; tente de novo." }); }
   });
   app.get("/api/workspaces/:cnpj/gestao/contas", d.exigirSessaoContabil, async (req, res) => {
     const a = d.acesso(req, res, false); if (!a) return;
     try { return res.json({ sucesso: true, contas: await listarContasGestao(d.consultar, a.cnpj) }); }
-    catch { return res.status(503).json({ sucesso: false, motivo: "Não foi possível ler as contas do Murad Gestão agora." }); }
+    catch { return res.status(503).json({ sucesso: false, motivo: "Não foi possível ler as contas do Gestão agora." }); }
   });
   app.post("/api/workspaces/:cnpj/gestao/contas", d.exigirOrigemNavegador, d.exigirSessaoContabil, async (req, res) => {
     const a = d.acesso(req, res, true); if (!a) return;

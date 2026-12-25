@@ -41,7 +41,7 @@ export const VARIAVEIS_BACKUP: { variavel: string; para: string }[] = [
 
 export const PASSO_A_PASSO_BACKUP: string[] = [
   'Crie uma conta gratuita no Backblaze B2 (backblaze.com, produto "B2 Cloud Storage"). Cloudflare R2, Wasabi e AWS S3 também servem.',
-  'No B2, clique em "Buckets" e depois no botão "Create a Bucket". Dê um nome (por exemplo murade-backups), deixe o bucket como "Private" e clique em "Create a Bucket". Anote o "Endpoint" que aparece nos detalhes do bucket e a região que está nele (por exemplo us-west-004).',
+  'No B2, clique em "Buckets" e depois no botão "Create a Bucket". Dê um nome (por exemplo rumvex-backups), deixe o bucket como "Private" e clique em "Create a Bucket". Anote o "Endpoint" que aparece nos detalhes do bucket e a região que está nele (por exemplo us-west-004).',
   'No menu "Application Keys", clique em "Add a New Application Key". Escolha o seu bucket em "Allow access to Bucket(s)" e clique em "Create New Key". Copie na hora o keyID e a applicationKey (a applicationKey só aparece uma vez).',
   'No Render, abra este serviço, entre em "Environment" e clique em "Add Environment Variable". Crie as seis variáveis da lista acima, uma a uma: MURADE_BACKUP_S3_ENDPOINT (https:// + o endpoint), MURADE_BACKUP_S3_BUCKET (nome do bucket), MURADE_BACKUP_S3_ACCESS_KEY (keyID), MURADE_BACKUP_S3_SECRET_KEY (applicationKey), MURADE_BACKUP_S3_REGION (a região) e MURADE_BACKUP_CHAVE (uma senha longa que você inventa; anote em lugar seguro).',
   'Use as MESMAS seis variáveis nos três sistemas (Fiscal, DP e Contábil); cada sistema grava na própria pasta do bucket (fiscal/, dp/, contabil/), sem se misturar.',
