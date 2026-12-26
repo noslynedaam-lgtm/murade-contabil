@@ -54,7 +54,7 @@ async function publica(req) {
 // com o aplicativo fechado. Ao tocar, abre o Contábil. Sem valores nem dados sensíveis no título.
 self.addEventListener('push', (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = {}; }
-  e.waitUntil(self.registration.showNotification(String(d.titulo || 'Rumvex Contábil: prazo a conferir'), { body: String(d.corpo || ''), tag: String(d.tag || 'contabil-urgente'), data: { url: String(d.url || '/') }, icon: '/icone-app-192.png?v=5', badge: '/favicon-48.png?v=5', requireInteraction: true }));
+  e.waitUntil(self.registration.showNotification(String(d.titulo || 'Rumvex Contábil: prazo a conferir'), { body: String(d.corpo || ''), tag: String(d.tag || 'contabil-urgente'), data: { url: String(d.url || '/') }, icon: '/icone-app-192.png?v=6', badge: '/favicon-48.png?v=6', requireInteraction: true }));
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
